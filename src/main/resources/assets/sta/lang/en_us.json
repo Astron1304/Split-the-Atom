@@ -1,0 +1,19 @@
+{
+  "commands.sta.heat.players_only": "Only a player can heat water, since it needs a target to look at.",
+  "commands.sta.heat.no_target": "Look at a body of water first.",
+  "commands.sta.heat.no_fluid": "There is no water at %s.",
+  "commands.sta.heat.searching": "Looking for the body of water...",
+  "commands.sta.heat.heated": "Heated to %s K (%s C). That body is %s blocks.",
+  "commands.sta.heat.unchanged": "Still at %s K (%s C); that body of %s blocks would not take any more heat.",
+  "commands.sta.heat.unheatable": "That body is too large to heat, it is over %s blocks.",
+  "commands.sta.heat.deferred": "Gave up looking at %s, some of the chunks around it would not load.",
+
+  "commands.sta.goggles.enabled": "Water temperature readout on. Look at water while wearing goggles to read it.",
+  "commands.sta.goggles.disabled": "Water temperature readout off.",
+  "commands.sta.goggles.players_only": "Only a player can have the readout, since it needs something to look at.",
+
+  "goggles.sta.water_title": "Body of water",
+  "goggles.sta.temperature": "%s K (%s C)",
+  "goggles.sta.blocks": "%s blocks",
+  "goggles.sta.too_large": "Too large to heat"
+}
