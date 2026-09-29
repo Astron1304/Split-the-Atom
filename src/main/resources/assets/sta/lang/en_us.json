@@ -1,4 +1,8 @@
 {
+  "block.sta.reinforced_tank": "Reinforced Tank",
+  "item.sta.reinforced_tank": "Reinforced Tank",
+  "itemGroup.sta.main": "Split the Atom",
+
   "commands.sta.heat.players_only": "Only a player can heat water, since it needs a target to look at.",
   "commands.sta.heat.no_target": "Look at a body of water first.",
   "commands.sta.heat.no_fluid": "There is no water at %s.",
@@ -12,8 +16,25 @@
   "commands.sta.goggles.disabled": "Water temperature readout off.",
   "commands.sta.goggles.players_only": "Only a player can have the readout, since it needs something to look at.",
 
+  "commands.sta.tank.players_only": "Only a player can be given a tank or aimed at one.",
+  "commands.sta.tank.no_tank": "Look at a reinforced tank first.",
+  "commands.sta.tank.full": "That tank is already full.",
+  "commands.sta.tank.given": "Gave you a reinforced tank at atmospheric pressure.",
+  "commands.sta.tank.given_at": "Gave you a reinforced tank, and set the one you are looking at to %s.",
+  "commands.sta.tank.pressure_set": "Tank pressure set to %s.",
+  "commands.sta.tank.temperature_set": "Tank contents set to %s.",
+  "commands.sta.tank.filled": "Poured in %s mB of water. The tank is now at %s.",
+  "commands.sta.tank.info": "%s kPa, %s K (%s C), boils at %s K (%s C), holding %s mB.",
+  "commands.sta.tank.status_empty": "That tank is empty.",
+  "commands.sta.tank.status_boiling": "The contents are at the boiling point and boiling away.",
+  "commands.sta.tank.status_held": "The contents are being held below the boiling point.",
+
   "goggles.sta.water_title": "Body of water",
   "goggles.sta.temperature": "%s K (%s C)",
   "goggles.sta.blocks": "%s blocks",
-  "goggles.sta.too_large": "Too large to heat"
+  "goggles.sta.boiling": "Boiling, %s%% boiled off",
+  "goggles.sta.too_large": "Too large to heat",
+  "goggles.sta.tank_pressure": "%s kPa",
+  "goggles.sta.tank_temperature": "%s K (%s C)",
+  "goggles.sta.tank_boiling": "Boils at %s K (%s C)"
 }

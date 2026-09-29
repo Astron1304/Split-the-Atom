@@ -134,9 +134,13 @@ public class WaterHeatClient {
             lines.add(Component.translatable("goggles.sta.too_large").withStyle(ChatFormatting.GRAY));
         } else {
             lines.add(Component.translatable("goggles.sta.temperature", kelvin(info.temperature()),
-                    kelvin(info.temperature() - 273.15D)).withStyle(ChatFormatting.GRAY));
+                    kelvin(info.temperature() - WaterPhysics.ZERO_CELSIUS)).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("goggles.sta.blocks", info.blockCount())
                     .withStyle(ChatFormatting.DARK_GRAY));
+            if (info.boilProgress() > 0.0D) {
+                lines.add(Component.translatable("goggles.sta.boiling",
+                        Math.round(info.boilProgress() * 100.0D)).withStyle(ChatFormatting.GOLD));
+            }
         }
         return lines;
     }
@@ -150,9 +154,5 @@ public class WaterHeatClient {
         hovered = null;
         lastQueried = null;
         ticksSinceQuery = 0;
-    }
-
-    static boolean isOverlayEnabled() {
-        return overlayEnabled;
     }
 }

@@ -1,0 +1,4 @@
+{
+  "parent": "create:block/fluid_tank/block_middle_window_sw",
+  "render_type": "cutout_mipped"
+}

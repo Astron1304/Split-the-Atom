@@ -1,8 +1,10 @@
 package net.multyfora.sta.heat;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.simibubi.create.foundation.fluid.FluidHelper;
@@ -35,6 +37,8 @@ public class WaterBodySearch {
     private final int maxRangeSq;
     private final Set<BlockPos> visited = new HashSet<>();
     private final Deque<BlockPos> frontier = new ArrayDeque<>();
+    private final boolean collecting;
+    private final List<BlockPos> water;
 
     private Fluid fluid;
     private int blockCount;
@@ -47,17 +51,29 @@ public class WaterBodySearch {
 
     private Status status = Status.RUNNING;
 
-    private WaterBodySearch(ServerLevel level, BlockPos rootPos, int maxRange, int maxBlocks) {
+    private WaterBodySearch(ServerLevel level, BlockPos rootPos, int maxRange, int maxBlocks,
+            boolean collecting) {
         this.level = level;
         this.rootPos = rootPos.immutable();
         this.maxRange = maxRange;
         this.maxBlocks = maxBlocks;
         this.maxRangeSq = maxRange * maxRange;
+        this.collecting = collecting;
+        this.water = collecting ? new ArrayList<>(Math.min(maxBlocks, 1024)) : List.of();
         this.frontier.add(this.rootPos);
     }
 
     public static WaterBodySearch begin(ServerLevel level, BlockPos rootPos, int maxRange, int maxBlocks) {
-        return new WaterBodySearch(level, rootPos, maxRange, maxBlocks);
+        return new WaterBodySearch(level, rootPos, maxRange, maxBlocks, false);
+    }
+
+    public static WaterBodySearch beginCollecting(ServerLevel level, BlockPos rootPos, int maxRange,
+            int maxBlocks) {
+        return new WaterBodySearch(level, rootPos, maxRange, maxBlocks, true);
+    }
+
+    public List<BlockPos> getWaterBlocks() {
+        return water;
     }
 
     public Status getStatus() {
@@ -151,6 +167,9 @@ public class WaterBodySearch {
 
             blockCount++;
             growBounds(current);
+            if (collecting) {
+                water.add(current);
+            }
 
             for (Direction side : DIRECTIONS) {
                 BlockPos offset = current.relative(side);
@@ -193,8 +212,10 @@ public class WaterBodySearch {
     }
 
     public WaterBody toBody(double temperature) {
-        return new WaterBody(fluid, minX, minY, minZ, maxX, maxY, maxZ, blockCount, temperature,
+        WaterBody body = new WaterBody(fluid, minX, minY, minZ, maxX, maxY, maxZ, blockCount, temperature,
                 isUnheatable());
+        body.setOrigin(rootPos);
+        return body;
     }
 
     private void growBounds(BlockPos pos) {
@@ -209,6 +230,9 @@ public class WaterBodySearch {
     private void reset() {
         visited.clear();
         frontier.clear();
+        if (collecting) {
+            water.clear();
+        }
         frontier.add(rootPos);
         blockCount = 0;
         fluid = null;

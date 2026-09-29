@@ -10,11 +10,16 @@ import java.util.function.Consumer;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 
 public final class WaterHeat {
 
@@ -56,6 +61,112 @@ public final class WaterHeat {
     }
 
     private static final Map<ResourceKey<Level>, List<Pending>> PENDING = new HashMap<>();
+    private static final Map<ResourceKey<Level>, List<Evaporation>> EVAPORATING = new HashMap<>();
+
+    private static final class TickBudget {
+        private int left;
+
+        private TickBudget(int left) {
+            this.left = left;
+        }
+
+        private boolean take() {
+            if (left <= 0) {
+                return false;
+            }
+            left--;
+            return true;
+        }
+
+        private int spend(int request) {
+            int used = Math.min(left, Math.max(0, request));
+            left -= used;
+            return used;
+        }
+    }
+
+    private static final class Evaporation {
+        private final Fluid fluid;
+        private final BlockPos origin;
+        private final AABB surface;
+        private WaterBodySearch search;
+        private int cursor;
+        private int deferredAttempts;
+
+        private Evaporation(ServerLevel level, WaterBody body) {
+            this.fluid = body.getFluid();
+            this.origin = body.getOrigin();
+            this.surface = body.getBounds();
+            this.search = restart(level);
+        }
+
+        private WaterBodySearch restart(ServerLevel level) {
+            return WaterBodySearch.beginCollecting(level, origin, HeatTuning.MAX_SEARCH_RANGE,
+                    HeatTuning.MAX_HEATABLE_BLOCKS);
+        }
+
+        private boolean locate(ServerLevel level, TickBudget budget) {
+            if (search.isDone()) {
+                return true;
+            }
+            int granted = budget.spend(HeatTuning.EVAPORATION_SEARCH_PER_TICK);
+            if (granted <= 0) {
+                return false;
+            }
+            switch (search.step(granted)) {
+                case RUNNING -> {
+                    return false;
+                }
+                case COMPLETE, TOO_LARGE -> {
+                    return true;
+                }
+                case DEFERRED -> {
+                    if (++deferredAttempts > HeatTuning.EVAPORATION_MAX_DEFERRALS) {
+                        return true;
+                    }
+                    search = restart(level);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private boolean clear(ServerLevel level, TickBudget budget, TickBudget particles) {
+            List<BlockPos> blocks = search.getWaterBlocks();
+            int granted = budget.spend(Math.min(HeatTuning.EVAPORATION_BLOCKS_PER_TICK, blocks.size() - cursor));
+            int visited = 0;
+            while (cursor < blocks.size() && visited < granted) {
+                BlockPos pos = blocks.get(cursor++);
+                visited++;
+                if (!level.isLoaded(pos)) {
+                    continue;
+                }
+                if (FluidHelper.convertToStill(level.getFluidState(pos).getType()).isSame(fluid)) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    if (particles.take()) {
+                        puff(level, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D);
+                    }
+                }
+            }
+            return cursor >= blocks.size();
+        }
+
+        private boolean foundWater() {
+            return !search.getWaterBlocks().isEmpty();
+        }
+
+        private void puffOver(ServerLevel level) {
+            RandomSource random = level.getRandom();
+            puff(level,
+                    surface.minX + random.nextDouble() * surface.getXsize(),
+                    surface.maxY,
+                    surface.minZ + random.nextDouble() * surface.getZsize());
+        }
+    }
+
+    private static void puff(ServerLevel level, double x, double y, double z) {
+        level.sendParticles(ParticleTypes.WHITE_SMOKE, x, y, z, 1, 0.25D, 0.1D, 0.25D, 0.02D);
+    }
 
     private WaterHeat() {
     }
@@ -76,8 +187,7 @@ public final class WaterHeat {
 
     public static void revalidate(ServerLevel level, BlockPos pos, Consumer<HeatResult> callback) {
         WaterBody cached = getCachedBody(level, pos);
-        if (cached != null && !cached.wasNeverValidated()
-                && level.getGameTime() - cached.getLastValidated() < HeatTuning.REVALIDATE_INTERVAL) {
+        if (cached != null && cached.isFresh(level.getGameTime(), HeatTuning.REVALIDATE_INTERVAL)) {
             callback.accept(new HeatResult.Inspected(cached));
             return;
         }
@@ -89,10 +199,16 @@ public final class WaterHeat {
                 .add(new Pending(level, pos.immutable(), null, callback));
     }
 
+    public static void clearPending(ServerLevel level) {
+        PENDING.remove(level.dimension());
+        EVAPORATING.remove(level.dimension());
+    }
+
     public static void tick(ServerLevel level) {
         tickPendingSearches(level);
-        coolBodies(level);
+        updateBodies(level);
         tickConduction(level);
+        tickEvaporation(level);
     }
 
     private static void tickConduction(ServerLevel level) {
@@ -111,10 +227,13 @@ public final class WaterHeat {
 
         int budget = HeatTuning.SEARCH_BLOCKS_PER_TICK;
 
+        TickBudget search = new TickBudget(budget);
+        int share = Math.max(1, budget / pending.size());
+
         List<Runnable> finished = new ArrayList<>();
         for (Iterator<Pending> iterator = pending.iterator(); iterator.hasNext();) {
             Pending entry = iterator.next();
-            switch (entry.search.step(budget)) {
+            switch (entry.search.step(search.spend(share))) {
                 case RUNNING -> {
                 }
                 case COMPLETE -> {
@@ -188,6 +307,18 @@ public final class WaterHeat {
                 data.findOverlapping(found.getFluid(), found.getMinX(), found.getMinY(), found.getMinZ(),
                         found.getMaxX(), found.getMaxY(), found.getMaxZ());
 
+        List<WaterBody> ghosts = new ArrayList<>();
+        overlapping.removeIf(body -> {
+            if (stillFilled(level, body)) {
+                return false;
+            }
+            ghosts.add(body);
+            return true;
+        });
+        for (WaterBody ghost : ghosts) {
+            data.remove(ghost);
+        }
+
         WaterBody largest = null;
         for (WaterBody body : overlapping) {
             if (largest == null || body.getBlockCount() > largest.getBlockCount()) {
@@ -197,29 +328,29 @@ public final class WaterHeat {
 
         double heat = 0.0D;
         long accounted = 0L;
-        if (largest != null) {
-            for (WaterBody body : overlapping) {
-                if (body != largest && largest.encloses(body)) {
-
-                    continue;
-                }
-                heat += body.getTemperature() * body.getBlockCount();
-                accounted += body.getBlockCount();
+        for (WaterBody body : overlapping) {
+            if (body != largest && largest != null && largest.encloses(body)) {
+                continue;
             }
+            heat += body.getTemperature() * body.getBlockCount();
+            accounted += body.getBlockCount();
         }
 
         int total = found.getBlockCount();
         if (total <= 0) {
             found.setTemperature(ambient);
         } else if (accounted > total) {
-
             found.setTemperature(largest == null ? ambient : largest.getTemperature());
         } else {
-
-            long fresh = total - accounted;
-            found.setTemperature((heat + ambient * fresh) / total);
+            found.setTemperature((heat + ambient * (total - accounted)) / total);
         }
         found.setLastValidated(level.getGameTime());
+
+        for (WaterBody body : overlapping) {
+            if (body.getBoilProgress() > found.getBoilProgress()) {
+                found.setBoilProgress(body.getBoilProgress());
+            }
+        }
 
         for (WaterBody body : overlapping) {
             data.remove(body);
@@ -228,20 +359,107 @@ public final class WaterHeat {
         return found;
     }
 
-    private static void coolBodies(ServerLevel level) {
+    private static boolean stillFilled(ServerLevel level, WaterBody body) {
+        BlockPos origin = body.getOrigin();
+        if (origin == null) {
+            return false;
+        }
+        if (!level.isLoaded(origin)) {
+            return true;
+        }
+        return FluidHelper.convertToStill(level.getFluidState(origin).getType()).isSame(body.getFluid());
+    }
+
+    private static void updateBodies(ServerLevel level) {
         WaterBodySavedData data = WaterBodySavedData.get(level);
         double ambient = HeatTuning.AMBIENT_TEMPERATURE;
         double rate = HeatTuning.COOLING_RATE;
-        if (rate <= 0.0D) {
-            return;
+        boolean changed = false;
+        List<WaterBody> finished = new ArrayList<>();
+        TickBudget particles = new TickBudget(HeatTuning.BOILING_PARTICLE_BUDGET);
+
+        for (WaterBody body : data.getBodies()) {
+            if (body.getBlockCount() <= 0 || body.isUnheatable()) {
+                continue;
+            }
+
+            if (body.isBoiling() && body.canBoil()) {
+                body.holdAtBoilingPoint();
+                changed = true;
+                if (body.advanceBoil(HeatTuning.BOIL_PROGRESS_PER_TICK) < 1.0D) {
+                    puff(level, body, particles);
+                } else {
+                    finished.add(body);
+                }
+                continue;
+            }
+
+            if (body.getTemperature() > HeatTuning.BOILING_POINT && body.canBoil()) {
+                body.advanceBoil(HeatTuning.BOIL_PROGRESS_PER_TICK);
+                body.holdAtBoilingPoint();
+                changed = true;
+                puff(level, body, particles);
+                continue;
+            }
+
+            body.cancelBoil();
+            if (rate > 0.0D) {
+                changed |= body.cool(rate, ambient) != 0.0D;
+            }
         }
 
-        boolean changed = false;
-        for (WaterBody body : data.getBodies()) {
-            changed |= body.cool(rate, ambient) != 0.0D;
+        for (WaterBody body : finished) {
+            data.remove(body);
+            beginEvaporation(level, body);
         }
         if (changed) {
             data.setDirty();
+        }
+    }
+
+    private static void puff(ServerLevel level, WaterBody body, TickBudget particles) {
+        if (!particles.take()) {
+            return;
+        }
+        AABB surface = body.getBounds();
+        RandomSource random = level.getRandom();
+        double x = surface.minX + random.nextDouble() * surface.getXsize();
+        double z = surface.minZ + random.nextDouble() * surface.getZsize();
+        puff(level, x, surface.maxY, z);
+    }
+
+    private static void beginEvaporation(ServerLevel level, WaterBody body) {
+        if (!body.canBoil()) {
+            return;
+        }
+        EVAPORATING.computeIfAbsent(level.dimension(), key -> new ArrayList<>())
+                .add(new Evaporation(level, body));
+    }
+
+    private static void tickEvaporation(ServerLevel level) {
+        List<Evaporation> jobs = EVAPORATING.get(level.dimension());
+        if (jobs == null || jobs.isEmpty()) {
+            return;
+        }
+
+        TickBudget search = new TickBudget(HeatTuning.EVAPORATION_SEARCH_PER_TICK);
+        TickBudget clearing = new TickBudget(HeatTuning.EVAPORATION_BLOCKS_PER_TICK);
+        TickBudget particles = new TickBudget(HeatTuning.EVAPORATION_PARTICLE_BUDGET);
+
+        for (Iterator<Evaporation> iterator = jobs.iterator(); iterator.hasNext();) {
+            Evaporation job = iterator.next();
+            if (!job.locate(level, search) || !job.clear(level, clearing, particles)) {
+                continue;
+            }
+
+            iterator.remove();
+            if (!job.foundWater()) {
+                job.puffOver(level);
+            }
+        }
+
+        if (jobs.isEmpty()) {
+            EVAPORATING.remove(level.dimension());
         }
     }
 }

@@ -1,0 +1,4 @@
+{
+  "parent": "create:block/fluid_tank/block_top",
+  "render_type": "cutout_mipped"
+}

@@ -24,7 +24,8 @@ public final class WaterConduction {
             return;
         }
 
-        List<WaterBody> bodies = List.copyOf(WaterBodySavedData.get(level).getBodies());
+        WaterBodySavedData data = WaterBodySavedData.get(level);
+        List<WaterBody> bodies = List.copyOf(data.getBodies());
         double rate = Math.min(1.0D, HeatTuning.CONDUCTION_RATE);
         boolean changed = false;
 
@@ -49,7 +50,7 @@ public final class WaterConduction {
         }
 
         if (changed) {
-            WaterBodySavedData.get(level).setDirty();
+            data.setDirty();
         }
     }
 
@@ -77,9 +78,7 @@ public final class WaterConduction {
     private static boolean areInContact(Level level, WaterBody a, WaterBody b) {
         Fluid fluid = FluidHelper.convertToStill(a.getFluid());
         for (Direction.Axis axis : Direction.Axis.values()) {
-            int gap = separation(axis, a, b);
-            if (gap < 0 || gap > 1) {
-
+            if (separation(axis, a, b) != 0) {
                 continue;
             }
 
@@ -98,7 +97,8 @@ public final class WaterConduction {
             }
 
             int from = Math.min(a.max(axis), b.max(axis));
-            if (touchingFace(level, fluid, axis, from, from + gap + 1, u, uLo, uHi, v, vLo, vHi)) {
+            int to = Math.max(a.min(axis), b.min(axis));
+            if (touchingFace(level, fluid, axis, from, to, u, uLo, uHi, v, vLo, vHi)) {
                 return true;
             }
         }

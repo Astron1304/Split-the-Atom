@@ -26,6 +26,9 @@ public class WaterBodySavedData extends SavedData {
     private static final String KEY_COUNT = "BlockCount";
     private static final String KEY_TEMPERATURE = "Temperature";
     private static final String KEY_UNHEATABLE = "Unheatable";
+    private static final String KEY_LAST_VALIDATED = "LastValidated";
+    private static final String KEY_BOIL_PROGRESS = "BoilProgress";
+    private static final String KEY_ORIGIN = "Origin";
 
     private final Map<String, WaterBody> bodies = new LinkedHashMap<>();
 
@@ -93,7 +96,8 @@ public class WaterBodySavedData extends SavedData {
 
     private static String keyOf(WaterBody body) {
         return BuiltInRegistries.FLUID.getKey(body.getFluid())
-                + ":" + body.getMinX() + "," + body.getMinY() + "," + body.getMinZ();
+                + ":" + body.getMinX() + "," + body.getMinY() + "," + body.getMinZ()
+                + ":" + body.getMaxX() + "," + body.getMaxY() + "," + body.getMaxZ();
     }
 
     @Override
@@ -107,6 +111,12 @@ public class WaterBodySavedData extends SavedData {
             entry.putInt(KEY_COUNT, body.getBlockCount());
             entry.putDouble(KEY_TEMPERATURE, body.getTemperature());
             entry.putBoolean(KEY_UNHEATABLE, body.isUnheatable());
+            entry.putLong(KEY_LAST_VALIDATED, body.getLastValidated());
+            if (body.getOrigin() != null) {
+                entry.putIntArray(KEY_ORIGIN,
+                        new int[] {body.getOrigin().getX(), body.getOrigin().getY(), body.getOrigin().getZ()});
+            }
+            entry.putDouble(KEY_BOIL_PROGRESS, body.getBoilProgress());
             list.add(entry);
         }
         tag.put("Bodies", list);
@@ -136,6 +146,16 @@ public class WaterBodySavedData extends SavedData {
             WaterBody body = new WaterBody(fluid.get(), min[0], min[1], min[2], max[0], max[1], max[2],
                     entry.getInt(KEY_COUNT), entry.getDouble(KEY_TEMPERATURE),
                     entry.getBoolean(KEY_UNHEATABLE));
+            if (entry.contains(KEY_LAST_VALIDATED, Tag.TAG_LONG)) {
+                body.setLastValidated(entry.getLong(KEY_LAST_VALIDATED));
+            }
+            if (entry.contains(KEY_BOIL_PROGRESS, Tag.TAG_DOUBLE)) {
+                body.setBoilProgress(entry.getDouble(KEY_BOIL_PROGRESS));
+            }
+            int[] origin = entry.getIntArray(KEY_ORIGIN);
+            if (origin.length == 3) {
+                body.setOrigin(new BlockPos(origin[0], origin[1], origin[2]));
+            }
             data.bodies.put(data.keyOf(body), body);
         }
         return data;

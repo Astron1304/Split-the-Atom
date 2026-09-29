@@ -5,7 +5,7 @@ import java.util.Locale;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -13,28 +13,26 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public final class HeatCommands {
     private HeatCommands() {
     }
 
-    public static void register(RegisterCommandsEvent event) {
-        register(event.getDispatcher());
+    public static LiteralCommandNode<CommandSourceStack> heatNode() {
+        return Commands.literal("heat")
+                .then(Commands.argument("kelvin", DoubleArgumentType.doubleArg(-1_000_000.0D, 1_000_000.0D))
+                        .executes(context -> heat(context, DoubleArgumentType.getDouble(context, "kelvin"))))
+                .build();
     }
 
-    static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("sta")
-                .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("heat")
-                        .then(Commands.argument("kelvin", DoubleArgumentType.doubleArg(-1_000_000.0D, 1_000_000.0D))
-                                .executes(context -> heat(context, DoubleArgumentType.getDouble(context, "kelvin")))))
-                .then(Commands.literal("goggles")
-                        .executes(context -> setGoggles(context, null))
-                        .then(Commands.literal("on").executes(context -> setGoggles(context, Boolean.TRUE)))
-                        .then(Commands.literal("off").executes(context -> setGoggles(context, Boolean.FALSE)))));
+    public static LiteralCommandNode<CommandSourceStack> gogglesNode() {
+        return Commands.literal("goggles")
+                .executes(context -> setGoggles(context, null))
+                .then(Commands.literal("on").executes(context -> setGoggles(context, Boolean.TRUE)))
+                .then(Commands.literal("off").executes(context -> setGoggles(context, Boolean.FALSE)))
+                .build();
     }
+
     private static int setGoggles(CommandContext<CommandSourceStack> context, Boolean enabled) {
         ServerPlayer player = context.getSource().getPlayer();
         if (player == null) {
@@ -51,7 +49,7 @@ public final class HeatCommands {
         return 1;
     }
 
-    private static int heat(CommandContext<CommandSourceStack> context, double kelvin) throws CommandSyntaxException {
+    private static int heat(CommandContext<CommandSourceStack> context, double kelvin) {
         ServerPlayer player = context.getSource().getPlayer();
         if (player == null) {
             context.getSource().sendFailure(Component.translatable("commands.sta.heat.players_only"));

@@ -18,6 +18,8 @@ public class WaterBody {
     private double temperature;
     private boolean unheatable;
     private long lastValidated = Long.MIN_VALUE;
+    private double boilProgress;
+    private BlockPos origin;
 
     public WaterBody(Fluid fluid, AABB bounds, int blockCount, double temperature, boolean unheatable) {
         this(fluid, Mth.floor(bounds.minX), Mth.floor(bounds.minY), Mth.floor(bounds.minZ),
@@ -96,7 +98,7 @@ public class WaterBody {
     }
 
     public double getTemperatureCelsius() {
-        return temperature - 273.15D;
+        return temperature - WaterPhysics.ZERO_CELSIUS;
     }
 
     public boolean isUnheatable() {
@@ -126,22 +128,9 @@ public class WaterBody {
             return 0.0D;
         }
         double target = Math.max(ambientTemperature, temperature - amount);
-        double applied = target - temperature;
+        double removed = temperature - target;
         temperature = target;
-        return applied;
-    }
-
-    public void updateShape(Fluid fluid, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
-            int blockCount, boolean unheatable) {
-        this.fluid = fluid;
-        this.minX = minX;
-        this.minY = minY;
-        this.minZ = minZ;
-        this.maxX = maxX;
-        this.maxY = maxY;
-        this.maxZ = maxZ;
-        this.blockCount = blockCount;
-        this.unheatable = unheatable;
+        return removed;
     }
 
     public void setTemperature(double temperature) {
@@ -160,13 +149,50 @@ public class WaterBody {
         this.lastValidated = lastValidated;
     }
 
+    public boolean isFresh(long now, long interval) {
+        return !wasNeverValidated() && now >= lastValidated && now - lastValidated < interval;
+    }
+
+    public boolean canBoil() {
+        return !unheatable && blockCount > 0 && origin != null;
+    }
+
+    public double getBoilProgress() {
+        return boilProgress;
+    }
+
+    public boolean isBoiling() {
+        return boilProgress > 0.0D;
+    }
+
+    public double advanceBoil(double step) {
+        setBoilProgress(boilProgress + step);
+        return boilProgress;
+    }
+
+    public void setBoilProgress(double progress) {
+        boilProgress = Math.min(Math.max(progress, 0.0D), 1.0D);
+    }
+
+    public void cancelBoil() {
+        boilProgress = 0.0D;
+    }
+
+    public void holdAtBoilingPoint() {
+        temperature = Math.min(temperature, HeatTuning.BOILING_POINT);
+    }
+
+    public BlockPos getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(BlockPos origin) {
+        this.origin = origin == null ? null : origin.immutable();
+    }
+
     public boolean encloses(WaterBody other) {
         return minX <= other.minX && maxX >= other.maxX
                 && minY <= other.minY && maxY >= other.maxY
                 && minZ <= other.minZ && maxZ >= other.maxZ;
-    }
-
-    public WaterBody copy() {
-        return new WaterBody(fluid, minX, minY, minZ, maxX, maxY, maxZ, blockCount, temperature, unheatable);
     }
 }
