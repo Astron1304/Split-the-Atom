@@ -1,4 +1,4 @@
 {
-  "parent": "create:block/fluid_tank/block_single_window",
+  "parent": "sta:block/reinforced_tank_single",
   "render_type": "cutout_mipped"
 }
