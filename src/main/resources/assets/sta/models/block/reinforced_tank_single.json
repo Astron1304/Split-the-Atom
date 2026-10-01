@@ -5,6 +5,7 @@
 	"textures": {
 		"0": "sta:block/reinforced_fluid_tank_top",
 		"1": "sta:block/reinforced_fluid_tank",
+		"4": "sta:block/reinforced_fluid_tank_inner",
 		"particle": "sta:block/reinforced_fluid_tank"
 	},
 	"elements": [
@@ -18,7 +19,7 @@
 				"east": {"uv": [0, 12, 16, 16], "texture": "#1", "cullface": "east"},
 				"south": {"uv": [0, 12, 16, 16], "texture": "#1", "cullface": "south"},
 				"west": {"uv": [0, 12, 16, 16], "texture": "#1", "cullface": "west"},
-				"up": {"uv": [0, 0, 16, 16], "texture": "#0"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#4"},
 				"down": {"uv": [0, 0, 16, 16], "texture": "#0", "cullface": "down"}
 			}
 		},
@@ -63,7 +64,7 @@
 				"south": {"uv": [0, 0, 16, 4], "texture": "#1", "cullface": "south"},
 				"west": {"uv": [0, 0, 16, 4], "texture": "#1", "cullface": "west"},
 				"up": {"uv": [0, 0, 16, 16], "texture": "#0", "cullface": "up"},
-				"down": {"uv": [0, 0, 16, 16], "texture": "#0"}
+				"down": {"uv": [0, 0, 16, 16], "texture": "#4"}
 			}
 		},
 		{
@@ -78,6 +79,13 @@
 		}
 	],
 	"groups": [
+		{
+			"name": "tank",
+			"origin": [8, 8, -23],
+			"scope": 0,
+			"color": 0,
+			"children": []
+		},
 		{
 			"name": "block_middle",
 			"origin": [8, 8, 8],
