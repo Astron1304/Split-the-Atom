@@ -33,4 +33,8 @@ public record WaterBodyInfo(BlockPos pos, double temperature, int blockCount, bo
         return new WaterBodyInfo(pos.immutable(), body.getTemperature(), body.getBlockCount(),
                 body.isUnheatable(), body.getBoilProgress());
     }
+
+    public static WaterBodyInfo none(BlockPos pos) {
+        return new WaterBodyInfo(pos.immutable(), HeatTuning.AMBIENT_TEMPERATURE, 0, false, 0.0D);
+    }
 }

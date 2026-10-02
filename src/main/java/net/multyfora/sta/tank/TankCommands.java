@@ -20,10 +20,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public final class TankCommands {
@@ -51,6 +49,12 @@ public final class TankCommands {
                                         DoubleArgumentType.getDouble(context, "kelvin")))))
                 .then(Commands.literal("fill")
                         .executes(context -> fill(context)))
+                .then(Commands.literal("steam")
+                        .then(Commands.argument("mbt", DoubleArgumentType.doubleArg(0.0D, 1_000_000.0D))
+                                .executes(context -> setSteam(context,
+                                        (int) DoubleArgumentType.getDouble(context, "mbt")))))
+                .then(Commands.literal("vent")
+                        .executes(context -> vent(context)))
                 .then(Commands.literal("info")
                         .executes(context -> info(context)))
                 .build();
@@ -77,6 +81,11 @@ public final class TankCommands {
         ReinforcedTankBlockEntity tank = at(player, placed);
         if (tank != null) {
             tank.setPressure(kpa);
+            if (tank.isRemoved()) {
+                context.getSource().sendSuccess(
+                        () -> Component.translatable("commands.sta.tank.burst", number(kpa)), false);
+                return 1;
+            }
         }
         context.getSource().sendSuccess(
                 () -> Component.translatable("commands.sta.tank.given_at", pressure(tank, kpa)), false);
@@ -97,6 +106,11 @@ public final class TankCommands {
         }
 
         tank.setPressure(kpa);
+        if (tank.isRemoved()) {
+            context.getSource().sendSuccess(
+                    () -> Component.translatable("commands.sta.tank.burst", number(kpa)), false);
+            return 1;
+        }
         context.getSource().sendSuccess(
                 () -> Component.translatable("commands.sta.tank.pressure_set", pressure(tank, kpa)), false);
         return 1;
@@ -141,13 +155,68 @@ public final class TankCommands {
         }
 
         int amount = Math.min(FILL_MBT, room);
-        tank.getVesselTank().fill(new FluidStack(Fluids.WATER, amount), FluidAction.EXECUTE);
+        int taken = tank.fillWithAmbientWater(amount);
+        if (taken <= 0) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.tank.full"));
+            return 0;
+        }
         player.serverLevel().playSound(null, tank.getBlockPos(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F,
                 1.2F);
         context.getSource().sendSuccess(
-                () -> Component.translatable("commands.sta.tank.filled", amount,
+                () -> Component.translatable("commands.sta.tank.filled", taken,
                         temperature(tank, tank.getTemperature())),
                 false);
+        return 1;
+    }
+
+    private static int setSteam(CommandContext<CommandSourceStack> context, int amount) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.tank.players_only"));
+            return 0;
+        }
+
+        ReinforcedTankBlockEntity tank = lookedAt(player);
+        if (tank == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.tank.no_tank"));
+            return 0;
+        }
+
+        ReinforcedFluidTank inventory = tank.vesselInventory();
+        if (inventory == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.tank.no_tank"));
+            return 0;
+        }
+
+        int held = Math.min(amount, inventory.getFluidAmount());
+        int moved = inventory.vaporise(held);
+        context.getSource().sendSuccess(
+                () -> Component.translatable("commands.sta.tank.steam_set", moved, tank.getSteamAmount()), false);
+        return 1;
+    }
+
+    private static int vent(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.tank.players_only"));
+            return 0;
+        }
+
+        ReinforcedTankBlockEntity tank = lookedAt(player);
+        if (tank == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.tank.no_tank"));
+            return 0;
+        }
+
+        ReinforcedFluidTank inventory = tank.vesselInventory();
+        if (inventory == null || !inventory.hasSteam()) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.tank.no_steam"));
+            return 0;
+        }
+
+        int vented = inventory.getSteamAmount();
+        inventory.clearSteam();
+        context.getSource().sendSuccess(() -> Component.translatable("commands.sta.tank.vented", vented), false);
         return 1;
     }
 
@@ -168,11 +237,25 @@ public final class TankCommands {
                 number(tank.getPressure()), number(tank.getTemperature()),
                 number(tank.getTemperature() - WaterPhysics.ZERO_CELSIUS), number(tank.getBoilingPoint()),
                 number(tank.getBoilingPoint() - WaterPhysics.ZERO_CELSIUS),
-                tank.getVesselTank().getFluidAmount()), false);
-        context.getSource().sendSuccess(() -> Component.translatable(tank.isEmpty()
-                ? "commands.sta.tank.status_empty"
-                : tank.isBoiling() ? "commands.sta.tank.status_boiling" : "commands.sta.tank.status_held"), false);
+                tank.getVesselTank().getFluidAmount(), tank.getSteamAmount(),
+                tank.getVesselTank().getCapacity()), false);
+        context.getSource().sendSuccess(() -> Component.translatable(statusKey(tank),
+                number(tank.getTemperature() - WaterPhysics.ZERO_CELSIUS),
+                number(tank.getBoilingPoint() - WaterPhysics.ZERO_CELSIUS)), false);
         return 1;
+    }
+
+    private static String statusKey(ReinforcedTankBlockEntity tank) {
+        if (tank.isBoiling()) {
+            return "commands.sta.tank.status_boiling";
+        }
+        if (tank.isCondensing()) {
+            return "commands.sta.tank.status_condensing";
+        }
+        if (!tank.getVesselTank().isEmpty()) {
+            return "commands.sta.tank.status_held";
+        }
+        return tank.hasSteam() ? "commands.sta.tank.status_vented" : "commands.sta.tank.status_empty";
     }
 
     private static ReinforcedTankBlockEntity lookedAt(ServerPlayer player) {

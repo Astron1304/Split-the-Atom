@@ -120,7 +120,7 @@ public final class WaterConduction {
     private static boolean touchingFace(Level level, Fluid fluid, Direction.Axis axis, int from, int to,
             Direction.Axis u, int uLo, int uHi, Direction.Axis v, int vLo, int vHi) {
         long points = (long) (uHi - uLo + 1) * (vHi - vLo + 1);
-        int step = (int) Math.max(1L, (points + MAX_CONTACT_CHECKS - 1) / MAX_CONTACT_CHECKS);
+        int step = (int) Math.max(1L, (long) Math.ceil(Math.sqrt(points / (double) MAX_CONTACT_CHECKS)));
         int checks = 0;
 
         for (int uPos = uLo; uPos <= uHi; uPos += step) {

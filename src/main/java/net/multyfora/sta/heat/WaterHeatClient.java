@@ -28,7 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = SplittheAtom.MODID, value = Dist.CLIENT)
 public class WaterHeatClient {
 
-    private static final int REFRESH_AFTER = 20;
+    private static final int REFRESH_AFTER = HeatTuning.REVALIDATE_INTERVAL;
 
     private static final int RETRY_AFTER = 40;
 
@@ -107,6 +107,9 @@ public class WaterHeatClient {
         }
 
         List<Component> lines = describe(info);
+        if (lines.isEmpty()) {
+            return;
+        }
         var font = mc.font;
 
         int width = 0;
@@ -129,6 +132,9 @@ public class WaterHeatClient {
 
     private static List<Component> describe(WaterBodyInfo info) {
         List<Component> lines = new ArrayList<>();
+        if (info.blockCount() <= 0 && !info.unheatable()) {
+            return lines;
+        }
         lines.add(Component.translatable("goggles.sta.water_title").withStyle(ChatFormatting.AQUA));
         if (info.unheatable()) {
             lines.add(Component.translatable("goggles.sta.too_large").withStyle(ChatFormatting.GRAY));

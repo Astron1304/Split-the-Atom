@@ -4,20 +4,47 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import java.util.Map;
+
+import net.multyfora.sta.centrifuge.BasicCentrifugeBlock;
+import net.multyfora.sta.centrifuge.BasicCentrifugeBlockEntity;
+import net.multyfora.sta.centrifuge.BasicCentrifugeRenderer;
+import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.WaterHeat;
+import net.multyfora.sta.particle.StaParticleRegistration;
+import net.multyfora.sta.particle.StaParticles;
+import net.multyfora.sta.pressuriser.PressuriserBlock;
+import net.multyfora.sta.pressuriser.PressuriserBlockEntity;
+import net.multyfora.sta.pipe.ReinforcedFluidPipeBlock;
+import net.multyfora.sta.pipe.ReinforcedFluidPipeBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankBlock;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankItem;
+import net.multyfora.sta.tank.ReinforcedTankModel;
+import net.multyfora.sta.tank.ReinforcedTankRenderer;
 
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -46,20 +73,71 @@ public class SplittheAtom {
                     .of(ReinforcedTankBlockEntity::new, REINFORCED_TANK.get())
                     .build(null));
 
+    public static final DeferredBlock<ReinforcedFluidPipeBlock> REINFORCED_FLUID_PIPE = BLOCKS.register(
+            "reinforced_fluid_pipe", () -> new ReinforcedFluidPipeBlock());
+
+    public static final DeferredItem<BlockItem> REINFORCED_FLUID_PIPE_ITEM = ITEMS.registerItem(
+            "reinforced_fluid_pipe",
+            properties -> new BlockItem(REINFORCED_FLUID_PIPE.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReinforcedFluidPipeBlockEntity>> REINFORCED_FLUID_PIPE_ENTITY =
+            BLOCK_ENTITIES.register("reinforced_fluid_pipe", () -> BlockEntityType.Builder
+                    .of(ReinforcedFluidPipeBlockEntity::new, REINFORCED_FLUID_PIPE.get())
+                    .build(null));
+
+    public static final DeferredBlock<PressuriserBlock> PRESSURISER = BLOCKS.register(
+            "pressuriser", () -> new PressuriserBlock(
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion()));
+
+    public static final DeferredItem<BlockItem> PRESSURISER_ITEM = ITEMS.registerItem(
+            "pressuriser", properties -> new BlockItem(PRESSURISER.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PressuriserBlockEntity>> PRESSURISER_ENTITY =
+            BLOCK_ENTITIES.register("pressuriser", () -> BlockEntityType.Builder
+                    .of(PressuriserBlockEntity::new, PRESSURISER.get())
+                    .build(null));
+
+    public static final DeferredBlock<BasicCentrifugeBlock> BASIC_CENTRIFUGE = BLOCKS.register(
+            "basic_centrifuge", () -> new BasicCentrifugeBlock(
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()));
+
+    public static final DeferredItem<BlockItem> BASIC_CENTRIFUGE_ITEM = ITEMS.registerItem(
+            "basic_centrifuge", properties -> new BlockItem(BASIC_CENTRIFUGE.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicCentrifugeBlockEntity>> BASIC_CENTRIFUGE_ENTITY =
+            BLOCK_ENTITIES.register("basic_centrifuge", () -> BlockEntityType.Builder
+                    .of(BasicCentrifugeBlockEntity::new, BASIC_CENTRIFUGE.get())
+                    .build(null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB =
             CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.sta.main"))
                     .icon(() -> REINFORCED_TANK_ITEM.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> output.accept(REINFORCED_TANK_ITEM.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(REINFORCED_TANK_ITEM.get());
+                        output.accept(REINFORCED_FLUID_PIPE_ITEM.get());
+                        output.accept(PRESSURISER_ITEM.get());
+                        output.accept(BASIC_CENTRIFUGE_ITEM.get());
+                    })
                     .build());
 
     public SplittheAtom(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(SplittheAtom::onRegisterRenderers);
+        modEventBus.addListener(SplittheAtom::onModelBake);
+        modEventBus.addListener(SplittheAtom::onRegisterAdditionalModels);
+        modEventBus.addListener(SplittheAtom::onRegisterClientExtensions);
+        if (FMLEnvironment.dist.isClient()) {
+            modEventBus.addListener(StaParticleRegistration::register);
+        }
 
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        StaFluids.FLUIDS.register(modEventBus);
+        StaFluids.FLUID_TYPES.register(modEventBus);
+        StaParticles.PARTICLES.register(modEventBus);
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
 
@@ -68,9 +146,57 @@ public class SplittheAtom {
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelUnload);
     }
 
+    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(REINFORCED_TANK_ENTITY.get(), ReinforcedTankRenderer::new);
+        event.registerBlockEntityRenderer(BASIC_CENTRIFUGE_ENTITY.get(), BasicCentrifugeRenderer::new);
+    }
+
+    private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(BasicCentrifugeRenderer.BASIN_MODEL);
+        event.register(BasicCentrifugeRenderer.LID_MODEL);
+    }
+
+    private static void onModelBake(ModelEvent.ModifyBakingResult event) {
+        Map<ModelResourceLocation, BakedModel> models = event.getModels();
+        int wrapped = 0;
+        for (var state : REINFORCED_TANK.get().getStateDefinition().getPossibleStates()) {
+            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+            BakedModel model = models.get(location);
+            if (model != null) {
+                models.put(location, new ReinforcedTankModel(model));
+                wrapped++;
+            }
+        }
+        LOGGER.debug("Wrapped {} reinforced tank block models", wrapped);
+    }
+
+    private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+
+            @Override
+            public int getTintColor() {
+                return StaFluids.STEAM_TINT;
+            }
+
+            @Override
+            public ResourceLocation getStillTexture() {
+                return StaFluids.STEAM_TEXTURE;
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return StaFluids.STEAM_TEXTURE;
+            }
+        }, StaFluids.STEAM_TYPE.get());
+    }
+
     private static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
             WaterHeat.tick(level);
+            if (level.dimension() == Level.OVERWORLD) {
+                BurstDemo.tick(level);
+                SteamDemo.tick(level);
+            }
         }
     }
 

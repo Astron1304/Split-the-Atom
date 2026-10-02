@@ -1,7 +1,14 @@
 {
   "block.sta.reinforced_tank": "Reinforced Tank",
+  "block.sta.reinforced_fluid_pipe": "Reinforced Fluid Pipe",
+  "block.sta.pressuriser": "Pressuriser",
+  "block.sta.basic_centrifuge": "Basic Centrifuge",
   "item.sta.reinforced_tank": "Reinforced Tank",
+  "item.sta.reinforced_fluid_pipe": "Reinforced Fluid Pipe",
   "itemGroup.sta.main": "Split the Atom",
+
+  "fluid.sta.steam": "Steam",
+  "fluid_type.sta.steam": "Steam",
 
   "commands.sta.heat.players_only": "Only a player can heat water, since it needs a target to look at.",
   "commands.sta.heat.no_target": "Look at a body of water first.",
@@ -16,18 +23,35 @@
   "commands.sta.goggles.disabled": "Water temperature readout off.",
   "commands.sta.goggles.players_only": "Only a player can have the readout, since it needs something to look at.",
 
+  "commands.sta.burstdemo.enabled": "Burst demo on: a vessel will be stood up in front of you and driven past its rating, over and over.",
+  "commands.sta.burstdemo.disabled": "Burst demo off.",
+
+  "commands.sta.steamdemo.enabled": "Steam demo on: a pressed vessel with a pumped open run will stand in front of you, venting continuously.",
+  "commands.sta.steamdemo.disabled": "Steam demo off.",
+  "commands.sta.steamdemo.pressure": "Steam demo vessel pressed to %s kPa.",
+
   "commands.sta.tank.players_only": "Only a player can be given a tank or aimed at one.",
   "commands.sta.tank.no_tank": "Look at a reinforced tank first.",
   "commands.sta.tank.full": "That tank is already full.",
   "commands.sta.tank.given": "Gave you a reinforced tank at atmospheric pressure.",
   "commands.sta.tank.given_at": "Gave you a reinforced tank, and set the one you are looking at to %s.",
   "commands.sta.tank.pressure_set": "Tank pressure set to %s.",
+  "commands.sta.tank.burst": "%s kPa is past what that vessel is rated for, so it gave way.",
   "commands.sta.tank.temperature_set": "Tank contents set to %s.",
   "commands.sta.tank.filled": "Poured in %s mB of water. The tank is now at %s.",
-  "commands.sta.tank.info": "%s kPa, %s K (%s C), boils at %s K (%s C), holding %s mB.",
-  "commands.sta.tank.status_empty": "That tank is empty.",
-  "commands.sta.tank.status_boiling": "The contents are at the boiling point and boiling away.",
-  "commands.sta.tank.status_held": "The contents are being held below the boiling point.",
+  "commands.sta.tank.steam_set": "Boiled off %s mB, so the tank now holds %s mB of steam.",
+  "commands.sta.tank.vented": "Vented %s mB of steam.",
+  "commands.sta.tank.no_steam": "That tank is holding no steam.",
+  "commands.sta.tank.info": "%s kPa, %s K (%s C), boils at %s K (%s C), holding %s mB of liquid and %s mB of steam out of %s mB.",
+  "commands.sta.tank.status_empty": "That tank is empty, sitting at %s C.",
+  "commands.sta.tank.status_boiling": "The liquid is at %s C, at or over its %s C boiling point, and boiling away into steam.",
+  "commands.sta.tank.status_held": "The liquid is at %s C, being held below the %s C boiling point.",
+  "commands.sta.tank.status_condensing": "The steam is at %s C, under its %s C boiling point, so it is condensing back into liquid.",
+  "commands.sta.tank.status_vented": "Only steam is left, held at %s C against a %s C boiling point.",
+
+  "commands.sta.pipe.no_pipe": "Look at a fluid pipe first.",
+  "commands.sta.pipe.info": "%s kPa, %s K (%s C). This pipe is rated to %s kPa, stock Create pipe to %s kPa.",
+  "commands.sta.pipe.temperature_set": "Run set to %s K across %s pipe blocks.",
 
   "goggles.sta.water_title": "Body of water",
   "goggles.sta.temperature": "%s K (%s C)",
@@ -35,6 +59,11 @@
   "goggles.sta.boiling": "Boiling, %s%% boiled off",
   "goggles.sta.too_large": "Too large to heat",
   "goggles.sta.tank_pressure": "%s kPa",
+  "goggles.sta.tank_rating": "Rated to %s kPa, past that it bursts",
   "goggles.sta.tank_temperature": "%s K (%s C)",
-  "goggles.sta.tank_boiling": "Boils at %s K (%s C)"
+  "goggles.sta.tank_boiling": "Boils at %s K (%s C)",
+  "goggles.sta.tank_steam": "%s mB steam",
+  "goggles.sta.pipe_pressure": "%s kPa",
+  "goggles.sta.pipe_temperature": "%s K (%s C)",
+  "goggles.sta.pipe_rating": "Rated to %s kPa, reinforced to %s kPa"
 }

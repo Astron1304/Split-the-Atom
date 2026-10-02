@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "sta:block/basic_centrifuge_casing"
+    },
+    "open=true": {
+      "model": "sta:block/basic_centrifuge_casing"
+    }
+  }
+}

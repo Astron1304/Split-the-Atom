@@ -20,7 +20,7 @@ public final class HeatCommands {
 
     public static LiteralCommandNode<CommandSourceStack> heatNode() {
         return Commands.literal("heat")
-                .then(Commands.argument("kelvin", DoubleArgumentType.doubleArg(-1_000_000.0D, 1_000_000.0D))
+                .then(Commands.argument("kelvin", DoubleArgumentType.doubleArg(0.0D, 1_000_000.0D))
                         .executes(context -> heat(context, DoubleArgumentType.getDouble(context, "kelvin"))))
                 .build();
     }

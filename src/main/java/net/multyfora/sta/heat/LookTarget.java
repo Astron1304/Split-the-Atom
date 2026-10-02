@@ -3,6 +3,7 @@ package net.multyfora.sta.heat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.Level;
 public final class LookTarget {
     private static final double REACH = 64.0D;
@@ -11,7 +12,7 @@ public final class LookTarget {
     private LookTarget() {
     }
     public static BlockPos findFluid(Level level, BlockHitResult hit) {
-        if (hit == null) {
+        if (hit == null || hit.getType() != HitResult.Type.BLOCK) {
             return null;
         }
 
@@ -19,13 +20,11 @@ public final class LookTarget {
         if (hasFluid(level, hitPos)) {
             return hitPos;
         }
-        if (hit.getDirection() != null) {
-            BlockPos inFront = hitPos.relative(hit.getDirection());
-            if (hasFluid(level, inFront)) {
-                return inFront;
-            }
-            hitPos = inFront;
+        BlockPos inFront = hitPos.relative(hit.getDirection());
+        if (hasFluid(level, inFront)) {
+            return inFront;
         }
+        hitPos = inFront;
         for (int i = 1; i <= MAX_LOOK_DOWN; i++) {
             BlockPos below = hitPos.below(i);
             if (hasFluid(level, below)) {

@@ -1,0 +1,318 @@
+package net.multyfora.sta.tank;
+
+import java.util.function.Consumer;
+
+import net.multyfora.sta.fluid.StaFluids;
+import net.multyfora.sta.heat.HeatTuning;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+
+import com.simibubi.create.foundation.fluid.SmartFluidTank;
+
+public class ReinforcedFluidTank extends SmartFluidTank {
+
+    private static final String KEY_STEAM = "Steam";
+    private static final String KEY_CONDENSED_FROM = "CondensedFrom";
+    private static final String KEY_EXPANDED_STEAM = "ExpandedSteam";
+    private static final String KEY_EXPANDED_REMAINDER = "ExpandedRemainder";
+
+    private FluidStack steam = FluidStack.EMPTY;
+    private Fluid condensedFrom;
+    private int expandedSteam;
+    private int expandedRemainder;
+
+    public static final int LIQUID_TANK = 0;
+    public static final int STEAM_TANK = 1;
+
+    public ReinforcedFluidTank(int capacity, Consumer<FluidStack> updateCallback) {
+        super(capacity, updateCallback);
+    }
+
+    public FluidStack getSteam() {
+        return steam;
+    }
+
+    public int getSteamAmount() {
+        return steam.getAmount();
+    }
+
+    public boolean hasSteam() {
+        return steam.getAmount() > 0;
+    }
+
+    public boolean hasLiquid() {
+        return getFluidAmount() > 0;
+    }
+
+    public int getTotalAmount() {
+        return getFluidAmount() + getSteamAmount();
+    }
+
+    public Fluid getCondensedFrom() {
+        return condensedFrom;
+    }
+
+    @Override
+    public int getSpace() {
+        return Math.max(0, getCapacity() - getTotalAmount());
+    }
+
+    @Override
+    public int fill(FluidStack resource, FluidAction action) {
+        if (resource.isEmpty()) {
+            return 0;
+        }
+        int space = getSpace();
+        if (space <= 0) {
+            return 0;
+        }
+        if (resource.is(StaFluids.STEAM.get())) {
+            return fillSteam(Math.min(resource.getAmount(), space), action);
+        }
+        if (!super.isFluidValid(resource)) {
+            return 0;
+        }
+        if (resource.getAmount() > space) {
+            resource = resource.copyWithAmount(space);
+        }
+        return super.fill(resource, action);
+    }
+
+    public int fillSteam(int amount, FluidAction action) {
+        int accepted = Math.min(amount, getSpace());
+        if (accepted <= 0) {
+            return 0;
+        }
+        if (action.simulate()) {
+            return accepted;
+        }
+        if (steam.isEmpty()) {
+            steam = new FluidStack(StaFluids.STEAM.get(), accepted);
+        } else {
+            steam.grow(accepted);
+        }
+        onContentsChanged();
+        return accepted;
+    }
+
+    @Override
+    public int getTanks() {
+        return 2;
+    }
+
+    @Override
+    public FluidStack getFluidInTank(int tank) {
+        return switch (tank) {
+            case LIQUID_TANK -> getFluid().copy();
+            case STEAM_TANK -> steam.copy();
+            default -> FluidStack.EMPTY;
+        };
+    }
+
+    @Override
+    public int getTankCapacity(int tank) {
+        return switch (tank) {
+            case LIQUID_TANK, STEAM_TANK -> getCapacity();
+            default -> 0;
+        };
+    }
+
+    @Override
+    public boolean isFluidValid(int tank, FluidStack stack) {
+        return switch (tank) {
+            case LIQUID_TANK -> isFluidValid(stack);
+            case STEAM_TANK -> stack.is(StaFluids.STEAM.get());
+            default -> false;
+        };
+    }
+
+    @Override
+    public FluidTank setCapacity(int capacity) {
+        super.setCapacity(capacity);
+        int overflow = getTotalAmount() - capacity;
+        int vented = 0;
+        if (overflow > 0) {
+            vented = Math.min(overflow, getSteamAmount());
+            shrinkSteam(vented);
+            overflow -= vented;
+            if (overflow > 0) {
+                super.drain(overflow, FluidAction.EXECUTE);
+            }
+        }
+        if (vented > 0) {
+            onContentsChanged();
+        }
+        return this;
+    }
+
+    @Override
+    public FluidStack drain(int maxDrain, FluidAction action) {
+        FluidStack liquid = super.drain(maxDrain, action);
+        if (!liquid.isEmpty()) {
+            return liquid;
+        }
+        return drainSteam(maxDrain, action);
+    }
+
+    @Override
+    public FluidStack drain(FluidStack resource, FluidAction action) {
+        if (resource.is(StaFluids.STEAM.get())) {
+            return drainSteam(resource.getAmount(), action);
+        }
+        return super.drain(resource, action);
+    }
+
+    public FluidStack drainSteam(int maxDrain, FluidAction action) {
+        int drained = Math.min(maxDrain, getSteamAmount());
+        if (drained <= 0) {
+            return FluidStack.EMPTY;
+        }
+        FluidStack drainedStack = new FluidStack(StaFluids.STEAM.get(), drained);
+        if (action.execute()) {
+            shrinkSteam(drained);
+            onContentsChanged();
+        }
+        return drainedStack;
+    }
+
+    public int vaporise(int amount) {
+        int moved = Math.min(amount, getFluidAmount());
+        if (moved <= 0) {
+            return 0;
+        }
+        condensedFrom = getFluid().getFluid();
+        if (steam.isEmpty()) {
+            steam = new FluidStack(StaFluids.STEAM.get(), moved);
+        } else {
+            steam.grow(moved);
+        }
+        super.drain(moved, FluidAction.EXECUTE);
+        return moved;
+    }
+
+    public int vaporiseExpanding(int amount, int expansion) {
+        int room = expansion > 1 ? getSpace() / (expansion - 1) : amount;
+        int moved = Math.min(Math.min(amount, getFluidAmount()), room);
+        if (moved <= 0) {
+            return 0;
+        }
+        condensedFrom = getFluid().getFluid();
+        int made = moved * expansion;
+        if (steam.isEmpty()) {
+            steam = new FluidStack(StaFluids.STEAM.get(), made);
+        } else {
+            steam.grow(made);
+        }
+        expandedSteam += made;
+        super.drain(moved, FluidAction.EXECUTE);
+        return moved;
+    }
+
+    public int condense(int amount) {
+        Fluid target = condensedFrom == null ? Fluids.WATER : condensedFrom;
+        if (!fluid.isEmpty() && !fluid.is(target)) {
+            return 0;
+        }
+
+        int room = getCapacity() - getFluidAmount();
+        int moved = Math.min(Math.min(amount, getSteamAmount()), room);
+        if (moved <= 0) {
+            return 0;
+        }
+
+        int expanded = shrinkSteam(moved);
+        int water = moved - expanded;
+        expandedRemainder += expanded;
+        water += expandedRemainder / HeatTuning.TANK_STEAM_EXPANSION;
+        expandedRemainder %= HeatTuning.TANK_STEAM_EXPANSION;
+        if (water > 0) {
+            if (fluid.isEmpty()) {
+                fluid = new FluidStack(target, water);
+            } else {
+                fluid.grow(water);
+            }
+        }
+        onContentsChanged();
+        return moved;
+    }
+
+    public void clearSteam() {
+        if (steam.getAmount() <= 0) {
+            return;
+        }
+        steam = FluidStack.EMPTY;
+        expandedSteam = 0;
+        onContentsChanged();
+    }
+
+    private int shrinkSteam(int amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+        int before = steam.getAmount();
+        int expanded = before > 0 && expandedSteam > 0
+                ? (int) ((long) amount * expandedSteam / before)
+                : 0;
+        expandedSteam -= expanded;
+        steam.shrink(amount);
+        if (steam.getAmount() <= 0) {
+            steam = FluidStack.EMPTY;
+            expandedSteam = 0;
+        }
+        return expanded;
+    }
+
+    @Override
+    public ReinforcedFluidTank readFromNBT(HolderLookup.Provider registries, CompoundTag nbt) {
+        super.readFromNBT(registries, nbt);
+        steam = nbt.contains(KEY_STEAM, Tag.TAG_COMPOUND)
+                ? FluidStack.parseOptional(registries, nbt.getCompound(KEY_STEAM))
+                : FluidStack.EMPTY;
+        condensedFrom = null;
+        if (nbt.contains(KEY_CONDENSED_FROM, Tag.TAG_STRING)) {
+            ResourceLocation id = ResourceLocation.tryParse(nbt.getString(KEY_CONDENSED_FROM));
+            if (id != null) {
+                Fluid fluid = BuiltInRegistries.FLUID.get(id);
+                condensedFrom = fluid == null ? null : fluid;
+            }
+        }
+        if (steam.getAmount() <= 0) {
+            steam = FluidStack.EMPTY;
+        }
+        expandedSteam = Math.max(0, Math.min(nbt.getInt(KEY_EXPANDED_STEAM), steam.getAmount()));
+        expandedRemainder = Math.max(0,
+                Math.min(nbt.getInt(KEY_EXPANDED_REMAINDER), HeatTuning.TANK_STEAM_EXPANSION - 1));
+        return this;
+    }
+
+    @Override
+    public CompoundTag writeToNBT(HolderLookup.Provider registries, CompoundTag nbt) {
+        super.writeToNBT(registries, nbt);
+        if (!steam.isEmpty()) {
+            nbt.put(KEY_STEAM, steam.save(registries));
+        }
+        if (expandedSteam > 0) {
+            nbt.putInt(KEY_EXPANDED_STEAM, expandedSteam);
+        }
+        if (expandedRemainder > 0) {
+            nbt.putInt(KEY_EXPANDED_REMAINDER, expandedRemainder);
+        }
+        if (condensedFrom != null && condensedFrom != Fluids.WATER) {
+            ResourceLocation id = BuiltInRegistries.FLUID.getKey(condensedFrom);
+            if (id != null) {
+                nbt.putString(KEY_CONDENSED_FROM, id.toString());
+            }
+        }
+        return nbt;
+    }
+}

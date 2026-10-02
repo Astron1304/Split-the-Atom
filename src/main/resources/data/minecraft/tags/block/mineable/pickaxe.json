@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "sta:reinforced_tank"
+    "sta:reinforced_tank",
+    "sta:reinforced_fluid_pipe",
+    "sta:pressuriser",
+    "sta:basic_centrifuge"
   ]
 }

@@ -97,7 +97,8 @@ public class WaterBodySavedData extends SavedData {
     private static String keyOf(WaterBody body) {
         return BuiltInRegistries.FLUID.getKey(body.getFluid())
                 + ":" + body.getMinX() + "," + body.getMinY() + "," + body.getMinZ()
-                + ":" + body.getMaxX() + "," + body.getMaxY() + "," + body.getMaxZ();
+                + ":" + body.getMaxX() + "," + body.getMaxY() + "," + body.getMaxZ()
+                + "@" + (body.getOrigin() == null ? "none" : body.getOrigin().asLong());
     }
 
     @Override

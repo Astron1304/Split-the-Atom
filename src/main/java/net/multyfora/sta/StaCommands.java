@@ -3,6 +3,7 @@ package net.multyfora.sta;
 import com.mojang.brigadier.CommandDispatcher;
 
 import net.multyfora.sta.heat.HeatCommands;
+import net.multyfora.sta.pipe.PipeCommands;
 import net.multyfora.sta.tank.TankCommands;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -23,6 +24,9 @@ public final class StaCommands {
                 .requires(source -> source.hasPermission(2))
                 .then(HeatCommands.heatNode())
                 .then(HeatCommands.gogglesNode())
-                .then(TankCommands.tankNode()));
+                .then(TankCommands.tankNode())
+                .then(PipeCommands.pipeNode())
+                .then(BurstDemoCommands.burstdemoNode())
+                .then(SteamDemoCommands.steamdemoNode()));
     }
 }

@@ -47,9 +47,14 @@ public class WaterHeatNetwork {
         }
     }
 
+    private static final double QUERY_REACH = 64.0D;
+
     private static void handleQuery(WaterBodyQuery query, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (query.pos().distSqr(player.blockPosition()) > QUERY_REACH * QUERY_REACH) {
                 return;
             }
             ServerLevel level = player.serverLevel();
@@ -58,13 +63,18 @@ public class WaterHeatNetwork {
             }
 
             WaterHeat.revalidate(level, query.pos(), result -> {
+                WaterBodyInfo reply;
                 if (result instanceof WaterHeat.HeatResult.Inspected inspected) {
-                    player.connection.send(WaterBodyInfo.of(query.pos(), inspected.body()));
+                    reply = WaterBodyInfo.of(query.pos(), inspected.body());
                 } else if (result instanceof WaterHeat.HeatResult.Heated heated) {
-
-                    player.connection.send(WaterBodyInfo.of(query.pos(), heated.body()));
+                    reply = WaterBodyInfo.of(query.pos(), heated.body());
+                } else if (result instanceof WaterHeat.HeatResult.Unheatable) {
+                    reply = new WaterBodyInfo(query.pos().immutable(), HeatTuning.AMBIENT_TEMPERATURE,
+                            HeatTuning.MAX_HEATABLE_BLOCKS, true, 0.0D);
+                } else {
+                    reply = WaterBodyInfo.none(query.pos());
                 }
-
+                player.connection.send(reply);
             });
         });
     }

@@ -178,8 +178,12 @@ public class WaterBody {
         boilProgress = 0.0D;
     }
 
-    public void holdAtBoilingPoint() {
-        temperature = Math.min(temperature, HeatTuning.BOILING_POINT);
+    public void spendSuperheat(double fraction) {
+        double superheat = temperature - HeatTuning.BOILING_POINT;
+        if (superheat <= 0.0D || fraction <= 0.0D) {
+            return;
+        }
+        temperature = Math.max(HeatTuning.BOILING_POINT, temperature - superheat * fraction);
     }
 
     public BlockPos getOrigin() {

@@ -1,0 +1,225 @@
+package net.multyfora.sta.pipe;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
+
+import com.simibubi.create.content.fluids.FluidPropagator;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+public final class PipePressure {
+
+    private PipePressure() {
+    }
+
+    public record Reading(double pressure, double temperature, boolean foundVessel) {
+
+        public static final Reading NONE =
+                new Reading(HeatTuning.AMBIENT_PRESSURE, HeatTuning.AMBIENT_TEMPERATURE, false);
+
+        public boolean exceeds(double rating) {
+            return pressure > rating;
+        }
+    }
+
+    private static final double UNSET = -1.0D;
+
+    public static Reading at(Level level, BlockPos pos) {
+        return scan(level, pos, 0);
+    }
+
+    public static Reading scan(Level level, BlockPos origin, int budget) {
+        if (budget <= 0) {
+            return scanNeighbours(level, origin);
+        }
+
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> frontier = new ArrayDeque<>();
+        frontier.add(origin.immutable());
+        visited.add(origin);
+
+        double pressure = UNSET;
+        double temperature = UNSET;
+        boolean found = false;
+        int scanned = 0;
+
+        while (!frontier.isEmpty() && scanned < budget) {
+            BlockPos current = frontier.removeFirst();
+            scanned++;
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbour = current.relative(direction);
+                if (!level.isLoaded(neighbour) || !visited.add(neighbour)) {
+                    continue;
+                }
+
+                if (level.getBlockEntity(neighbour) instanceof ReinforcedTankBlockEntity tank) {
+                    found = true;
+                    pressure = Math.max(pressure, tank.getPressure());
+                    temperature = Math.max(temperature, tank.getTemperature());
+                } else if (carriesFluid(level, neighbour)) {
+                    frontier.addLast(neighbour.immutable());
+                }
+            }
+        }
+
+        return settled(pressure, temperature, found);
+    }
+
+    private static Reading scanNeighbours(Level level, BlockPos pos) {
+        double pressure = UNSET;
+        double temperature = UNSET;
+        boolean found = false;
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbour = pos.relative(direction);
+            if (level.isLoaded(neighbour)
+                    && level.getBlockEntity(neighbour) instanceof ReinforcedTankBlockEntity tank) {
+                found = true;
+                pressure = Math.max(pressure, tank.getPressure());
+                temperature = Math.max(temperature, tank.getTemperature());
+            }
+        }
+        return settled(pressure, temperature, found);
+    }
+
+    private static Reading settled(double pressure, double temperature, boolean found) {
+        return new Reading(pressure < 0.0D ? HeatTuning.AMBIENT_PRESSURE : pressure,
+                temperature < 0.0D ? HeatTuning.AMBIENT_TEMPERATURE : temperature,
+                found);
+    }
+
+    public static List<BlockPos> run(Level level, BlockPos origin, int budget) {
+        List<BlockPos> found = new ArrayList<>();
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> frontier = new ArrayDeque<>();
+        frontier.add(origin.immutable());
+        visited.add(origin);
+
+        while (!frontier.isEmpty() && found.size() < budget) {
+            BlockPos current = frontier.removeFirst();
+            if (!carriesFluid(level, current)) {
+                continue;
+            }
+            found.add(current.immutable());
+
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbour = current.relative(direction);
+                if (level.isLoaded(neighbour) && !visited.contains(neighbour)
+                        && FluidPropagator.getPipe(level, neighbour) != null) {
+                    visited.add(neighbour);
+                    frontier.addLast(neighbour.immutable());
+                }
+            }
+        }
+        return found;
+    }
+
+    public static boolean carriesFluid(Level level, BlockPos pos) {
+        return level.isLoaded(pos) && FluidPropagator.getPipe(level, pos) != null;
+    }
+
+    public static boolean isPipe(BlockState state) {
+        return state.getBlock() instanceof FluidPipeBlock;
+    }
+
+    public static List<ReinforcedTankBlockEntity> vesselsInRun(Level level, BlockPos origin, int budget) {
+        List<ReinforcedTankBlockEntity> found = new ArrayList<>();
+        for (BlockPos pipePos : run(level, origin, budget)) {
+            if (level.getBlockEntity(pipePos) instanceof ReinforcedTankBlockEntity direct) {
+                addOnce(found, direct);
+            }
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbour = pipePos.relative(direction);
+                if (level.isLoaded(neighbour)
+                        && level.getBlockEntity(neighbour) instanceof ReinforcedTankBlockEntity tank) {
+                    addOnce(found, tank);
+                }
+            }
+        }
+        return found;
+    }
+
+    private static void addOnce(List<ReinforcedTankBlockEntity> found, ReinforcedTankBlockEntity tank) {
+        ReinforcedTankBlockEntity vessel = tank.vessel();
+        if (!found.contains(vessel)) {
+            found.add(vessel);
+        }
+    }
+
+    public static boolean isReinforced(BlockState state) {
+        return state.getBlock() instanceof ReinforcedFluidPipeBlock;
+    }
+
+    public static double ratingFor(BlockState state) {
+        return isReinforced(state) ? HeatTuning.TANK_MAX_PRESSURE : HeatTuning.PIPE_MAX_PRESSURE;
+    }
+
+    public static int burst(Level level, BlockPos origin, int budget) {
+        List<BlockPos> doomed = new ArrayList<>();
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> frontier = new ArrayDeque<>();
+        frontier.add(origin.immutable());
+        visited.add(origin);
+        int scanned = 0;
+
+        while (!frontier.isEmpty() && scanned < budget) {
+            BlockPos current = frontier.removeFirst();
+            scanned++;
+            if (!carriesFluid(level, current)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(current);
+            if (isPipe(state) && !isReinforced(state)) {
+                doomed.add(current.immutable());
+            }
+
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbour = current.relative(direction);
+                if (level.isLoaded(neighbour) && !visited.contains(neighbour)
+                        && FluidPropagator.getPipe(level, neighbour) != null) {
+                    visited.add(neighbour);
+                    frontier.addLast(neighbour.immutable());
+                }
+            }
+        }
+
+        for (BlockPos pos : doomed) {
+            level.destroyBlock(pos, true);
+            level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.8F, 1.4F);
+        }
+        return doomed.size();
+    }
+
+    public static boolean isOverPressure(Level level, BlockPos pos, double pressure) {
+        if (pressure <= HeatTuning.PIPE_MAX_PRESSURE) {
+            return false;
+        }
+        return findStockPipe(level, pos) != null;
+    }
+
+    public static BlockPos findStockPipe(Level level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbour = pos.relative(direction);
+            if (!level.isLoaded(neighbour)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(neighbour);
+            if (isPipe(state) && !isReinforced(state)) {
+                return neighbour.immutable();
+            }
+        }
+        return null;
+    }
+}

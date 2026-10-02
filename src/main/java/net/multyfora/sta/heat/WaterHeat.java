@@ -44,6 +44,7 @@ public final class WaterHeat {
     }
 
     private static final class Pending {
+        private final ServerLevel level;
         private final BlockPos pos;
 
         private final Double kelvin;
@@ -52,6 +53,7 @@ public final class WaterHeat {
         private WaterBodySearch search;
 
         private Pending(ServerLevel level, BlockPos pos, Double kelvin, Consumer<HeatResult> callback) {
+            this.level = level;
             this.pos = pos;
             this.kelvin = kelvin;
             this.callback = callback;
@@ -89,11 +91,13 @@ public final class WaterHeat {
         private final Fluid fluid;
         private final BlockPos origin;
         private final AABB surface;
+        private final WaterBody body;
         private WaterBodySearch search;
         private int cursor;
         private int deferredAttempts;
 
         private Evaporation(ServerLevel level, WaterBody body) {
+            this.body = body;
             this.fluid = body.getFluid();
             this.origin = body.getOrigin();
             this.surface = body.getBounds();
@@ -101,6 +105,7 @@ public final class WaterHeat {
         }
 
         private WaterBodySearch restart(ServerLevel level) {
+            cursor = 0;
             return WaterBodySearch.beginCollecting(level, origin, HeatTuning.MAX_SEARCH_RANGE,
                     HeatTuning.MAX_HEATABLE_BLOCKS);
         }
@@ -155,6 +160,16 @@ public final class WaterHeat {
             return !search.getWaterBlocks().isEmpty();
         }
 
+        private boolean abandoned() {
+            return search.getStatus() == WaterBodySearch.Status.DEFERRED;
+        }
+
+        private void restore(ServerLevel level) {
+            body.cancelBoil();
+            body.setTemperature(Math.min(body.getTemperature(), HeatTuning.BOILING_POINT));
+            WaterBodySavedData.get(level).put(body);
+        }
+
         private void puffOver(ServerLevel level) {
             RandomSource random = level.getRandom();
             puff(level,
@@ -181,8 +196,7 @@ public final class WaterHeat {
     }
 
     public static void heat(ServerLevel level, BlockPos pos, double kelvin, Consumer<HeatResult> callback) {
-        PENDING.computeIfAbsent(level.dimension(), key -> new ArrayList<>())
-                .add(new Pending(level, pos.immutable(), kelvin, callback));
+        enqueue(new Pending(level, pos.immutable(), kelvin, callback));
     }
 
     public static void revalidate(ServerLevel level, BlockPos pos, Consumer<HeatResult> callback) {
@@ -195,8 +209,16 @@ public final class WaterHeat {
     }
 
     public static void inspect(ServerLevel level, BlockPos pos, Consumer<HeatResult> callback) {
-        PENDING.computeIfAbsent(level.dimension(), key -> new ArrayList<>())
-                .add(new Pending(level, pos.immutable(), null, callback));
+        enqueue(new Pending(level, pos.immutable(), null, callback));
+    }
+
+    private static void enqueue(Pending entry) {
+        List<Pending> pending = PENDING.computeIfAbsent(entry.level.dimension(), key -> new ArrayList<>());
+        if (pending.size() >= HeatTuning.MAX_PENDING_SEARCHES) {
+            entry.callback.accept(new HeatResult.Deferred(entry.pos));
+            return;
+        }
+        pending.add(entry);
     }
 
     public static void clearPending(ServerLevel level) {
@@ -321,6 +343,9 @@ public final class WaterHeat {
 
         WaterBody largest = null;
         for (WaterBody body : overlapping) {
+            if (isForeignEnclosure(body, found)) {
+                continue;
+            }
             if (largest == null || body.getBlockCount() > largest.getBlockCount()) {
                 largest = body;
             }
@@ -329,6 +354,9 @@ public final class WaterHeat {
         double heat = 0.0D;
         long accounted = 0L;
         for (WaterBody body : overlapping) {
+            if (isForeignEnclosure(body, found)) {
+                continue;
+            }
             if (body != largest && largest != null && largest.encloses(body)) {
                 continue;
             }
@@ -347,6 +375,9 @@ public final class WaterHeat {
         found.setLastValidated(level.getGameTime());
 
         for (WaterBody body : overlapping) {
+            if (isForeignEnclosure(body, found)) {
+                continue;
+            }
             if (body.getBoilProgress() > found.getBoilProgress()) {
                 found.setBoilProgress(body.getBoilProgress());
             }
@@ -359,15 +390,39 @@ public final class WaterHeat {
         return found;
     }
 
+    private static boolean isForeignEnclosure(WaterBody body, WaterBody found) {
+        return body.encloses(found) && !found.encloses(body);
+    }
+
     private static boolean stillFilled(ServerLevel level, WaterBody body) {
         BlockPos origin = body.getOrigin();
         if (origin == null) {
             return false;
         }
-        if (!level.isLoaded(origin)) {
+        if (matchesFluid(level, body, origin)) {
             return true;
         }
-        return FluidHelper.convertToStill(level.getFluidState(origin).getType()).isSame(body.getFluid());
+        AABB box = body.getBounds();
+        double spanX = box.getXsize() - 1.0D;
+        double spanY = box.getYsize() - 1.0D;
+        double spanZ = box.getZsize() - 1.0D;
+        for (int i = 1; i < 8; i++) {
+            BlockPos probe = new BlockPos(
+                    (int) Math.floor(box.minX + ((i >> 0) & 1) * spanX),
+                    (int) Math.floor(box.minY + ((i >> 1) & 1) * spanY),
+                    (int) Math.floor(box.minZ + ((i >> 2) & 1) * spanZ));
+            if (matchesFluid(level, body, probe)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesFluid(ServerLevel level, WaterBody body, BlockPos pos) {
+        if (!level.isLoaded(pos)) {
+            return true;
+        }
+        return FluidHelper.convertToStill(level.getFluidState(pos).getType()).isSame(body.getFluid());
     }
 
     private static void updateBodies(ServerLevel level) {
@@ -383,10 +438,16 @@ public final class WaterHeat {
                 continue;
             }
 
-            if (body.isBoiling() && body.canBoil()) {
-                body.holdAtBoilingPoint();
+            double reading = body.getTemperature();
+            boolean aboveMark = reading > HeatTuning.BOILING_POINT
+                    || (reading == HeatTuning.BOILING_POINT && body.isBoiling());
+            if (aboveMark && body.canBoil()) {
+                double superheat = Math.max(0.0D, reading - HeatTuning.BOILING_POINT);
+                double step = HeatTuning.BOIL_PROGRESS_PER_TICK
+                        * (1.0D + superheat / HeatTuning.BOIL_SUPERHEAT_SCALE);
+                body.spendSuperheat(step);
                 changed = true;
-                if (body.advanceBoil(HeatTuning.BOIL_PROGRESS_PER_TICK) < 1.0D) {
+                if (body.advanceBoil(step) < 1.0D) {
                     puff(level, body, particles);
                 } else {
                     finished.add(body);
@@ -394,15 +455,11 @@ public final class WaterHeat {
                 continue;
             }
 
-            if (body.getTemperature() > HeatTuning.BOILING_POINT && body.canBoil()) {
-                body.advanceBoil(HeatTuning.BOIL_PROGRESS_PER_TICK);
-                body.holdAtBoilingPoint();
-                changed = true;
-                puff(level, body, particles);
-                continue;
-            }
-
+            double progressBefore = body.getBoilProgress();
             body.cancelBoil();
+            if (body.getBoilProgress() != progressBefore) {
+                changed = true;
+            }
             if (rate > 0.0D) {
                 changed |= body.cool(rate, ambient) != 0.0D;
             }
@@ -412,8 +469,34 @@ public final class WaterHeat {
             data.remove(body);
             beginEvaporation(level, body);
         }
+        pruneVanished(level, data);
         if (changed) {
             data.setDirty();
+        }
+    }
+
+    private static void pruneVanished(ServerLevel level, WaterBodySavedData data) {
+        List<WaterBody> vanished = null;
+        for (WaterBody body : data.getBodies()) {
+            if (body.getBlockCount() <= 0 || body.getBoilProgress() > 0.0D) {
+                continue;
+            }
+            if (body.getTemperature() > HeatTuning.AMBIENT_TEMPERATURE) {
+                continue;
+            }
+            if (stillFilled(level, body)) {
+                continue;
+            }
+            if (vanished == null) {
+                vanished = new ArrayList<>();
+            }
+            vanished.add(body);
+        }
+        if (vanished == null) {
+            return;
+        }
+        for (WaterBody body : vanished) {
+            data.remove(body);
         }
     }
 
@@ -448,7 +531,15 @@ public final class WaterHeat {
 
         for (Iterator<Evaporation> iterator = jobs.iterator(); iterator.hasNext();) {
             Evaporation job = iterator.next();
-            if (!job.locate(level, search) || !job.clear(level, clearing, particles)) {
+            if (!job.locate(level, search)) {
+                continue;
+            }
+            if (job.abandoned()) {
+                iterator.remove();
+                job.restore(level);
+                continue;
+            }
+            if (!job.clear(level, clearing, particles)) {
                 continue;
             }
 
