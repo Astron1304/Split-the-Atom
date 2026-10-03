@@ -465,7 +465,8 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
 
     private static double outwardDrive(ServerLevel level, BlockPos pos, Direction forward) {
         BlockState state = level.getBlockState(pos);
-        if (!PumpBlock.isPump(state) || state.getValue(PumpBlock.FACING) != forward) {
+        boolean driven = PumpBlock.isPump(state) || state.getBlock() instanceof net.multyfora.sta.pump.IndustrialPumpBlock;
+        if (!driven || state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) != forward) {
             return 0.0D;
         }
         if (!(level.getBlockEntity(pos) instanceof KineticBlockEntity kinetic)) {

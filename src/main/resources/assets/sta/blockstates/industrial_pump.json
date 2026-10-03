@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "sta:block/industrial_pump",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "sta:block/industrial_pump",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sta:block/industrial_pump",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "sta:block/industrial_pump",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "sta:block/industrial_pump"
+    },
+    "facing=west": {
+      "model": "sta:block/industrial_pump",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

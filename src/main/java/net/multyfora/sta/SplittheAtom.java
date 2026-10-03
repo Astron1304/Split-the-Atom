@@ -17,6 +17,9 @@ import net.multyfora.sta.pressuriser.PressuriserBlock;
 import net.multyfora.sta.pressuriser.PressuriserBlockEntity;
 import net.multyfora.sta.pipe.ReinforcedFluidPipeBlock;
 import net.multyfora.sta.pipe.ReinforcedFluidPipeBlockEntity;
+import net.multyfora.sta.pump.IndustrialPumpBlock;
+import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
+import net.multyfora.sta.pump.IndustrialPumpRenderer;
 import net.multyfora.sta.tank.ReinforcedTankBlock;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankItem;
@@ -109,6 +112,17 @@ public class SplittheAtom {
                     .of(BasicCentrifugeBlockEntity::new, BASIC_CENTRIFUGE.get())
                     .build(null));
 
+    public static final DeferredBlock<IndustrialPumpBlock> INDUSTRIAL_PUMP = BLOCKS.register(
+            "industrial_pump", () -> new IndustrialPumpBlock());
+
+    public static final DeferredItem<BlockItem> INDUSTRIAL_PUMP_ITEM = ITEMS.registerItem(
+            "industrial_pump", properties -> new BlockItem(INDUSTRIAL_PUMP.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialPumpBlockEntity>> INDUSTRIAL_PUMP_ENTITY =
+            BLOCK_ENTITIES.register("industrial_pump", () -> BlockEntityType.Builder
+                    .of(IndustrialPumpBlockEntity::new, INDUSTRIAL_PUMP.get())
+                    .build(null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB =
             CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.sta.main"))
@@ -118,6 +132,7 @@ public class SplittheAtom {
                         output.accept(REINFORCED_FLUID_PIPE_ITEM.get());
                         output.accept(PRESSURISER_ITEM.get());
                         output.accept(BASIC_CENTRIFUGE_ITEM.get());
+                        output.accept(INDUSTRIAL_PUMP_ITEM.get());
                     })
                     .build());
 
@@ -149,6 +164,7 @@ public class SplittheAtom {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(REINFORCED_TANK_ENTITY.get(), ReinforcedTankRenderer::new);
         event.registerBlockEntityRenderer(BASIC_CENTRIFUGE_ENTITY.get(), BasicCentrifugeRenderer::new);
+        event.registerBlockEntityRenderer(INDUSTRIAL_PUMP_ENTITY.get(), IndustrialPumpRenderer::new);
     }
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
