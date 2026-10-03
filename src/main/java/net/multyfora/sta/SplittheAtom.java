@@ -17,6 +17,7 @@ import net.multyfora.sta.pressuriser.PressuriserBlock;
 import net.multyfora.sta.pressuriser.PressuriserBlockEntity;
 import net.multyfora.sta.pipe.ReinforcedFluidPipeBlock;
 import net.multyfora.sta.pipe.ReinforcedFluidPipeBlockEntity;
+import net.multyfora.sta.pipe.ReinforcedPipeModel;
 import net.multyfora.sta.pump.IndustrialPumpBlock;
 import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
 import net.multyfora.sta.pump.IndustrialPumpRenderer;
@@ -170,6 +171,8 @@ public class SplittheAtom {
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(BasicCentrifugeRenderer.BASIN_MODEL);
         event.register(BasicCentrifugeRenderer.LID_MODEL);
+        IndustrialPumpRenderer.registerAdditionalModels(event);
+        ReinforcedPipeModel.registerAdditionalModels(event);
     }
 
     private static void onModelBake(ModelEvent.ModifyBakingResult event) {
@@ -183,7 +186,15 @@ public class SplittheAtom {
                 wrapped++;
             }
         }
-        LOGGER.debug("Wrapped {} reinforced tank block models", wrapped);
+        for (var state : REINFORCED_FLUID_PIPE.get().getStateDefinition().getPossibleStates()) {
+            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+            BakedModel model = models.get(location);
+            if (model != null && !(model instanceof ReinforcedPipeModel)) {
+                models.put(location, ReinforcedPipeModel.withAO(model));
+                wrapped++;
+            }
+        }
+        LOGGER.debug("Wrapped {} sta block models", wrapped);
     }
 
     private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
