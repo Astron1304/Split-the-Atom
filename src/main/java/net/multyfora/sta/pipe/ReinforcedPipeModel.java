@@ -37,16 +37,11 @@ import net.neoforged.neoforge.client.model.data.ModelData.Builder;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.common.util.TriState;
 
-/**
- * Client-side model wrapper for {@link ReinforcedFluidPipeBlock}. Mirrors Create's
- * {@code PipeAttachmentModel}, but draws the reinforced pipe's own partial models instead of
- * Create's, so every piece of the pipe uses the sta textures.
- */
 public class ReinforcedPipeModel extends BakedModelWrapperWithData {
 
     private static final ModelProperty<PipeData> PIPE_PROPERTY = new ModelProperty<>();
 
-    public static final PartialModel CASING = partial("casing");
+    public static final PartialModel CASING = partial("fluid_pipe/casing");
     private static final Map<ComponentPartials, Map<Direction, PartialModel>> PIPE_ATTACHMENTS = new EnumMap<>(
             ComponentPartials.class);
     private static final List<PartialModel> ALL_PARTIALS = new ArrayList<>();
