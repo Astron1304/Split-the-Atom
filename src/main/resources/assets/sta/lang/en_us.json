@@ -68,6 +68,8 @@
   "goggles.sta.pipe_rating": "Rated to %s kPa, reinforced to %s kPa",
   "block.sta.industrial_pump": "Industrial Pump",
   "item.sta.industrial_pump": "Industrial Pump",
+  "block.sta.small_turbine": "Small Turbine",
+  "item.sta.small_turbine": "Small Turbine",
   "gui.sta.pump_filter.any": "Any fluid",
   "gui.sta.pump_filter.hold_to_set": "Hold right-click to choose a fluid"
 }

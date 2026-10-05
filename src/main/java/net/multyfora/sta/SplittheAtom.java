@@ -26,6 +26,10 @@ import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankItem;
 import net.multyfora.sta.tank.ReinforcedTankModel;
 import net.multyfora.sta.tank.ReinforcedTankRenderer;
+import net.multyfora.sta.turbine.SmallTurbineBlock;
+import net.multyfora.sta.turbine.SmallTurbineBlockEntity;
+import net.multyfora.sta.turbine.SmallTurbineModel;
+import net.multyfora.sta.turbine.SmallTurbineVisual;
 
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
@@ -124,6 +128,17 @@ public class SplittheAtom {
                     .of(IndustrialPumpBlockEntity::new, INDUSTRIAL_PUMP.get())
                     .build(null));
 
+    public static final DeferredBlock<SmallTurbineBlock> SMALL_TURBINE = BLOCKS.register(
+            "small_turbine", () -> new SmallTurbineBlock());
+
+    public static final DeferredItem<BlockItem> SMALL_TURBINE_ITEM = ITEMS.registerItem(
+            "small_turbine", properties -> new BlockItem(SMALL_TURBINE.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmallTurbineBlockEntity>> SMALL_TURBINE_ENTITY =
+            BLOCK_ENTITIES.register("small_turbine", () -> BlockEntityType.Builder
+                    .of(SmallTurbineBlockEntity::new, SMALL_TURBINE.get())
+                    .build(null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB =
             CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.sta.main"))
@@ -134,6 +149,7 @@ public class SplittheAtom {
                         output.accept(PRESSURISER_ITEM.get());
                         output.accept(BASIC_CENTRIFUGE_ITEM.get());
                         output.accept(INDUSTRIAL_PUMP_ITEM.get());
+                        output.accept(SMALL_TURBINE_ITEM.get());
                     })
                     .build());
 
@@ -145,6 +161,7 @@ public class SplittheAtom {
         modEventBus.addListener(SplittheAtom::onRegisterClientExtensions);
         if (FMLEnvironment.dist.isClient()) {
             modEventBus.addListener(StaParticleRegistration::register);
+            modEventBus.addListener(SmallTurbineVisual::onClientSetup);
         }
 
         BLOCKS.register(modEventBus);
@@ -173,6 +190,7 @@ public class SplittheAtom {
         event.register(BasicCentrifugeRenderer.LID_MODEL);
         IndustrialPumpRenderer.registerAdditionalModels(event);
         ReinforcedPipeModel.registerAdditionalModels(event);
+        SmallTurbineVisual.registerAdditionalModels(event);
     }
 
     private static void onModelBake(ModelEvent.ModifyBakingResult event) {
@@ -191,6 +209,14 @@ public class SplittheAtom {
             BakedModel model = models.get(location);
             if (model != null && !(model instanceof ReinforcedPipeModel)) {
                 models.put(location, ReinforcedPipeModel.withAO(model));
+                wrapped++;
+            }
+        }
+        for (var state : SMALL_TURBINE.get().getStateDefinition().getPossibleStates()) {
+            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+            BakedModel model = models.get(location);
+            if (model != null && !(model instanceof SmallTurbineModel)) {
+                models.put(location, new SmallTurbineModel(model));
                 wrapped++;
             }
         }
