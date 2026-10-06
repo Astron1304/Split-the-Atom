@@ -26,6 +26,8 @@ import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankItem;
 import net.multyfora.sta.tank.ReinforcedTankModel;
 import net.multyfora.sta.tank.ReinforcedTankRenderer;
+import net.multyfora.sta.turbine.BigTurbineBlock;
+import net.multyfora.sta.turbine.BigTurbineVisual;
 import net.multyfora.sta.turbine.SmallTurbineBlock;
 import net.multyfora.sta.turbine.SmallTurbineBlockEntity;
 import net.multyfora.sta.turbine.SmallTurbineModel;
@@ -134,9 +136,15 @@ public class SplittheAtom {
     public static final DeferredItem<BlockItem> SMALL_TURBINE_ITEM = ITEMS.registerItem(
             "small_turbine", properties -> new BlockItem(SMALL_TURBINE.get(), properties));
 
+    public static final DeferredBlock<BigTurbineBlock> BIG_TURBINE = BLOCKS.register(
+            "big_turbine", () -> new BigTurbineBlock());
+
+    public static final DeferredItem<BlockItem> BIG_TURBINE_ITEM = ITEMS.registerItem(
+            "big_turbine", properties -> new BlockItem(BIG_TURBINE.get(), properties));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmallTurbineBlockEntity>> SMALL_TURBINE_ENTITY =
             BLOCK_ENTITIES.register("small_turbine", () -> BlockEntityType.Builder
-                    .of(SmallTurbineBlockEntity::new, SMALL_TURBINE.get())
+                    .of(SmallTurbineBlockEntity::new, SMALL_TURBINE.get(), BIG_TURBINE.get())
                     .build(null));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB =
@@ -150,6 +158,7 @@ public class SplittheAtom {
                         output.accept(BASIC_CENTRIFUGE_ITEM.get());
                         output.accept(INDUSTRIAL_PUMP_ITEM.get());
                         output.accept(SMALL_TURBINE_ITEM.get());
+                        output.accept(BIG_TURBINE_ITEM.get());
                     })
                     .build());
 
@@ -173,6 +182,7 @@ public class SplittheAtom {
         StaParticles.PARTICLES.register(modEventBus);
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
+        modEventBus.addListener(SmallTurbineBlockEntity::registerCapabilities);
 
         NeoForge.EVENT_BUS.addListener(StaCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelTick);
@@ -191,6 +201,7 @@ public class SplittheAtom {
         IndustrialPumpRenderer.registerAdditionalModels(event);
         ReinforcedPipeModel.registerAdditionalModels(event);
         SmallTurbineVisual.registerAdditionalModels(event);
+        BigTurbineVisual.registerAdditionalModels(event);
     }
 
     private static void onModelBake(ModelEvent.ModifyBakingResult event) {
@@ -213,6 +224,14 @@ public class SplittheAtom {
             }
         }
         for (var state : SMALL_TURBINE.get().getStateDefinition().getPossibleStates()) {
+            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+            BakedModel model = models.get(location);
+            if (model != null && !(model instanceof SmallTurbineModel)) {
+                models.put(location, new SmallTurbineModel(model));
+                wrapped++;
+            }
+        }
+        for (var state : BIG_TURBINE.get().getStateDefinition().getPossibleStates()) {
             ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
             BakedModel model = models.get(location);
             if (model != null && !(model instanceof SmallTurbineModel)) {

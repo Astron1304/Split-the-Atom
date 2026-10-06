@@ -93,7 +93,27 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
 
     @Override
     protected SmartFluidTank createInventory() {
-        return new ReinforcedFluidTank(getCapacityMultiplier(), this::onFluidStackChanged);
+        ReinforcedFluidTank tank = new ReinforcedFluidTank(getCapacityMultiplier(), this::onFluidStackChanged);
+        tank.setSteamDrainListener(this::onSteamDrained);
+        return tank;
+    }
+
+    private void onSteamDrained(int amount) {
+        if (amount <= 0 || !hasLevel() || !isController()) {
+            return;
+        }
+        ReinforcedFluidTank tank = getReinforcedInventory();
+        if (tank == null) {
+            return;
+        }
+        int after = tank.getSteamAmount();
+        int before = after + amount;
+        if (before <= 0 || pressure <= HeatTuning.TANK_MIN_PRESSURE) {
+            return;
+        }
+        double next = pressure * (after / (double) before);
+        pressure = Mth.clamp(next, HeatTuning.TANK_MIN_PRESSURE, HeatTuning.TANK_MAX_PRESSURE);
+        touch();
     }
 
     @Override
@@ -353,14 +373,18 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             return;
         }
 
-        Mouth mouth = findVentMouth(level);
-        double drive = mouth == null ? 0.0D : mouth.driveSpeed();
-        if (drive < HeatTuning.PUMP_MINIMUM_SPEED) {
+        List<Mouth> mouths = findVentMouths(level);
+        if (mouths.isEmpty()) {
             ventRemainder = 0.0D;
             return;
         }
 
-        ventRemainder += HeatTuning.TANK_VENT_RATE_MBT_PER_TICK * drive
+        double totalDrive = 0.0D;
+        for (Mouth mouth : mouths) {
+            totalDrive += mouth.driveSpeed();
+        }
+
+        ventRemainder += HeatTuning.TANK_VENT_RATE_MBT_PER_TICK * totalDrive
                 / HeatTuning.PUMP_REFERENCE_SPEED;
         int whole = (int) ventRemainder;
         if (whole <= 0) {
@@ -377,7 +401,9 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
                 return;
             }
             jetCooldown = 0;
-            steamJet(level, mouth);
+            for (Mouth mouth : mouths) {
+                steamJet(level, mouth);
+            }
             return;
         }
         jetCooldown = 0;
@@ -385,8 +411,14 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             return;
         }
         ventCooldown = 0;
-        puffRising(level, mouth.pos(), mouth.face(),
-                Math.max(1, (int) Math.round(drive / HeatTuning.PUMP_REFERENCE_SPEED * 4.0D)));
+        for (Mouth mouth : mouths) {
+            puffRising(level, mouth.pos(), mouth.face(),
+                    Math.max(1, (int) Math.round(mouth.driveSpeed() / HeatTuning.PUMP_REFERENCE_SPEED * 4.0D)));
+        }
+    }
+
+    public static double plumeReach(double pressure) {
+        return Mth.clamp(1.5D + (pressure - HeatTuning.STEAM_JET_PRESSURE) / 400.0D, 2.0D, 12.0D);
     }
 
     private void steamJet(ServerLevel level, Mouth mouth) {
@@ -395,8 +427,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         double x = pos.getX() + 0.5D + face.getStepX() * 0.51D;
         double y = pos.getY() + 0.5D + face.getStepY() * 0.51D;
         double z = pos.getZ() + 0.5D + face.getStepZ() * 0.51D;
-        double reach = Mth.clamp(1.5D + (getPressure() - HeatTuning.STEAM_JET_PRESSURE) / 400.0D,
-                2.0D, 12.0D);
+        double reach = plumeReach(getPressure());
         double across = Mth.clamp((getPressure() - HeatTuning.STEAM_JET_PRESSURE)
                 / (HeatTuning.TANK_MAX_PRESSURE - HeatTuning.STEAM_JET_PRESSURE), 0.0D, 1.0D);
         double size = HeatTuning.STEAM_JET_SIZE_MIN
@@ -410,33 +441,40 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     private record Mouth(BlockPos pos, Direction face, double driveSpeed) {
     }
 
-    private Mouth findVentMouth(ServerLevel level) {
+    private List<Mouth> findVentMouths(ServerLevel level) {
+        List<Mouth> mouths = new ArrayList<>();
         int width = Math.max(1, getWidth());
         int height = Math.max(1, getHeight());
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 for (int z = 0; z < width; z++) {
-                    Mouth mouth = findVentMouthFrom(level, worldPosition.offset(x, y, z));
-                    if (mouth != null) {
-                        return mouth;
-                    }
+                    collectVentMouths(level, worldPosition.offset(x, y, z), mouths);
                 }
             }
         }
-        return null;
+        return mouths;
     }
 
-    private Mouth findVentMouthFrom(ServerLevel level, BlockPos origin) {
+    private void collectVentMouths(ServerLevel level, BlockPos origin, List<Mouth> mouths) {
         for (Direction direction : Direction.values()) {
             BlockPos block = origin.relative(direction);
-            if (level.isLoaded(block) && carriesFluid(level, block)) {
-                Mouth mouth = walkForward(level, block, direction);
-                if (mouth != null) {
-                    return mouth;
-                }
+            if (!level.isLoaded(block) || !carriesFluid(level, block)) {
+                continue;
+            }
+            Mouth mouth = walkForward(level, block, direction);
+            if (mouth != null && mouth.driveSpeed() >= HeatTuning.PUMP_MINIMUM_SPEED) {
+                addMouth(mouths, mouth);
             }
         }
-        return null;
+    }
+
+    private static void addMouth(List<Mouth> mouths, Mouth mouth) {
+        for (Mouth existing : mouths) {
+            if (existing.pos().equals(mouth.pos()) && existing.face() == mouth.face()) {
+                return;
+            }
+        }
+        mouths.add(mouth);
     }
 
     private Mouth walkForward(ServerLevel level, BlockPos start, Direction forward) {

@@ -167,7 +167,10 @@ public class SmallTurbineVisual extends KineticBlockEntityVisual<SmallTurbineBlo
 
     public static void onClientSetup(FMLClientSetupEvent event) {
         SimpleBlockEntityVisualizer.builder(SplittheAtom.SMALL_TURBINE_ENTITY.get())
-                .factory(SmallTurbineVisual::new)
+                .factory((context, blockEntity, partialTick) ->
+                        blockEntity.getBlockState().is(SplittheAtom.BIG_TURBINE.get())
+                                ? new BigTurbineVisual(context, blockEntity, partialTick)
+                                : new SmallTurbineVisual(context, blockEntity, partialTick))
                 .skipVanillaRender(blockEntity -> true)
                 .apply();
     }

@@ -66,10 +66,14 @@
   "goggles.sta.pipe_pressure": "%s kPa",
   "goggles.sta.pipe_temperature": "%s K (%s C)",
   "goggles.sta.pipe_rating": "Rated to %s kPa, reinforced to %s kPa",
+  "goggles.sta.turbine_stages": "%s stages",
+  "goggles.sta.turbine_steam": "Using %s mB/t of steam",
   "block.sta.industrial_pump": "Industrial Pump",
   "item.sta.industrial_pump": "Industrial Pump",
   "block.sta.small_turbine": "Small Turbine",
   "item.sta.small_turbine": "Small Turbine",
+  "block.sta.big_turbine": "Big Turbine",
+  "item.sta.big_turbine": "Big Turbine",
   "gui.sta.pump_filter.any": "Any fluid",
   "gui.sta.pump_filter.hold_to_set": "Hold right-click to choose a fluid"
 }

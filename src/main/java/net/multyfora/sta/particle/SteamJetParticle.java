@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.turbine.SmallTurbineBlock;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -122,16 +123,28 @@ public class SteamJetParticle extends Particle {
         this.hasPhysics = false;
 
         Vec3 start = new Vec3(x, y, z);
-        Vec3 end = start.add(dirX * reach, dirY * reach, dirZ * reach);
-        BlockHitResult hit = level.clip(new ClipContext(start, end,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        if (hit.getType() != HitResult.Type.MISS) {
-            this.effectiveReach = (float) Math.max(0.0D, hit.getLocation().distanceTo(start) - 0.06D);
-            this.impact = this.effectiveReach < this.reach - 0.05F;
-        } else {
-            this.effectiveReach = this.reach;
-            this.impact = false;
+        float computedReach = this.reach;
+        boolean computedImpact = false;
+        Vec3 cursor = start;
+        double remaining = this.reach;
+        for (int i = 0; i < 16 && remaining > 0.01D; i++) {
+            Vec3 end = cursor.add(dirX * remaining, dirY * remaining, dirZ * remaining);
+            BlockHitResult hit = level.clip(new ClipContext(cursor, end,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+            if (hit.getType() == HitResult.Type.MISS) {
+                break;
+            }
+            if (level.getBlockState(hit.getBlockPos()).getBlock() instanceof SmallTurbineBlock) {
+                remaining -= hit.getLocation().distanceTo(cursor) + 0.05D;
+                cursor = hit.getLocation().add(dirX * 0.05D, dirY * 0.05D, dirZ * 0.05D);
+                continue;
+            }
+            computedReach = (float) Math.max(0.0D, hit.getLocation().distanceTo(start) - 0.06D);
+            computedImpact = computedReach < this.reach - 0.05F;
+            break;
         }
+        this.effectiveReach = computedReach;
+        this.impact = computedImpact;
 
         long seed = Double.doubleToLongBits(x) * 0x9E3779B97F4A7C15L
                 + Double.doubleToLongBits(y) * 0xC2B2AE3D27D4EB4FL

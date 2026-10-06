@@ -71,6 +71,12 @@ public final class HeatTuning {
     public static final int PRESSURISER_INTERVAL = 20;
     public static final double PRESSURISER_GAIN = 40.0D;
     public static final double PRESSURISER_MAX_PRESSURE = 16500.0D;
+    public static final int TURBINE_SCAN_INTERVAL = 10;
+    public static final int TURBINE_DRIVE_RANGE = 12;
+    public static final double TURBINE_RPM_PER_MBT = 2.0D;
+    public static final double TURBINE_MIN_RPM = 1.0D;
+    public static final double TURBINE_MAX_RPM = 128.0D;
+    public static final double TURBINE_STRESS_PER_STAGE = 16.0D;
 
     private HeatTuning() {
     }

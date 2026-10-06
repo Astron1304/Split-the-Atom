@@ -1,6 +1,7 @@
 package net.multyfora.sta.tank;
 
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
@@ -30,12 +31,17 @@ public class ReinforcedFluidTank extends SmartFluidTank {
     private Fluid condensedFrom;
     private int expandedSteam;
     private int expandedRemainder;
+    private IntConsumer steamDrainListener;
 
     public static final int LIQUID_TANK = 0;
     public static final int STEAM_TANK = 1;
 
     public ReinforcedFluidTank(int capacity, Consumer<FluidStack> updateCallback) {
         super(capacity, updateCallback);
+    }
+
+    public void setSteamDrainListener(IntConsumer listener) {
+        this.steamDrainListener = listener;
     }
 
     public FluidStack getSteam() {
@@ -181,6 +187,9 @@ public class ReinforcedFluidTank extends SmartFluidTank {
         if (action.execute()) {
             shrinkSteam(drained);
             onContentsChanged();
+            if (steamDrainListener != null) {
+                steamDrainListener.accept(drained);
+            }
         }
         return drainedStack;
     }
@@ -250,9 +259,13 @@ public class ReinforcedFluidTank extends SmartFluidTank {
         if (steam.getAmount() <= 0) {
             return;
         }
+        int cleared = steam.getAmount();
         steam = FluidStack.EMPTY;
         expandedSteam = 0;
         onContentsChanged();
+        if (steamDrainListener != null) {
+            steamDrainListener.accept(cleared);
+        }
     }
 
     private int shrinkSteam(int amount) {

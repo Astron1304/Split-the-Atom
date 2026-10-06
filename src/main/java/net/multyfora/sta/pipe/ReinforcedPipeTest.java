@@ -3,6 +3,7 @@ package net.multyfora.sta.pipe;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.WaterPhysics;
 import net.multyfora.sta.tank.ReinforcedFluidTank;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
@@ -411,6 +412,61 @@ public class ReinforcedPipeTest {
             helper.assertTrue(out.getSteamAmount() < 4000,
                     "a run tapped off the top of a column should vent it, " + out.getSteamAmount()
                             + " mB left");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 1200)
+    public static void twoPumpsOnOneVesselVentTwiceAsFast(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 1, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        spinningPump(helper, source.above(), Direction.UP, 32.0F);
+        spinningPump(helper, source.east(), Direction.EAST, 32.0F);
+        ReinforcedFluidTank inventory = steamIn(helper, source);
+
+        helper.runAfterDelay(100L, () -> {
+            int gone = 4000 - inventory.getSteamAmount();
+            helper.assertTrue(near(gone, 2000, 120),
+                    "two reference-speed pumps should drive about two thousand mB out over five seconds, "
+                            + gone + " mB went");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 1200)
+    public static void aPumpPushingBackThroughAPipeDoesNotVent(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 1, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(source.above(), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+        spinningPump(helper, source.above(2), Direction.DOWN, 32.0F);
+        ReinforcedFluidTank inventory = steamIn(helper, source);
+
+        helper.runAfterDelay(300L, () -> {
+            helper.assertTrue(inventory.getSteamAmount() == 4000,
+                    "a pump pushing back into the vessel should not vent, " + inventory.getSteamAmount()
+                            + " mB left");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 1200)
+    public static void ventingLowersTankPressure(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 1, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        spinningPump(helper, source.above(), Direction.UP, 32.0F);
+        ReinforcedFluidTank inventory = steamIn(helper, source);
+
+        ReinforcedTankBlockEntity tank = tankAt(helper, helper.absolutePos(source));
+        helper.assertTrue(tank != null, "the tank exists");
+        double high = 2000.0D;
+        tank.setPressure(high);
+        tank.setTemperature(WaterPhysics.boilingPointKelvin(high) + 20.0D);
+
+        helper.runAfterDelay(100L, () -> {
+            helper.assertTrue(inventory.getSteamAmount() < 4000,
+                    "steam should have left the vessel, still holding " + inventory.getSteamAmount());
+            helper.assertTrue(tank.getPressure() < high,
+                    "pressure should fall as the steam leaves, reading " + tank.getPressure());
             helper.succeed();
         });
     }

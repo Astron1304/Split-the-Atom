@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "axis=x,stages=1": {
+      "model": "sta:block/big_turbine",
+      "y": 270
+    },
+    "axis=x,stages=2": {
+      "model": "sta:block/big_turbine",
+      "y": 270
+    },
+    "axis=x,stages=3": {
+      "model": "sta:block/big_turbine",
+      "y": 270
+    },
+    "axis=x,stages=4": {
+      "model": "sta:block/big_turbine",
+      "y": 270
+    },
+    "axis=y,stages=1": {
+      "model": "sta:block/big_turbine",
+      "x": 90
+    },
+    "axis=y,stages=2": {
+      "model": "sta:block/big_turbine",
+      "x": 90
+    },
+    "axis=y,stages=3": {
+      "model": "sta:block/big_turbine",
+      "x": 90
+    },
+    "axis=y,stages=4": {
+      "model": "sta:block/big_turbine",
+      "x": 90
+    },
+    "axis=z,stages=1": {
+      "model": "sta:block/big_turbine"
+    },
+    "axis=z,stages=2": {
+      "model": "sta:block/big_turbine"
+    },
+    "axis=z,stages=3": {
+      "model": "sta:block/big_turbine"
+    },
+    "axis=z,stages=4": {
+      "model": "sta:block/big_turbine"
+    }
+  }
+}
