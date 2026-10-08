@@ -1,5 +1,10 @@
 package net.multyfora.sta;
 
+
+import com.simibubi.create.content.decoration.encasing.CasingBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
+import net.multyfora.sta.casing.SteelCasingBlock;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -71,6 +76,15 @@ public class SplittheAtom {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+
+
+
+    public static final DeferredBlock<CasingBlock> STEEL_CASING = BLOCKS.register("steel_casing",
+            ()-> new CasingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.COLOR_BLACK).sound(SoundType.COPPER)));
+
+    public static  final DeferredItem<BlockItem> STEEL_CASING_ITEM = ITEMS.registerItem(
+            "steel_casing", properties -> new BlockItem(STEEL_CASING.get(), properties));
+
 
     public static final DeferredBlock<ReinforcedTankBlock> REINFORCED_TANK = BLOCKS.register(
             "reinforced_tank", () -> new ReinforcedTankBlock());
@@ -159,6 +173,7 @@ public class SplittheAtom {
                         output.accept(INDUSTRIAL_PUMP_ITEM.get());
                         output.accept(SMALL_TURBINE_ITEM.get());
                         output.accept(BIG_TURBINE_ITEM.get());
+                        output.accept(STEEL_CASING_ITEM.get());
                     })
                     .build());
 
