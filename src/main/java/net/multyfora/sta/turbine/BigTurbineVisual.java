@@ -34,10 +34,10 @@ public class BigTurbineVisual extends KineticBlockEntityVisual<SmallTurbineBlock
 
     private static final int BLADES_PER_STAGE = 16;
     private static final float BLADE_PHASE_DEGREES = 360.0F / BLADES_PER_STAGE;
-    private static final float BLADE_LIFT_BLOCKS = 1.8F;
+    private static final float BLADE_LIFT_BLOCKS = 1.79F;
     private static final float BLADE_LENGTH_SCALE = 0.8F;
     private static final float STAGE_SPACING_PIXELS = 10.0F;
-    private static final float PIXELS_PER_BLOCK = 16.0F;
+    private static final float PIXELS_PER_BLOCK = 50.0F;
     private static final float SHAFT_CENTER_OFFSET_BLOCKS = 3.5F / PIXELS_PER_BLOCK;
     private static final float CULL_RADIUS = 4.5F;
 
