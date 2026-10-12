@@ -6,6 +6,7 @@
     "sta:pressuriser",
     "sta:basic_centrifuge",
     "sta:industrial_pump",
-    "sta:small_turbine"
+    "sta:small_turbine",
+    "sta:big_turbine"
   ]
 }

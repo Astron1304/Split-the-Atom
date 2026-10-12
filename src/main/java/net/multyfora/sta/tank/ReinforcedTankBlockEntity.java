@@ -1,9 +1,13 @@
 package net.multyfora.sta.tank;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 import com.simibubi.create.api.boiler.BoilerHeater;
 import com.simibubi.create.content.fluids.FluidPropagator;
@@ -56,7 +60,9 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     private static final String KEY_PRESSURE = "Pressure";
     private static final String KEY_TEMPERATURE = "Temperature";
     private static final String KEY_HEATER = "Heater";
+    private static final String KEY_HEATER_COLUMNS = "HeaterColumns";
     private static final String KEY_BOIL_TICKS = "BoilTicks";
+
 
     private double pressure = HeatTuning.AMBIENT_PRESSURE;
     private double temperature = HeatTuning.AMBIENT_TEMPERATURE;
@@ -64,6 +70,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     private int condenseParticleCooldown;
     private int heatScanCooldown = HeatTuning.TANK_HEAT_SCAN_INTERVAL;
     private int heaterStrength = BoilerHeater.NO_HEAT;
+    private int heaterColumns;
     private int boilTicks;
     private int boilDrainCooldown;
     private int condenseOnsetTicks;
@@ -75,6 +82,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     private int ventPhase;
     private int knownTotal;
     private boolean ambientFill;
+
     private net.minecraft.world.level.material.Fluid offeredFluid;
     private double syncedTemperature = Double.NaN;
 
@@ -95,10 +103,22 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     protected SmartFluidTank createInventory() {
         ReinforcedFluidTank tank = new ReinforcedFluidTank(getCapacityMultiplier(), this::onFluidStackChanged);
         tank.setSteamDrainListener(this::onSteamDrained);
+        tank.setSteamFillListener(this::onSteamAdded);
         return tank;
     }
 
     private void onSteamDrained(int amount) {
+        relieveSteamPressure(amount, HeatTuning.TANK_MIN_PRESSURE);
+    }
+
+    private void onSteamAdded(int amount) {
+        if (amount <= 0 || !hasLevel() || !isController()) {
+            return;
+        }
+        addPressure(amount * HeatTuning.TANK_STEAM_FILL_PRESSURE_GAIN);
+    }
+
+    private void relieveSteamPressure(int amount, double floor) {
         if (amount <= 0 || !hasLevel() || !isController()) {
             return;
         }
@@ -108,11 +128,11 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         }
         int after = tank.getSteamAmount();
         int before = after + amount;
-        if (before <= 0 || pressure <= HeatTuning.TANK_MIN_PRESSURE) {
+        if (before <= 0 || pressure <= floor) {
             return;
         }
         double next = pressure * (after / (double) before);
-        pressure = Mth.clamp(next, HeatTuning.TANK_MIN_PRESSURE, HeatTuning.TANK_MAX_PRESSURE);
+        pressure = Mth.clamp(next, floor, HeatTuning.TANK_MAX_PRESSURE);
         touch();
     }
 
@@ -214,18 +234,23 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             return;
         }
         int best = BoilerHeater.NO_HEAT;
+        int columns = 0;
         int width = getWidth();
         BlockPos under = worldPosition.below();
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < width; z++) {
                 BlockPos pos = under.offset(x, 0, z);
-                best = Math.max(best,
-                        Math.round(BoilerHeater.findHeat(getLevel(), pos, getLevel().getBlockState(pos))));
+                int heat = Math.round(BoilerHeater.findHeat(getLevel(), pos, getLevel().getBlockState(pos)));
+                if (heat > BoilerHeater.NO_HEAT) {
+                    columns++;
+                }
+                best = Math.max(best, heat);
             }
         }
         ReinforcedTankBlockEntity vessel = vessel();
-        if (best != vessel.heaterStrength) {
+        if (best != vessel.heaterStrength || columns != vessel.heaterColumns) {
             vessel.heaterStrength = best;
+            vessel.heaterColumns = columns;
             vessel.touch();
         }
     }
@@ -283,7 +308,8 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         if (++boilDrainCooldown >= HeatTuning.TANK_BOIL_DRAIN_INTERVAL) {
             boilDrainCooldown = 0;
             double capacity = heatCapacity(tank);
-            int budget = Math.min(boilChunk(superheat),
+            int columns = Math.max(1, vessel().heaterColumns);
+            int budget = Math.min(boilChunk(superheat) * columns,
                     TankHeat.affordableVaporisation(temperature, capacity,
                             HeatTuning.TANK_LATENT_HEAT, HeatTuning.AMBIENT_TEMPERATURE));
 
@@ -351,19 +377,34 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             return;
         }
 
-        condenseRemainder += HeatTuning.TANK_CONDENSE_RATE_MBT_PER_TICK * condenseDrive(supercool);
+        condenseRemainder += condenseRate(supercool);
         int whole = (int) condenseRemainder;
         if (whole <= 0) {
             return;
         }
         condenseRemainder -= whole;
-        tank.condense(whole);
+        int moved = tank.condense(whole);
+        relieveSteamPressure(moved, condenserFloor());
         beadCondensation(level, tank);
 
         if (!tank.hasSteam()) {
             condenseRemainder = 0.0D;
             condenseOnsetTicks = 0;
         }
+    }
+
+    public double condenseRate(double supercool) {
+        double boosted = HeatTuning.TANK_CONDENSE_RATE_MBT_PER_TICK * condenseDrive(supercool);
+        return Math.min(boosted, HeatTuning.TANK_CONDENSE_MAX_RATE_MBT_PER_TICK);
+    }
+
+    public double condenserFloor() {
+        double saturation = WaterPhysics.saturationPressureKPa(vessel().temperature);
+        return Math.max(HeatTuning.TANK_CONDENSER_VACUUM_PRESSURE, saturation);
+    }
+
+    public int getHeaterColumns() {
+        return vessel().heaterColumns;
     }
 
     private void ventIntoOpenEnds(ServerLevel level) {
@@ -461,10 +502,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             if (!level.isLoaded(block) || !carriesFluid(level, block)) {
                 continue;
             }
-            Mouth mouth = walkForward(level, block, direction);
-            if (mouth != null && mouth.driveSpeed() >= HeatTuning.PUMP_MINIMUM_SPEED) {
-                addMouth(mouths, mouth);
-            }
+            walkRun(level, block, direction, mouths);
         }
     }
 
@@ -477,30 +515,61 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         mouths.add(mouth);
     }
 
-    private Mouth walkForward(ServerLevel level, BlockPos start, Direction forward) {
-        BlockPos current = start;
-        double drive = 0.0D;
-        for (int i = 0; i < HeatTuning.PIPE_SCAN_BUDGET; i++) {
-            drive = Math.max(drive, outwardDrive(level, current, forward));
-            BlockPos next = current.relative(forward);
-            if (!level.isLoaded(next)) {
-                return null;
-            }
-            if (carriesFluid(level, next)) {
-                current = next;
-                continue;
-            }
-            return FluidPropagator.isOpenEnd(level, current, forward)
-                    ? new Mouth(current, forward, drive)
-                    : null;
-        }
-        return null;
+    private record Step(BlockPos pos, Direction entry, double drive) {
     }
 
-    private static double outwardDrive(ServerLevel level, BlockPos pos, Direction forward) {
+    private void walkRun(ServerLevel level, BlockPos start, Direction fromTank, List<Mouth> mouths) {
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<Step> frontier = new ArrayDeque<>();
+        frontier.addLast(new Step(start, fromTank, 0.0D));
+        int scanned = 0;
+
+        while (!frontier.isEmpty() && scanned < HeatTuning.PIPE_SCAN_BUDGET) {
+            Step step = frontier.removeFirst();
+            if (!visited.add(step.pos())) {
+                continue;
+            }
+            scanned++;
+            double drive = Math.max(step.drive(), outwardDriveAlong(level, step.pos(), step.entry()));
+
+            for (Direction side : pipeConnections(level, step.pos())) {
+                BlockPos neighbour = step.pos().relative(side);
+                if (!level.isLoaded(neighbour)) {
+                    continue;
+                }
+                if (carriesFluid(level, neighbour)) {
+                    if (!visited.contains(neighbour)) {
+                        frontier.addLast(new Step(neighbour, side, drive));
+                    }
+                    continue;
+                }
+                if (drive < HeatTuning.PUMP_MINIMUM_SPEED) {
+                    continue;
+                }
+                if (FluidPropagator.isOpenEnd(level, step.pos(), side)) {
+                    addMouth(mouths, new Mouth(step.pos(), side, drive));
+                }
+            }
+        }
+    }
+
+    private static List<Direction> pipeConnections(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        boolean driven = PumpBlock.isPump(state) || state.getBlock() instanceof net.multyfora.sta.pump.IndustrialPumpBlock;
-        if (!driven || state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) != forward) {
+        var pipe = FluidPropagator.getPipe(level, pos);
+        if (pipe == null) {
+            return List.of();
+        }
+        if (state.getBlock() instanceof com.simibubi.create.content.fluids.pipes.FluidPipeBlock fluidPipe) {
+            state = fluidPipe.updateBlockState(state, Direction.UP, null, level, pos);
+        }
+        return FluidPropagator.getPipeConnections(state, pipe);
+    }
+
+    private static double outwardDriveAlong(ServerLevel level, BlockPos pos, Direction travel) {
+        BlockState state = level.getBlockState(pos);
+        boolean driven = PumpBlock.isPump(state)
+                || state.getBlock() instanceof net.multyfora.sta.pump.IndustrialPumpBlock;
+        if (!driven || state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) != travel) {
             return 0.0D;
         }
         if (!(level.getBlockEntity(pos) instanceof KineticBlockEntity kinetic)) {
@@ -588,7 +657,8 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     }
 
     private static double condenseDrive(double supercool) {
-        return 1.0D + supercool / HeatTuning.CONDENSE_SUPERCOOL_SCALE;
+        double onset = Mth.clamp(supercool / HeatTuning.TANK_CONDENSE_MIN_SUPERCOOL, 0.0D, 1.0D);
+        return onset * (1.0D + supercool / HeatTuning.CONDENSE_SUPERCOOL_SCALE);
     }
 
     private void puffSteam(ServerLevel level) {
@@ -826,7 +896,6 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             heatScanCooldown = HeatTuning.TANK_HEAT_SCAN_INTERVAL;
             scanHeaters();
         }
-
         updateTemperature();
         tickBoiling(level);
         if (isRemoved()) {
@@ -871,8 +940,18 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
                 number(contents - WaterPhysics.ZERO_CELSIUS)).withStyle(state));
         tooltip.add(Component.translatable("goggles.sta.tank_boiling", number(boilingPoint),
                 number(boilingPoint - WaterPhysics.ZERO_CELSIUS)).withStyle(state));
+        if (getHeaterColumns() > 0) {
+            tooltip.add(Component.translatable("goggles.sta.tank_heaters", getHeaterColumns())
+                    .withStyle(ChatFormatting.GOLD));
+        }
         tooltip.add(Component.translatable("goggles.sta.tank_steam", number(getSteamAmount()))
                 .withStyle(state));
+        if (hasSteam() && !isBoiling()) {
+            double supercool = Math.max(0.0D, boilingPoint - contents);
+            tooltip.add(Component.translatable("goggles.sta.tank_condenser",
+                    number(condenseRate(supercool)), number(condenserFloor()))
+                    .withStyle(ChatFormatting.AQUA));
+        }
         return true;
     }
 
@@ -883,6 +962,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         compound.putDouble(KEY_PRESSURE, vessel.pressure);
         compound.putDouble(KEY_TEMPERATURE, vessel.temperature);
         compound.putInt(KEY_HEATER, vessel.heaterStrength);
+        compound.putInt(KEY_HEATER_COLUMNS, vessel.heaterColumns);
         if (isController()) {
             compound.putInt(KEY_BOIL_TICKS, boilTicks);
         }
@@ -901,6 +981,9 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         heaterStrength = compound.contains(KEY_HEATER, Tag.TAG_ANY_NUMERIC)
                 ? compound.getInt(KEY_HEATER)
                 : BoilerHeater.NO_HEAT;
+        heaterColumns = compound.contains(KEY_HEATER_COLUMNS, Tag.TAG_INT)
+                ? Math.max(0, compound.getInt(KEY_HEATER_COLUMNS))
+                : 0;
         if (isController()) {
             boilTicks = compound.getInt(KEY_BOIL_TICKS);
         }

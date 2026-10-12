@@ -222,6 +222,157 @@ public class ReinforcedTankConnectionTest {
     }
 
     @GameTest(template = "empty3x3x4", timeoutTicks = 900)
+    public static void condensingRelievesBuiltUpPressure(GameTestHelper helper) {
+        BlockPos relative = new BlockPos(1, 2, 1);
+        helper.setBlock(relative, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+
+        ReinforcedTankBlockEntity tank = tankAt(helper, helper.absolutePos(relative));
+        helper.assertTrue(tank != null, "tank block entity exists");
+        ReinforcedFluidTank inventory = tank.vesselInventory();
+
+        inventory.fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
+        inventory.vaporise(4000);
+        tank.setPressure(2000.0D);
+        tank.setTemperature(400.0D);
+        helper.assertTrue(tank.isCondensing(),
+                "steam at 400 K under a " + celsius(tank.getBoilingPoint()) + " C mark should be condensing");
+        double high = tank.getPressure();
+
+        helper.runAfterDelay(HeatTuning.TANK_CONDENSE_ONSET_TICKS + 100L, () -> {
+            helper.assertTrue(inventory.getSteamAmount() < 4000,
+                    "vapour should have condensed, still holds " + inventory.getSteamAmount() + " mB");
+            helper.assertTrue(tank.getPressure() < high,
+                    "and the vessel should have let the pressure back down, reading "
+                            + tank.getPressure() + " kPa against " + high + " kPa");
+            helper.assertTrue(tank.getPressure() >= HeatTuning.TANK_CONDENSER_VACUUM_PRESSURE - 1.0E-6D,
+                    "though condensation should never pass the vacuum floor, reading "
+                            + tank.getPressure() + " kPa");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 600)
+    public static void steamCarriesItsWaterEquivalentBetweenTanks(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 2, 1);
+        BlockPos sink = new BlockPos(2, 2, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(sink, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+
+        ReinforcedTankBlockEntity boiler = tankAt(helper, helper.absolutePos(source));
+        ReinforcedTankBlockEntity receiver = tankAt(helper, helper.absolutePos(sink));
+        helper.assertTrue(boiler != null && receiver != null, "both tanks exist");
+
+        boiler.vesselInventory().fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
+        boiler.setPressure(HeatTuning.AMBIENT_PRESSURE);
+        boiler.setTemperature(420.0D);
+
+        helper.runAfterDelay(HeatTuning.TANK_BOIL_ONSET_TICKS + 20L, () -> {
+            int steam = boiler.vesselInventory().getSteamAmount();
+            helper.assertTrue(steam > 100,
+                    "boiling a puddle should expand it, got " + steam + " mB of steam");
+            FluidStack drained = boiler.vesselInventory().drainSteam(steam, FluidAction.EXECUTE);
+            helper.assertTrue(drained.getAmount() == 100,
+                    "draining expanded steam should hand back its water equivalent, got "
+                            + drained.getAmount() + " mB");
+
+            int taken = receiver.vesselInventory().fill(drained, FluidAction.EXECUTE);
+            helper.assertTrue(taken == 100, "the receiver should take the water equivalent, took " + taken);
+            receiver.vesselInventory().condense(100);
+
+            helper.assertTrue(receiver.vesselInventory().getFluidAmount() == 100,
+                    "condensing transported steam should give back exactly the water it was boiled from, got "
+                            + receiver.vesselInventory().getFluidAmount() + " mB");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 600)
+    public static void moreHeatedColumnsBoilMore(GameTestHelper helper) {
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.MAGMA_BLOCK.defaultBlockState());
+            }
+        }
+        for (int y = 1; y <= 3; y++) {
+            for (int x = 0; x < 3; x++) {
+                for (int z = 0; z < 3; z++) {
+                    helper.setBlock(new BlockPos(x, y, z),
+                            SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+                }
+            }
+        }
+
+        ReinforcedTankBlockEntity tank = tankAt(helper, helper.absolutePos(new BlockPos(0, 1, 0)));
+        helper.assertTrue(tank != null, "the tank should have a controller");
+        ReinforcedFluidTank inventory = tank.vesselInventory();
+        inventory.fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE);
+        tank.setPressure(HeatTuning.TANK_MIN_PRESSURE);
+        tank.setTemperature(HeatTuning.TANK_PASSIVE_TEMPERATURE);
+
+        helper.runAfterDelay(100L, () -> {
+            helper.assertTrue(tank.getHeaterColumns() == 9,
+                    "all nine columns should be heated, reading " + tank.getHeaterColumns());
+            helper.assertTrue(inventory.getSteamAmount() > 150000,
+                    "nine heated columns should boil far more than one, holds "
+                            + inventory.getSteamAmount() + " mB of steam");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 900)
+    public static void aColdTankCondensesAndPullsAVacuum(GameTestHelper helper) {
+        BlockPos relative = new BlockPos(1, 2, 1);
+        helper.setBlock(relative, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+
+        ReinforcedTankBlockEntity tank = tankAt(helper, helper.absolutePos(relative));
+        helper.assertTrue(tank != null, "tank block entity exists");
+        ReinforcedFluidTank inventory = tank.vesselInventory();
+
+        inventory.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
+        inventory.vaporise(1000);
+        tank.setPressure(HeatTuning.AMBIENT_PRESSURE);
+        tank.setTemperature(HeatTuning.AMBIENT_TEMPERATURE);
+        helper.assertTrue(tank.isCondensing(), "steam at room temperature should be condensing");
+
+        helper.runAfterDelay(HeatTuning.TANK_CONDENSE_ONSET_TICKS + 120L, () -> {
+            helper.assertTrue(inventory.getFluidAmount() > 0,
+                    "the vapour should have condensed, holds " + inventory.getFluidAmount() + " mB of water");
+            helper.assertTrue(tank.getPressure() < HeatTuning.AMBIENT_PRESSURE,
+                    "and the condenser should have pulled a vacuum, reading " + tank.getPressure() + " kPa");
+            helper.assertTrue(tank.getPressure() >= HeatTuning.TANK_CONDENSER_VACUUM_PRESSURE - 1.0E-6D,
+                    "but never past the vacuum floor, reading " + tank.getPressure() + " kPa");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void ventedSteamForgetsWhatItWasBoiledFrom(GameTestHelper helper) {
+        BlockPos relative = new BlockPos(1, 2, 1);
+        helper.setBlock(relative, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+
+        ReinforcedTankBlockEntity tank = tankAt(helper, helper.absolutePos(relative));
+        helper.assertTrue(tank != null, "tank block entity exists");
+        ReinforcedFluidTank inventory = tank.vesselInventory();
+
+        inventory.fill(new FluidStack(Fluids.LAVA, 1000), FluidAction.EXECUTE);
+        inventory.vaporise(1000);
+        helper.assertTrue(inventory.getCondensedFrom() == Fluids.LAVA,
+                "the vapour should remember it came from lava");
+        helper.assertTrue(inventory.getSteamAmount() == 1000, "the lava should have gone over");
+
+        inventory.clearSteam();
+        helper.assertTrue(inventory.getCondensedFrom() == null,
+                "venting the vapour should forget what it was boiled from");
+
+        inventory.fillSteam(1000, FluidAction.EXECUTE);
+        inventory.condense(1000);
+        helper.assertTrue(inventory.getFluid().is(Fluids.WATER),
+                "steam that arrived from elsewhere should condense as water, got "
+                        + BuiltInRegistries.FLUID.getKey(inventory.getFluid().getFluid()));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 900)
     public static void boilingSpeedsUpWithSuperheat(GameTestHelper helper) {
         BlockPos mild = new BlockPos(0, 2, 1);
         BlockPos fierce = new BlockPos(2, 2, 1);
@@ -412,7 +563,7 @@ public class ReinforcedTankConnectionTest {
     }
 
     @GameTest(template = "empty3x3x4", timeoutTicks = 1200)
-    public static void steamCondensesAMillibucketASecond(GameTestHelper helper) {
+    public static void steamKeepsCondensingAsTheVacuumForms(GameTestHelper helper) {
         BlockPos relative = new BlockPos(1, 2, 1);
         helper.setBlock(relative, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
 
@@ -423,18 +574,19 @@ public class ReinforcedTankConnectionTest {
         inventory.fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
         inventory.vaporise(4000);
         tank.setPressure(HeatTuning.AMBIENT_PRESSURE);
-        tank.setTemperature(tank.getBoilingPoint() - 1.0D);
+        tank.setTemperature(HeatTuning.AMBIENT_TEMPERATURE);
 
         int onset = HeatTuning.TANK_CONDENSE_ONSET_TICKS;
         int[] halfway = new int[1];
-        helper.runAfterDelay(onset + 100L, () -> halfway[0] = inventory.getFluidAmount());
-        helper.runAfterDelay(onset + 200L, () -> {
+        helper.runAfterDelay(onset + 20L, () -> halfway[0] = inventory.getFluidAmount());
+        helper.runAfterDelay(onset + 40L, () -> {
             int first = halfway[0];
             int second = inventory.getFluidAmount() - first;
-            helper.assertTrue(first > 0, "a hundred ticks should have brought some water back, " + first + " mB");
-            helper.assertTrue(second == first,
-                    "a millibucket a second means the same again over the same span, " + first
-                            + " mB then " + second + " mB");
+            helper.assertTrue(first > 0, "twenty ticks should have brought some water back, " + first + " mB");
+            helper.assertTrue(second > 0,
+                    "and it should keep condensing as the vacuum forms, " + second + " mB");
+            helper.assertTrue(second <= first,
+                    "with the rate easing off as the vacuum deepens, " + first + " mB then " + second + " mB");
             helper.succeed();
         });
     }

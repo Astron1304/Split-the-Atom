@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
@@ -39,6 +41,38 @@ public final class PipePressure {
 
     public static Reading at(Level level, BlockPos pos) {
         return scan(level, pos, 0);
+    }
+
+    public static Reading nearest(Level level, BlockPos origin, int budget) {
+        ReinforcedTankBlockEntity tank = nearestVessel(level, origin, budget);
+        return tank == null ? Reading.NONE : new Reading(tank.getPressure(), tank.getTemperature(), true);
+    }
+
+    @Nullable
+    public static ReinforcedTankBlockEntity nearestVessel(Level level, BlockPos origin, int budget) {
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> frontier = new ArrayDeque<>();
+        frontier.add(origin.immutable());
+        visited.add(origin);
+
+        int scanned = 0;
+        while (!frontier.isEmpty() && scanned < budget) {
+            BlockPos current = frontier.removeFirst();
+            scanned++;
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbour = current.relative(direction);
+                if (!level.isLoaded(neighbour) || !visited.add(neighbour)) {
+                    continue;
+                }
+                if (level.getBlockEntity(neighbour) instanceof ReinforcedTankBlockEntity tank) {
+                    return tank.vessel();
+                }
+                if (carriesFluid(level, neighbour)) {
+                    frontier.addLast(neighbour.immutable());
+                }
+            }
+        }
+        return null;
     }
 
     public static Reading scan(Level level, BlockPos origin, int budget) {

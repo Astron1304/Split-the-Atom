@@ -34,7 +34,14 @@ public final class WaterPhysics {
         return Math.max(ZERO_CELSIUS, boilingPointCelsius(pressureKPa) + ZERO_CELSIUS);
     }
 
-    public static boolean canHoldLiquid(double pressureKPa) {
-        return pressureKPa >= TRIPLE_POINT_KPA;
+    public static double saturationPressureKPa(double kelvin) {
+        double celsius = kelvin - ZERO_CELSIUS;
+        double logMillimetres;
+        if (celsius <= ANTOINE_HIGH_CUTOFF_C) {
+            logMillimetres = ANTOINE_LOW_A - ANTOINE_LOW_B / (celsius + ANTOINE_LOW_C);
+        } else {
+            logMillimetres = ANTOINE_HIGH_A - ANTOINE_HIGH_B / (celsius + ANTOINE_HIGH_C);
+        }
+        return Math.pow(10.0D, logMillimetres) / MMHG_PER_KPA;
     }
 }

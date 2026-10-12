@@ -280,6 +280,7 @@ public class SplittheAtom {
     private static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
             WaterHeat.tick(level);
+            TurbinePlantDemo.tick(level);
             if (level.dimension() == Level.OVERWORLD) {
                 BurstDemo.tick(level);
                 SteamDemo.tick(level);
@@ -290,6 +291,7 @@ public class SplittheAtom {
     private static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) {
             WaterHeat.clearPending(level);
+            TurbinePlantDemo.clear(level);
         }
     }
 

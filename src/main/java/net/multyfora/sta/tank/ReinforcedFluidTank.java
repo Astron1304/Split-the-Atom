@@ -26,12 +26,16 @@ public class ReinforcedFluidTank extends SmartFluidTank {
     private static final String KEY_CONDENSED_FROM = "CondensedFrom";
     private static final String KEY_EXPANDED_STEAM = "ExpandedSteam";
     private static final String KEY_EXPANDED_REMAINDER = "ExpandedRemainder";
+    private static final String KEY_DRAIN_REMAINDER = "DrainRemainder";
 
     private FluidStack steam = FluidStack.EMPTY;
     private Fluid condensedFrom;
     private int expandedSteam;
     private int expandedRemainder;
+    private int drainRemainder;
+    private int lastCondensedWater;
     private IntConsumer steamDrainListener;
+    private IntConsumer steamFillListener;
 
     public static final int LIQUID_TANK = 0;
     public static final int STEAM_TANK = 1;
@@ -42,6 +46,10 @@ public class ReinforcedFluidTank extends SmartFluidTank {
 
     public void setSteamDrainListener(IntConsumer listener) {
         this.steamDrainListener = listener;
+    }
+
+    public void setSteamFillListener(IntConsumer listener) {
+        this.steamFillListener = listener;
     }
 
     public FluidStack getSteam() {
@@ -108,6 +116,9 @@ public class ReinforcedFluidTank extends SmartFluidTank {
             steam.grow(accepted);
         }
         onContentsChanged();
+        if (steamFillListener != null) {
+            steamFillListener.accept(accepted);
+        }
         return accepted;
     }
 
@@ -120,9 +131,17 @@ public class ReinforcedFluidTank extends SmartFluidTank {
     public FluidStack getFluidInTank(int tank) {
         return switch (tank) {
             case LIQUID_TANK -> getFluid().copy();
-            case STEAM_TANK -> steam.copy();
+            case STEAM_TANK -> {
+                int external = deliverableSteam();
+                yield external <= 0 ? FluidStack.EMPTY : new FluidStack(StaFluids.STEAM.get(), external);
+            }
             default -> FluidStack.EMPTY;
         };
+    }
+
+    private int deliverableSteam() {
+        int normal = Math.max(0, getSteamAmount() - expandedSteam);
+        return normal + (expandedSteam + drainRemainder) / HeatTuning.TANK_STEAM_EXPANSION;
     }
 
     @Override
@@ -179,19 +198,43 @@ public class ReinforcedFluidTank extends SmartFluidTank {
     }
 
     public FluidStack drainSteam(int maxDrain, FluidAction action) {
-        int drained = Math.min(maxDrain, getSteamAmount());
-        if (drained <= 0) {
+        int expansion = HeatTuning.TANK_STEAM_EXPANSION;
+        int steamAmount = getSteamAmount();
+        int normal = Math.max(0, steamAmount - expandedSteam);
+        int available = normal + (expandedSteam + drainRemainder) / expansion;
+        int waterEquivalent = Math.min(maxDrain, available);
+        if (waterEquivalent <= 0) {
             return FluidStack.EMPTY;
         }
-        FluidStack drainedStack = new FluidStack(StaFluids.STEAM.get(), drained);
+
+        int fromNormal = Math.min(normal, waterEquivalent);
+        int remainingWater = waterEquivalent - fromNormal;
+        int fromExpanded = remainingWater <= 0 ? 0
+                : Math.min(expandedSteam, remainingWater * expansion - drainRemainder);
+        int internalDrain = fromNormal + fromExpanded;
+        int nextRemainder = fromExpanded + drainRemainder - remainingWater * expansion;
+
         if (action.execute()) {
-            shrinkSteam(drained);
+            steam.shrink(internalDrain);
+            expandedSteam = Math.max(0, expandedSteam - fromExpanded);
+            if (steam.getAmount() <= 0) {
+                steam = FluidStack.EMPTY;
+                expandedSteam = 0;
+            }
+            drainRemainder = Math.max(0, nextRemainder);
             onContentsChanged();
             if (steamDrainListener != null) {
-                steamDrainListener.accept(drained);
+                steamDrainListener.accept(internalDrain);
             }
         }
-        return drainedStack;
+        return new FluidStack(StaFluids.STEAM.get(), waterEquivalent);
+    }
+
+    public double waterEquivalent() {
+        int normal = Math.max(0, getSteamAmount() - expandedSteam);
+        return getFluidAmount() + normal
+                + (expandedSteam + expandedRemainder + drainRemainder)
+                        / (double) HeatTuning.TANK_STEAM_EXPANSION;
     }
 
     public int vaporise(int amount) {
@@ -244,6 +287,7 @@ public class ReinforcedFluidTank extends SmartFluidTank {
         expandedRemainder += expanded;
         water += expandedRemainder / HeatTuning.TANK_STEAM_EXPANSION;
         expandedRemainder %= HeatTuning.TANK_STEAM_EXPANSION;
+        lastCondensedWater = water;
         if (water > 0) {
             if (fluid.isEmpty()) {
                 fluid = new FluidStack(target, water);
@@ -251,8 +295,15 @@ public class ReinforcedFluidTank extends SmartFluidTank {
                 fluid.grow(water);
             }
         }
+        if (steam.getAmount() <= 0) {
+            condensedFrom = null;
+        }
         onContentsChanged();
         return moved;
+    }
+
+    public int lastCondensedWater() {
+        return lastCondensedWater;
     }
 
     public void clearSteam() {
@@ -262,6 +313,9 @@ public class ReinforcedFluidTank extends SmartFluidTank {
         int cleared = steam.getAmount();
         steam = FluidStack.EMPTY;
         expandedSteam = 0;
+        expandedRemainder = 0;
+        drainRemainder = 0;
+        condensedFrom = null;
         onContentsChanged();
         if (steamDrainListener != null) {
             steamDrainListener.accept(cleared);
@@ -305,6 +359,8 @@ public class ReinforcedFluidTank extends SmartFluidTank {
         expandedSteam = Math.max(0, Math.min(nbt.getInt(KEY_EXPANDED_STEAM), steam.getAmount()));
         expandedRemainder = Math.max(0,
                 Math.min(nbt.getInt(KEY_EXPANDED_REMAINDER), HeatTuning.TANK_STEAM_EXPANSION - 1));
+        drainRemainder = Math.max(0,
+                Math.min(nbt.getInt(KEY_DRAIN_REMAINDER), HeatTuning.TANK_STEAM_EXPANSION - 1));
         return this;
     }
 
@@ -319,6 +375,9 @@ public class ReinforcedFluidTank extends SmartFluidTank {
         }
         if (expandedRemainder > 0) {
             nbt.putInt(KEY_EXPANDED_REMAINDER, expandedRemainder);
+        }
+        if (drainRemainder > 0) {
+            nbt.putInt(KEY_DRAIN_REMAINDER, drainRemainder);
         }
         if (condensedFrom != null && condensedFrom != Fluids.WATER) {
             ResourceLocation id = BuiltInRegistries.FLUID.getKey(condensedFrom);
