@@ -1,48 +1,180 @@
 {
   "variants": {
-    "axis=x,stages=1": {
+    "axis=x,stages=1,casing=none": {
       "model": "sta:block/turbine_blades",
       "y": 270
     },
-    "axis=x,stages=2": {
+    "axis=x,stages=1,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "y": 270
+    },
+    "axis=x,stages=1,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "y": 270
+    },
+    "axis=x,stages=1,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "y": 270
+    },
+    "axis=x,stages=2,casing=none": {
       "model": "sta:block/turbine_blades",
       "y": 270
     },
-    "axis=x,stages=3": {
+    "axis=x,stages=2,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "y": 270
+    },
+    "axis=x,stages=2,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "y": 270
+    },
+    "axis=x,stages=2,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "y": 270
+    },
+    "axis=x,stages=3,casing=none": {
       "model": "sta:block/turbine_blades",
       "y": 270
     },
-    "axis=x,stages=4": {
+    "axis=x,stages=3,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "y": 270
+    },
+    "axis=x,stages=3,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "y": 270
+    },
+    "axis=x,stages=3,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "y": 270
+    },
+    "axis=x,stages=4,casing=none": {
       "model": "sta:block/turbine_blades",
       "y": 270
     },
-    "axis=y,stages=1": {
+    "axis=x,stages=4,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "y": 270
+    },
+    "axis=x,stages=4,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "y": 270
+    },
+    "axis=x,stages=4,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "y": 270
+    },
+    "axis=y,stages=1,casing=none": {
       "model": "sta:block/turbine_blades",
       "x": 90
     },
-    "axis=y,stages=2": {
+    "axis=y,stages=1,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "x": 90
+    },
+    "axis=y,stages=1,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "x": 90
+    },
+    "axis=y,stages=1,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "x": 90
+    },
+    "axis=y,stages=2,casing=none": {
       "model": "sta:block/turbine_blades",
       "x": 90
     },
-    "axis=y,stages=3": {
+    "axis=y,stages=2,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "x": 90
+    },
+    "axis=y,stages=2,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "x": 90
+    },
+    "axis=y,stages=2,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "x": 90
+    },
+    "axis=y,stages=3,casing=none": {
       "model": "sta:block/turbine_blades",
       "x": 90
     },
-    "axis=y,stages=4": {
+    "axis=y,stages=3,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "x": 90
+    },
+    "axis=y,stages=3,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "x": 90
+    },
+    "axis=y,stages=3,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "x": 90
+    },
+    "axis=y,stages=4,casing=none": {
       "model": "sta:block/turbine_blades",
       "x": 90
     },
-    "axis=z,stages=1": {
+    "axis=y,stages=4,casing=small": {
+      "model": "sta:block/turbine_casing/small",
+      "x": 90
+    },
+    "axis=y,stages=4,casing=medium": {
+      "model": "sta:block/turbine_casing/medium",
+      "x": 90
+    },
+    "axis=y,stages=4,casing=big": {
+      "model": "sta:block/turbine_casing/big",
+      "x": 90
+    },
+    "axis=z,stages=1,casing=none": {
       "model": "sta:block/turbine_blades"
     },
-    "axis=z,stages=2": {
+    "axis=z,stages=1,casing=small": {
+      "model": "sta:block/turbine_casing/small"
+    },
+    "axis=z,stages=1,casing=medium": {
+      "model": "sta:block/turbine_casing/medium"
+    },
+    "axis=z,stages=1,casing=big": {
+      "model": "sta:block/turbine_casing/big"
+    },
+    "axis=z,stages=2,casing=none": {
       "model": "sta:block/turbine_blades"
     },
-    "axis=z,stages=3": {
+    "axis=z,stages=2,casing=small": {
+      "model": "sta:block/turbine_casing/small"
+    },
+    "axis=z,stages=2,casing=medium": {
+      "model": "sta:block/turbine_casing/medium"
+    },
+    "axis=z,stages=2,casing=big": {
+      "model": "sta:block/turbine_casing/big"
+    },
+    "axis=z,stages=3,casing=none": {
       "model": "sta:block/turbine_blades"
     },
-    "axis=z,stages=4": {
+    "axis=z,stages=3,casing=small": {
+      "model": "sta:block/turbine_casing/small"
+    },
+    "axis=z,stages=3,casing=medium": {
+      "model": "sta:block/turbine_casing/medium"
+    },
+    "axis=z,stages=3,casing=big": {
+      "model": "sta:block/turbine_casing/big"
+    },
+    "axis=z,stages=4,casing=none": {
       "model": "sta:block/turbine_blades"
+    },
+    "axis=z,stages=4,casing=small": {
+      "model": "sta:block/turbine_casing/small"
+    },
+    "axis=z,stages=4,casing=medium": {
+      "model": "sta:block/turbine_casing/medium"
+    },
+    "axis=z,stages=4,casing=big": {
+      "model": "sta:block/turbine_casing/big"
     }
   }
 }

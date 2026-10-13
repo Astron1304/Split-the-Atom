@@ -5,6 +5,8 @@ import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import net.multyfora.sta.casing.SteelCasingBlock;
+import net.multyfora.sta.casing.SteelCasingClient;
+import net.multyfora.sta.turbine.TurbineCasing;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -14,6 +16,8 @@ import java.util.Map;
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlock;
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlockEntity;
 import net.multyfora.sta.centrifuge.BasicCentrifugeRenderer;
+import net.multyfora.sta.condenser.CondenserBlock;
+import net.multyfora.sta.condenser.CondenserBlockEntity;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.WaterHeat;
 import net.multyfora.sta.particle.StaParticleRegistration;
@@ -37,6 +41,8 @@ import net.multyfora.sta.turbine.SmallTurbineBlock;
 import net.multyfora.sta.turbine.SmallTurbineBlockEntity;
 import net.multyfora.sta.turbine.SmallTurbineModel;
 import net.multyfora.sta.turbine.SmallTurbineVisual;
+import net.multyfora.sta.turbine.TurbineCasingStructuralBlock;
+import net.multyfora.sta.turbine.TurbineCasingStructuralBlockEntity;
 
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
@@ -133,6 +139,14 @@ public class SplittheAtom {
                     .of(BasicCentrifugeBlockEntity::new, BASIC_CENTRIFUGE.get())
                     .build(null));
 
+    public static final DeferredBlock<CondenserBlock> CONDENSER = BLOCKS.register(
+            "condenser", CondenserBlock::create);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CondenserBlockEntity>> CONDENSER_ENTITY =
+            BLOCK_ENTITIES.register("condenser", () -> BlockEntityType.Builder
+                    .of(CondenserBlockEntity::new, CONDENSER.get())
+                    .build(null));
+
     public static final DeferredBlock<IndustrialPumpBlock> INDUSTRIAL_PUMP = BLOCKS.register(
             "industrial_pump", () -> new IndustrialPumpBlock());
 
@@ -161,6 +175,14 @@ public class SplittheAtom {
                     .of(SmallTurbineBlockEntity::new, SMALL_TURBINE.get(), BIG_TURBINE.get())
                     .build(null));
 
+    public static final DeferredBlock<TurbineCasingStructuralBlock> TURBINE_CASING_STRUCTURE = BLOCKS.register(
+            "turbine_casing_structure", () -> new TurbineCasingStructuralBlock());
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TurbineCasingStructuralBlockEntity>> TURBINE_CASING_STRUCTURE_ENTITY =
+            BLOCK_ENTITIES.register("turbine_casing_structure", () -> BlockEntityType.Builder
+                    .of(TurbineCasingStructuralBlockEntity::new, TURBINE_CASING_STRUCTURE.get())
+                    .build(null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB =
             CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.sta.main"))
@@ -186,6 +208,7 @@ public class SplittheAtom {
         if (FMLEnvironment.dist.isClient()) {
             modEventBus.addListener(StaParticleRegistration::register);
             modEventBus.addListener(SmallTurbineVisual::onClientSetup);
+            modEventBus.addListener(SteelCasingClient::onClientSetup);
         }
 
         BLOCKS.register(modEventBus);
@@ -198,6 +221,7 @@ public class SplittheAtom {
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
         modEventBus.addListener(SmallTurbineBlockEntity::registerCapabilities);
+        modEventBus.addListener(CondenserBlockEntity::registerCapabilities);
 
         NeoForge.EVENT_BUS.addListener(StaCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelTick);
@@ -239,6 +263,9 @@ public class SplittheAtom {
             }
         }
         for (var state : SMALL_TURBINE.get().getStateDefinition().getPossibleStates()) {
+            if (state.getValue(SmallTurbineBlock.CASING) != TurbineCasing.NONE) {
+                continue;
+            }
             ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
             BakedModel model = models.get(location);
             if (model != null && !(model instanceof SmallTurbineModel)) {
@@ -247,6 +274,9 @@ public class SplittheAtom {
             }
         }
         for (var state : BIG_TURBINE.get().getStateDefinition().getPossibleStates()) {
+            if (state.getValue(SmallTurbineBlock.CASING) != TurbineCasing.NONE) {
+                continue;
+            }
             ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
             BakedModel model = models.get(location);
             if (model != null && !(model instanceof SmallTurbineModel)) {

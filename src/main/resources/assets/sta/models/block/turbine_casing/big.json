@@ -1,0 +1,13 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine_casing/big_turbine_casing.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "transform": {
+    "translation": [0.5, 0, 0.5]
+  },
+  "textures": {
+    "0": "sta:block/turbine_casing",
+    "particle": "sta:block/turbine_casing"
+  }
+}
