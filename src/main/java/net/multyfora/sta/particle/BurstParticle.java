@@ -732,7 +732,7 @@ public class BurstParticle extends Particle {
             this.rise = 0.030F + rnd.nextFloat() * 0.050F;
             this.delay = 1.0F + rnd.nextFloat() * 9.0F;
             this.life = 34.0F + rnd.nextFloat() * 18.0F;
-            this.baseSize = 0.45F + rnd.nextFloat() * 0.85F + radius * 0.14F;
+            this.baseSize = 10.0F + rnd.nextFloat() * 0.85F + radius * 0.14F;
             this.grow = 0.025F + rnd.nextFloat() * 0.035F;
             this.spin = rnd.nextFloat() * TWO_PI;
             this.spinSpeed = (rnd.nextFloat() - 0.5F) * 0.07F;

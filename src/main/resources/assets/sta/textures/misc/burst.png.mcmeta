@@ -3,4 +3,9 @@
     "blur": true,
     "clamp": true
   }
+  "animation": {
+		"frametime": 2,
+		"width": 256,
+        "height": 256
+	}
 }
