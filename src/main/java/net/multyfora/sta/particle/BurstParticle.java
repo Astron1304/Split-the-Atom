@@ -10,7 +10,6 @@ import static net.multyfora.sta.particle.BurstDraw.clamp01;
 import static net.multyfora.sta.particle.BurstDraw.ease;
 import static net.multyfora.sta.particle.BurstDraw.flipbookPuff;
 import static net.multyfora.sta.particle.BurstDraw.frac;
-import static net.multyfora.sta.particle.BurstDraw.frameV;
 import static net.multyfora.sta.particle.BurstDraw.lerp;
 import static net.multyfora.sta.particle.BurstDraw.pow;
 import static net.multyfora.sta.particle.BurstDraw.quad2Mode;
