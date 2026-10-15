@@ -8,10 +8,16 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 final class BurstDraw {
 
+    static final int FRAME_COUNT = 7;
+
     static final float WHITE_U = 0.25F;
     static final float WHITE_V = 0.25F;
 
     private BurstDraw() {
+    }
+
+    static float frameV(float localV, int frame) {
+        return (frame + localV) / FRAME_COUNT;
     }
 
     static void tri(VertexConsumer buf,
