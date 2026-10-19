@@ -76,8 +76,8 @@ public final class TurbineCasingStructure {
 
     private static int radius(TurbineCasing casing) {
         return switch (casing) {
-            case SMALL -> 3;
-            case MEDIUM, BIG -> 4;
+            case SMALL -> 2;
+            case MEDIUM, BIG -> 3;
             default -> 0;
         };
     }
