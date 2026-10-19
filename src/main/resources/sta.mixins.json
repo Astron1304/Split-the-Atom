@@ -6,6 +6,10 @@
   "injectors": {
     "defaultRequire": 1
   },
+  "mixins": [
+    "RecipeApplierMixin",
+    "CrushingWheelControllerMixin"
+  ],
   "client": [
     "ParticleRiseMixin",
     "FluidStackParticleMixin",

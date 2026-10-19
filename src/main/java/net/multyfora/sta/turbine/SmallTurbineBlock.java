@@ -36,7 +36,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
@@ -244,15 +243,6 @@ public class SmallTurbineBlock extends RotatedPillarKineticBlock implements IBE<
             TurbineCasingStructure.clear(level, pos, state.getValue(AXIS), state.getValue(CASING));
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
-    }
-
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = new ArrayList<>(super.getDrops(state, params));
-        if (state.getValue(CASING) != TurbineCasing.NONE) {
-            drops.add(new ItemStack(SplittheAtom.STEEL_CASING_ITEM.get()));
-        }
-        return drops;
     }
 
     public static TurbineCasing casingFor(BlockGetter level, BlockPos pos, BlockState state) {

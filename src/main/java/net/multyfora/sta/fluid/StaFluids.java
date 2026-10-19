@@ -40,6 +40,17 @@ public final class StaFluids {
     public static final DeferredHolder<Fluid, Fluid> STEAM =
             FLUIDS.register("steam", () -> new SteamFluid(STEAM_TYPE::get));
 
+    public static final ResourceLocation URANIUM_SOLUTION_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "block/uranium_solution");
+
+    public static final DeferredHolder<FluidType, FluidType> URANIUM_SOLUTION_TYPE = FLUID_TYPES.register(
+            "uranium_solution", () -> new FluidType(FluidType.Properties.create()
+                    .canConvertToSource(false)
+                    .supportsBoating(false)));
+
+    public static final DeferredHolder<Fluid, Fluid> URANIUM_SOLUTION =
+            FLUIDS.register("uranium_solution", () -> new SteamFluid(URANIUM_SOLUTION_TYPE::get));
+
     private StaFluids() {
     }
 }

@@ -15,6 +15,10 @@ import java.util.Map;
 
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlock;
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlockEntity;
+import net.multyfora.sta.fuel.Enrichment;
+import net.multyfora.sta.fuel.EnrichmentShapedRecipe;
+import net.multyfora.sta.fuel.FuelRodBlock;
+import net.multyfora.sta.fuel.FuelRodBlockEntity;
 import net.multyfora.sta.centrifuge.BasicCentrifugeRenderer;
 import net.multyfora.sta.condenser.CondenserBlock;
 import net.multyfora.sta.condenser.CondenserBlockEntity;
@@ -43,18 +47,24 @@ import net.multyfora.sta.turbine.SmallTurbineModel;
 import net.multyfora.sta.turbine.SmallTurbineVisual;
 import net.multyfora.sta.turbine.TurbineCasingStructuralBlock;
 import net.multyfora.sta.turbine.TurbineCasingStructuralBlockEntity;
+import net.multyfora.sta.vat.SteelVatBlock;
+import net.multyfora.sta.vat.SteelVatBlockEntity;
+import net.multyfora.sta.vat.SteelVatItem;
+import net.multyfora.sta.vat.SteelVatRenderer;
 
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -91,6 +101,61 @@ public class SplittheAtom {
 
     public static  final DeferredItem<BlockItem> STEEL_CASING_ITEM = ITEMS.registerItem(
             "steel_casing", properties -> new BlockItem(STEEL_CASING.get(), properties));
+
+    public static final DeferredBlock<SteelVatBlock> STEEL_VAT = BLOCKS.register("steel_vat",
+            () -> new SteelVatBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.COLOR_BLACK).sound(SoundType.COPPER)));
+
+    public static final DeferredItem<SteelVatItem> STEEL_VAT_ITEM = ITEMS.registerItem(
+            "steel_vat", SteelVatItem::new);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteelVatBlockEntity>> STEEL_VAT_ENTITY =
+            BLOCK_ENTITIES.register("steel_vat", () -> BlockEntityType.Builder
+                    .of(SteelVatBlockEntity::new, STEEL_VAT.get())
+                    .build(null));
+
+    public static final DeferredBlock<FuelRodBlock> FUEL_ROD = BLOCKS.register("fuel_rod",
+            () -> new FuelRodBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
+
+    public static final DeferredItem<BlockItem> FUEL_ROD_ITEM = ITEMS.registerItem(
+            "fuel_rod", properties -> new BlockItem(FUEL_ROD.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelRodBlockEntity>> FUEL_ROD_ENTITY =
+            BLOCK_ENTITIES.register("fuel_rod", () -> BlockEntityType.Builder
+                    .of(FuelRodBlockEntity::new, FUEL_ROD.get())
+                    .build(null));
+
+    public static final DeferredItem<Item> FUEL_PELLET = ITEMS.registerSimpleItem("fuel_pellet");
+
+    public static final DeferredItem<Item> ZIRCONIUM_INGOT = ITEMS.registerSimpleItem("zirconium_ingot");
+
+    public static final DeferredBlock<Block> URANIUM_ORE = BLOCKS.register("uranium_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
+
+    public static final DeferredItem<BlockItem> URANIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(URANIUM_ORE);
+
+    public static final DeferredBlock<Block> FLUORITE_ORE = BLOCKS.register("fluorite_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
+
+    public static final DeferredItem<BlockItem> FLUORITE_ORE_ITEM = ITEMS.registerSimpleBlockItem(FLUORITE_ORE);
+
+    public static final DeferredBlock<Block> ZIRCONIUM_ORE = BLOCKS.register("zirconium_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
+
+    public static final DeferredItem<BlockItem> ZIRCONIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(ZIRCONIUM_ORE);
+
+    public static final DeferredItem<Item> CRUSHED_URANIUM_ORE = ITEMS.registerSimpleItem("crushed_uranium_ore");
+
+    public static final DeferredItem<Item> YELLOWCAKE = ITEMS.registerSimpleItem("yellowcake");
+
+    public static final DeferredItem<Item> CRUSHED_FLUORITE = ITEMS.registerSimpleItem("crushed_fluorite");
+
+    public static final DeferredItem<Item> FLUORIDE = ITEMS.registerSimpleItem("fluoride");
+
+    public static final DeferredItem<Item> URANIUM_HEXAFLUORIDE = ITEMS.registerSimpleItem("uranium_hexafluoride");
+
+    public static final DeferredItem<Item> URANIUM_OXIDE_POWDER = ITEMS.registerSimpleItem("uranium_oxide_powder");
+
+    public static final DeferredItem<Item> NUCLEAR_WASTE = ITEMS.registerSimpleItem("nuclear_waste");
 
 
     public static final DeferredBlock<ReinforcedTankBlock> REINFORCED_TANK = BLOCKS.register(
@@ -143,6 +208,9 @@ public class SplittheAtom {
     public static final DeferredBlock<CondenserBlock> CONDENSER = BLOCKS.register(
             "condenser", CondenserBlock::create);
 
+    public static final DeferredItem<BlockItem> CONDENSER_ITEM = ITEMS.registerItem(
+            "condenser", properties -> new BlockItem(CONDENSER.get(), properties));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CondenserBlockEntity>> CONDENSER_ENTITY =
             BLOCK_ENTITIES.register("condenser", () -> BlockEntityType.Builder
                     .of(CondenserBlockEntity::new, CONDENSER.get())
@@ -192,11 +260,26 @@ public class SplittheAtom {
                         output.accept(REINFORCED_TANK_ITEM.get());
                         output.accept(REINFORCED_FLUID_PIPE_ITEM.get());
                         output.accept(PRESSURISER_ITEM.get());
+                        output.accept(CONDENSER_ITEM.get());
                         output.accept(BASIC_CENTRIFUGE_ITEM.get());
                         output.accept(INDUSTRIAL_PUMP_ITEM.get());
                         output.accept(SMALL_TURBINE_ITEM.get());
                         output.accept(BIG_TURBINE_ITEM.get());
                         output.accept(STEEL_CASING_ITEM.get());
+                        output.accept(STEEL_VAT_ITEM.get());
+                        output.accept(URANIUM_ORE_ITEM.get());
+                        output.accept(FLUORITE_ORE_ITEM.get());
+                        output.accept(ZIRCONIUM_ORE_ITEM.get());
+                        output.accept(CRUSHED_URANIUM_ORE.get());
+                        output.accept(YELLOWCAKE.get());
+                        output.accept(CRUSHED_FLUORITE.get());
+                        output.accept(FLUORIDE.get());
+                        output.accept(URANIUM_HEXAFLUORIDE.get());
+                        output.accept(URANIUM_OXIDE_POWDER.get());
+                        output.accept(FUEL_PELLET.get());
+                        output.accept(ZIRCONIUM_INGOT.get());
+                        output.accept(FUEL_ROD_ITEM.get());
+                        output.accept(NUCLEAR_WASTE.get());
                     })
                     .build());
 
@@ -220,12 +303,17 @@ public class SplittheAtom {
         StaFluids.FLUIDS.register(modEventBus);
         StaFluids.FLUID_TYPES.register(modEventBus);
         StaParticles.PARTICLES.register(modEventBus);
+        Enrichment.DATA_COMPONENTS.register(modEventBus);
+        EnrichmentShapedRecipe.RECIPE_SERIALIZERS.register(modEventBus);
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
         modEventBus.addListener(SmallTurbineBlockEntity::registerCapabilities);
         modEventBus.addListener(CondenserBlockEntity::registerCapabilities);
+        modEventBus.addListener(BasicCentrifugeBlockEntity::registerCapabilities);
+        modEventBus.addListener(SteelVatBlockEntity::registerCapabilities);
 
         NeoForge.EVENT_BUS.addListener(StaCommands::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(Enrichment::onTooltip);
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelTick);
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelUnload);
     }
@@ -234,6 +322,7 @@ public class SplittheAtom {
         event.registerBlockEntityRenderer(REINFORCED_TANK_ENTITY.get(), ReinforcedTankRenderer::new);
         event.registerBlockEntityRenderer(BASIC_CENTRIFUGE_ENTITY.get(), BasicCentrifugeRenderer::new);
         event.registerBlockEntityRenderer(INDUSTRIAL_PUMP_ENTITY.get(), IndustrialPumpRenderer::new);
+        event.registerBlockEntityRenderer(STEEL_VAT_ENTITY.get(), SteelVatRenderer::new);
     }
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
@@ -307,6 +396,18 @@ public class SplittheAtom {
                 return StaFluids.STEAM_TEXTURE;
             }
         }, StaFluids.STEAM_TYPE.get());
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+
+            @Override
+            public ResourceLocation getStillTexture() {
+                return StaFluids.URANIUM_SOLUTION_TEXTURE;
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return StaFluids.URANIUM_SOLUTION_TEXTURE;
+            }
+        }, StaFluids.URANIUM_SOLUTION_TYPE.get());
     }
 
     private static void onLevelTick(LevelTickEvent.Post event) {

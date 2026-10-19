@@ -28,6 +28,7 @@ public final class StaCommands {
                 .then(PipeCommands.pipeNode())
                 .then(BurstDemoCommands.burstdemoNode())
                 .then(SteamDemoCommands.steamdemoNode())
-                .then(TurbinePlantCommands.plantNode()));
+                .then(TurbinePlantCommands.plantNode())
+                .then(UraniumFactoryCommands.factoryNode()));
     }
 }

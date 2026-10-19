@@ -4,7 +4,7 @@
 	"textures": {
 		"0": "sta:block/condenser",
 		"1": "create:block/andesite_casing",
-		"2": "steel_casing",
+		"2": "sta:block/steel_casing",
 		"particle": "sta:block/condenser"
 	},
 	"elements": [

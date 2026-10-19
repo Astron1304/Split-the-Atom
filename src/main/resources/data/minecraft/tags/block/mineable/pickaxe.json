@@ -2,11 +2,19 @@
   "replace": false,
   "values": [
     "sta:reinforced_tank",
+    "sta:steel_vat",
     "sta:reinforced_fluid_pipe",
     "sta:pressuriser",
     "sta:basic_centrifuge",
     "sta:industrial_pump",
     "sta:small_turbine",
-    "sta:big_turbine"
+    "sta:big_turbine",
+    "sta:fuel_rod",
+    "sta:uranium_ore",
+    "sta:fluorite_ore",
+    "sta:zirconium_ore",
+    "sta:steel_casing",
+    "sta:condenser",
+    "sta:turbine_casing_structure"
   ]
 }

@@ -26,8 +26,12 @@ public class SteelCasingClient {
 
     public static void onClientSetup(FMLClientSetupEvent event) {
         CreateClient.CASING_CONNECTIVITY.makeCasing(SplittheAtom.STEEL_CASING.get(), CASING);
+        CreateClient.CASING_CONNECTIVITY.makeCasing(SplittheAtom.STEEL_VAT.get(), CASING);
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "steel_casing"),
+                        model -> new CTModel(model, BEHAVIOUR));
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+                .register(ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "steel_vat"),
                         model -> new CTModel(model, BEHAVIOUR));
     }
 }

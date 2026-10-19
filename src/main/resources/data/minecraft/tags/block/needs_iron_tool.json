@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "sta:uranium_ore",
+    "sta:fluorite_ore",
+    "sta:zirconium_ore"
+  ]
+}

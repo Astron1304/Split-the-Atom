@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "sta:crushed_fluorite"
+    }
+  ],
+  "results": [
+    {
+      "id": "sta:fluoride"
+    }
+  ]
+}

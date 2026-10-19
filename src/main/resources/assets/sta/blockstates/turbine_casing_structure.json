@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sta:block/turbine_casing_structure"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "item": "sta:zirconium_ore"
+  },
+  "result": {
+    "id": "sta:zirconium_ingot"
+  }
+}

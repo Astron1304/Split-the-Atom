@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "sta:steel_casing",
+    "sta:steel_vat",
+    "sta:fuel_rod",
+    "sta:reinforced_tank",
+    "sta:reinforced_fluid_pipe",
+    "sta:pressuriser",
+    "sta:basic_centrifuge",
+    "sta:condenser",
+    "sta:industrial_pump",
+    "sta:small_turbine",
+    "sta:big_turbine",
+    "sta:turbine_casing_structure"
+  ]
+}
