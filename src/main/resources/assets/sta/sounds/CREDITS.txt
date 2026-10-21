@@ -1,7 +1,0 @@
-centrifuge/seal_exhale1.ogg, seal_exhale2.ogg, seal_inhale1.ogg, seal_inhale2.ogg
-  Derived from "Steam release sounds" by bart (OpenGameArt), CC0 1.0.
-  https://opengameart.org/content/steam-release-sounds
-  Edited: mixed to mono, trimmed, filtered, faded, normalized; the inhale variants are reversed.
-
-nuke/*.ogg
-  Synthesised from scratch by tools/generate_nuke_sounds.py; no recorded material.
