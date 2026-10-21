@@ -3,6 +3,8 @@
   "block.sta.reinforced_fluid_pipe": "Reinforced Fluid Pipe",
   "block.sta.pressuriser": "Pressuriser",
   "block.sta.basic_centrifuge": "Basic Centrifuge",
+  "block.sta.deepslate_uranium_ore": "Deepslate Uranium Ore",
+  "item.sta.deepslate_uranium_ore": "Deepslate Uranium Ore",
   "block.sta.steel_vat": "Steel Vat",
   "block.sta.reactor_glass_casing": "Reactor Glass Casing",
   "block.sta.steel_casing": "Steel Casing",

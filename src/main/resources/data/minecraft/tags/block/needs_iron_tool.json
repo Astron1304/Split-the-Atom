@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "sta:deepslate_uranium_ore",
     "sta:uranium_ore",
     "sta:fluorite_ore",
     "sta:zirconium_ore"
