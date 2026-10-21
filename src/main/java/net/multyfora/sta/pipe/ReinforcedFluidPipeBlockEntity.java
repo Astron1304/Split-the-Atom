@@ -1,11 +1,10 @@
 package net.multyfora.sta.pipe;
 
 import java.util.List;
-import java.util.Locale;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.heat.HeatTuning;
-import net.multyfora.sta.heat.WaterPhysics;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -156,12 +155,16 @@ public class ReinforcedFluidPipeBlockEntity extends FluidPipeBlockEntity
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        ChatFormatting state = isOverPressure() ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY;
-        tooltip.add(Component.translatable("goggles.sta.pipe_pressure", number(getPressure())).withStyle(state));
-        tooltip.add(Component.translatable("goggles.sta.pipe_temperature", number(getTemperature()),
-                number(getTemperature() - WaterPhysics.ZERO_CELSIUS)).withStyle(state));
-        tooltip.add(Component.translatable("goggles.sta.pipe_rating", number(HeatTuning.PIPE_MAX_PRESSURE),
-                number(HeatTuning.TANK_MAX_PRESSURE)).withStyle(state));
+        double pressure = getPressure();
+        StaGoggles.header(tooltip, "pipe");
+        StaGoggles.stat(tooltip, "pressure", StaGoggles.pressureColor(pressure, HeatTuning.TANK_MAX_PRESSURE),
+                "pressure_of", StaGoggles.whole(pressure), StaGoggles.whole(HeatTuning.TANK_MAX_PRESSURE));
+        StaGoggles.stat(tooltip, "temperature", ChatFormatting.AQUA, "value",
+                StaGoggles.celsius(getTemperature()));
+        if (isOverPressure()) {
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "stock_pipes_burst",
+                    StaGoggles.whole(HeatTuning.PIPE_MAX_PRESSURE));
+        }
         return true;
     }
 
@@ -184,9 +187,5 @@ public class ReinforcedFluidPipeBlockEntity extends FluidPipeBlockEntity
                 : HeatTuning.AMBIENT_TEMPERATURE;
         scanCooldown = 0;
         exchangeCooldown = 0;
-    }
-
-    private static String number(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
     }
 }

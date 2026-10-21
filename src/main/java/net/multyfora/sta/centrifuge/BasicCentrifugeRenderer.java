@@ -2,6 +2,7 @@ package net.multyfora.sta.centrifuge;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,6 +22,8 @@ public class BasicCentrifugeRenderer implements BlockEntityRenderer<BasicCentrif
 
     public static final ModelResourceLocation BASIN_MODEL = ModelResourceLocation.standalone(
             ResourceLocation.fromNamespaceAndPath("sta", "block/basic_centrifuge_basin"));
+    public static final ModelResourceLocation COG_MODEL = ModelResourceLocation.standalone(
+            ResourceLocation.fromNamespaceAndPath("sta", "block/basic_centrifuge_cog"));
     public static final ModelResourceLocation LID_MODEL = ModelResourceLocation.standalone(
             ResourceLocation.fromNamespaceAndPath("sta", "block/basic_centrifuge_lid"));
 
@@ -39,6 +42,16 @@ public class BasicCentrifugeRenderer implements BlockEntityRenderer<BasicCentrif
         BlockState state = blockEntity.getBlockState();
         RandomSource random = RandomSource.create(42L);
         RenderType renderType = RenderType.cutoutMipped();
+
+        float cogAngle = KineticBlockEntityRenderer.getAngleForBe(blockEntity, blockEntity.getBlockPos(),
+                Direction.Axis.Y);
+        poseStack.pushPose();
+        poseStack.translate(0.5D, 0.5D, 0.5D);
+        poseStack.mulPose(Axis.YP.rotation(cogAngle));
+        poseStack.translate(-0.5D, -0.5D, -0.5D);
+        renderModel(minecraft, COG_MODEL, state, poseStack, bufferSource, renderType, random, packedLight,
+                packedOverlay);
+        poseStack.popPose();
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.5D, 0.5D);

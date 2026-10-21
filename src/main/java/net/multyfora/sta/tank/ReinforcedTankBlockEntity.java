@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
@@ -18,6 +17,7 @@ import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.TankHeat;
 import net.multyfora.sta.heat.WaterPhysics;
@@ -1005,28 +1005,23 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        double pressure = getPressure();
+        double temperature = getTemperature();
         double boilingPoint = getBoilingPoint();
-        double contents = getTemperature();
-        ChatFormatting state = isBoiling() ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY;
-        tooltip.add(Component.translatable("goggles.sta.tank_pressure", number(getPressure())).withStyle(state));
-        tooltip.add(Component.translatable("goggles.sta.tank_rating", number(HeatTuning.TANK_MAX_PRESSURE))
-                .withStyle(getPressure() >= HeatTuning.TANK_MAX_PRESSURE * 0.9D
-                        ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.translatable("goggles.sta.tank_temperature", number(contents),
-                number(contents - WaterPhysics.ZERO_CELSIUS)).withStyle(state));
-        tooltip.add(Component.translatable("goggles.sta.tank_boiling", number(boilingPoint),
-                number(boilingPoint - WaterPhysics.ZERO_CELSIUS)).withStyle(state));
+
+        StaGoggles.header(tooltip, "vessel");
+        StaGoggles.stat(tooltip, "pressure", StaGoggles.pressureColor(pressure, HeatTuning.TANK_MAX_PRESSURE),
+                "pressure_of", StaGoggles.whole(pressure), StaGoggles.whole(HeatTuning.TANK_MAX_PRESSURE));
+        StaGoggles.stat(tooltip, "temperature", ChatFormatting.AQUA, "temperature_boils_at",
+                StaGoggles.celsius(temperature), StaGoggles.celsius(boilingPoint));
         if (getHeaterColumns() > 0) {
-            tooltip.add(Component.translatable("goggles.sta.tank_heaters", getHeaterColumns())
-                    .withStyle(ChatFormatting.GOLD));
+            StaGoggles.stat(tooltip, "heat_sources", ChatFormatting.GOLD, "count", getHeaterColumns());
         }
-        tooltip.add(Component.translatable("goggles.sta.tank_steam", number(getSteamAmount()))
-                .withStyle(state));
-        if (hasSteam() && !isBoiling()) {
-            double supercool = Math.max(0.0D, boilingPoint - contents);
-            tooltip.add(Component.translatable("goggles.sta.tank_condenser",
-                    number(condenseRate(supercool)), number(condenserFloor()))
-                    .withStyle(ChatFormatting.AQUA));
+        if (isBoiling()) {
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "boiling");
+        } else if (isCondensing()) {
+            StaGoggles.note(tooltip, ChatFormatting.AQUA, "condensing",
+                    StaGoggles.number(condenseRate(boilingPoint - temperature)));
         }
         return true;
     }
@@ -1085,9 +1080,5 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         }
         setChanged();
         notifyUpdate();
-    }
-
-    private static String number(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
     }
 }

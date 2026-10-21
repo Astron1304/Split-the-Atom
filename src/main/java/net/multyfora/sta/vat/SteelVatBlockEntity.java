@@ -11,7 +11,6 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
 import net.multyfora.sta.SplittheAtom;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -170,10 +169,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (vat == null) {
             return false;
         }
-        containedFluidTooltip(tooltip, isPlayerSneaking, vat.tank);
-        tooltip.add(Component.translatable("goggles.sta.vat_size", vat.width, vat.width, vat.height)
-                .withStyle(ChatFormatting.DARK_GRAY));
-        return true;
+        return containedFluidTooltip(tooltip, isPlayerSneaking, vat.tank);
     }
 
     @Override

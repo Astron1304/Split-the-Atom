@@ -20,6 +20,12 @@ public final class StaParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
             PARTICLES.register("steam", () -> new SimpleParticleType(true));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AIR_OUT =
+            PARTICLES.register("air_out", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AIR_IN =
+            PARTICLES.register("air_in", () -> new SimpleParticleType(false));
+
     public static final DeferredHolder<ParticleType<?>, ParticleType<DropletParticleOptions>> CONDENSE =
             PARTICLES.register("condense", () -> new ParticleType<DropletParticleOptions>(true) {
                 @Override

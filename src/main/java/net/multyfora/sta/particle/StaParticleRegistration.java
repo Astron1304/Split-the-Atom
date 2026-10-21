@@ -15,6 +15,8 @@ public final class StaParticleRegistration {
     public static void registerClientHooks(IEventBus modEventBus) {
         modEventBus.addListener(StaParticleRegistration::register);
         modEventBus.addListener(BurstRenderTypes::onRegisterShaders);
+        modEventBus.addListener(AirSealRenderer::onRegisterShaders);
+        NeoForge.EVENT_BUS.addListener(AirSealRenderer::onRenderStage);
         NeoForge.EVENT_BUS.addListener(StaCameraAndAudioEffects::onClientTick);
         NeoForge.EVENT_BUS.addListener(StaCameraAndAudioEffects::onComputeCameraAngles);
         NeoForge.EVENT_BUS.addListener(StaCameraAndAudioEffects::onComputeFov);
@@ -24,6 +26,8 @@ public final class StaParticleRegistration {
     public static void register(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(StaParticles.STEAM.get(), RisingSteamParticle.Provider::new);
         event.registerSpriteSet(StaParticles.CONDENSE.get(), CondenseDropletParticle.Provider::new);
+        event.registerSpriteSet(StaParticles.AIR_OUT.get(), AirDraftParticle.OutProvider::new);
+        event.registerSpriteSet(StaParticles.AIR_IN.get(), AirDraftParticle.InProvider::new);
         event.registerSpecial(StaParticles.BURST.get(), new BurstParticle.Provider());
         event.registerSpecial(StaParticles.BURST_GLOW.get(), new BurstGlowParticle.Provider());
         event.registerSpecial(StaParticles.STEAM_JET.get(), new SteamJetParticle.Provider());

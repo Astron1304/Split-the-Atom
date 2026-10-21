@@ -1,7 +1,6 @@
 package net.multyfora.sta.turbine;
 
 import java.util.List;
-import java.util.Locale;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -11,6 +10,7 @@ import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.SteamCycle;
@@ -370,8 +370,8 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
         server.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5D,
                 worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D, 12, 0.3D, 0.3D, 0.3D, 0.02D);
         Component message = Component.translatable(tripCause == TRIP_INLET
-                ? "goggles.sta.turbine_tripped_inlet"
-                : "goggles.sta.turbine_tripped_exhaust").withStyle(ChatFormatting.RED);
+                ? "sta.goggles.turbine_tripped_inlet"
+                : "sta.goggles.turbine_tripped_exhaust").withStyle(ChatFormatting.RED);
         for (ServerPlayer player : server.getPlayers(p -> p.blockPosition().distSqr(worldPosition) < 32.0D * 32.0D)) {
             player.displayClientMessage(message, true);
         }
@@ -774,47 +774,54 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.translatable("goggles.sta.turbine_stages", stageCount())
-                .withStyle(ChatFormatting.DARK_GRAY));
         if (isBigTurbine()) {
-            tooltip.add(Component.translatable("goggles.sta.turbine_big_stage",
-                    number(effectiveStages())).withStyle(ChatFormatting.DARK_GRAY));
+            StaGoggles.header(tooltip, "turbine_big");
+        } else {
+            StaGoggles.header(tooltip, "turbine", stageCount());
         }
-        tooltip.add(Component.translatable("goggles.sta.turbine_inlet", number(inletPressure),
-                number(inletTemperature), number(inletTemperature - WaterPhysics.ZERO_CELSIUS))
-                .withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("goggles.sta.turbine_steam", number(steamRate))
-                .withStyle(ChatFormatting.AQUA));
-        if (bypassRate > 0.05F) {
-            tooltip.add(Component.translatable("goggles.sta.turbine_bypass", number(bypassRate))
-                    .withStyle(ChatFormatting.GRAY));
-        }
-        tooltip.add(Component.translatable("goggles.sta.turbine_power", number(powerKw))
-                .withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("goggles.sta.turbine_efficiency", number(efficiency * 100.0D))
-                .withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("goggles.sta.turbine_exhaust", number(exhaustPressure),
-                number(condenserPressure)).withStyle(ChatFormatting.DARK_GRAY));
-        if (steamRate > 0.0F) {
-            tooltip.add(Component.translatable(exhaustQuality < HeatTuning.TURBINE_MIN_QUALITY
-                    ? "goggles.sta.turbine_quality_wet"
-                    : "goggles.sta.turbine_quality", number(exhaustQuality * 100.0D))
-                    .withStyle(exhaustQuality < HeatTuning.TURBINE_MIN_QUALITY
-                            ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
-        }
-        if (condenserFound) {
-            tooltip.add(Component.translatable("goggles.sta.turbine_feedwater", number(condenserTemperature),
-                    number(condenserTemperature - WaterPhysics.ZERO_CELSIUS)).withStyle(ChatFormatting.AQUA));
-        } else if (steamRate > 0.0F) {
-            tooltip.add(Component.translatable("goggles.sta.turbine_no_condenser").withStyle(ChatFormatting.GOLD));
-        }
-        tooltip.add(Component.translatable("goggles.sta.turbine_governor", Math.round(effectiveGovernor() * 100.0D),
-                number(governorRpm())).withStyle(ChatFormatting.GRAY));
+
         if (tripped) {
-            String key = tripCause == TRIP_INLET ? "goggles.sta.turbine_tripped_inlet"
-                    : tripCause == TRIP_EXHAUST ? "goggles.sta.turbine_tripped_exhaust"
-                            : "goggles.sta.turbine_tripped";
-            tooltip.add(Component.translatable(key).withStyle(ChatFormatting.RED));
+            String cause = tripCause == TRIP_INLET ? "turbine_tripped_inlet"
+                    : tripCause == TRIP_EXHAUST ? "turbine_tripped_exhaust"
+                            : "turbine_tripped";
+            StaGoggles.note(tooltip, ChatFormatting.RED, cause);
+        } else if (steamRate <= 0.0F) {
+            StaGoggles.note(tooltip, ChatFormatting.GRAY, "turbine_idle");
+        } else {
+            StaGoggles.stat(tooltip, "steam", ChatFormatting.AQUA, "rate", StaGoggles.number(steamRate));
+            StaGoggles.stat(tooltip, "output", ChatFormatting.GOLD, "turbine_output",
+                    StaGoggles.number(powerKw), StaGoggles.percent(efficiency));
+        }
+        boolean redstone = level != null && level.hasNeighborSignal(worldPosition);
+        StaGoggles.stat(tooltip, "governor", ChatFormatting.AQUA,
+                redstone ? "turbine_governor_redstone" : "turbine_governor",
+                StaGoggles.percent(effectiveGovernor()), StaGoggles.whole(governorRpm()));
+
+        if (steamRate > 0.0F && exhaustQuality < HeatTuning.TURBINE_MIN_QUALITY) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "turbine_wet", StaGoggles.percent(exhaustQuality));
+        }
+        if (steamRate > 0.0F && !condenserFound) {
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "turbine_no_condenser");
+        }
+        if (bypassRate > 0.05F) {
+            StaGoggles.note(tooltip, ChatFormatting.GRAY, "turbine_bypass", StaGoggles.number(bypassRate));
+        }
+
+        if (!isPlayerSneaking) {
+            StaGoggles.note(tooltip, ChatFormatting.DARK_GRAY, "sneak_for_details");
+            return true;
+        }
+        StaGoggles.stat(tooltip, "inlet", ChatFormatting.AQUA, "pressure_at",
+                StaGoggles.whole(inletPressure), StaGoggles.celsius(inletTemperature));
+        StaGoggles.stat(tooltip, "exhaust", ChatFormatting.AQUA, "turbine_exhaust",
+                StaGoggles.whole(exhaustPressure), StaGoggles.percent(exhaustQuality));
+        if (condenserFound) {
+            StaGoggles.stat(tooltip, "condenser", ChatFormatting.AQUA, "pressure_at",
+                    StaGoggles.whole(condenserPressure), StaGoggles.celsius(condenserTemperature));
+        }
+        if (isBigTurbine()) {
+            StaGoggles.stat(tooltip, "expansion", ChatFormatting.AQUA, "turbine_expansion",
+                    StaGoggles.number(effectiveStages()));
         }
         return true;
     }
@@ -889,10 +896,6 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
         steamInWindow = 0;
         scanCooldown = 0;
         lastSyncedPower = -1.0D;
-    }
-
-    private static String number(double value) {
-        return String.format(Locale.ROOT, "%.1f", value);
     }
 
     private static final class TurbineSteamHandler implements IFluidHandler {

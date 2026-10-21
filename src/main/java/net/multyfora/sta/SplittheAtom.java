@@ -14,6 +14,8 @@ import com.mojang.logging.LogUtils;
 import java.util.Map;
 
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlock;
+import net.multyfora.sta.cherenkov.CherenkovClient;
+import net.multyfora.sta.nuke.NukeClient;
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlockEntity;
 import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.fuel.EnrichmentShapedRecipe;
@@ -292,6 +294,8 @@ public class SplittheAtom {
         modContainer.registerConfig(ModConfig.Type.CLIENT, StaClientConfig.SPEC);
         if (FMLEnvironment.dist.isClient()) {
             StaParticleRegistration.registerClientHooks(modEventBus);
+            CherenkovClient.registerClientHooks(modEventBus);
+            NukeClient.registerClientHooks(modEventBus);
             modEventBus.addListener(SmallTurbineVisual::onClientSetup);
             modEventBus.addListener(SteelCasingClient::onClientSetup);
         }
@@ -303,6 +307,7 @@ public class SplittheAtom {
         StaFluids.FLUIDS.register(modEventBus);
         StaFluids.FLUID_TYPES.register(modEventBus);
         StaParticles.PARTICLES.register(modEventBus);
+        StaSounds.SOUNDS.register(modEventBus);
         Enrichment.DATA_COMPONENTS.register(modEventBus);
         EnrichmentShapedRecipe.RECIPE_SERIALIZERS.register(modEventBus);
 
@@ -327,6 +332,7 @@ public class SplittheAtom {
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(BasicCentrifugeRenderer.BASIN_MODEL);
+        event.register(BasicCentrifugeRenderer.COG_MODEL);
         event.register(BasicCentrifugeRenderer.LID_MODEL);
         IndustrialPumpRenderer.registerAdditionalModels(event);
         ReinforcedPipeModel.registerAdditionalModels(event);

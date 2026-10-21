@@ -7,14 +7,20 @@ import java.util.List;
 import java.util.Locale;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaGoggles;
+import net.multyfora.sta.StaSounds;
 import net.multyfora.sta.fuel.Enrichment;
+import net.multyfora.sta.particle.AirSealRenderer;
+import net.multyfora.sta.particle.StaParticles;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -34,6 +40,15 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
     private static final String KEY_INVENTORY = "Inventory";
     private static final String KEY_PROGRESS = "Progress";
     private static final int SYNC_INTERVAL = 10;
+    private static final float BASIN_EASING = 0.1F;
+    private static final float LID_SEALED = 0.03F;
+    private static final int LID_CLOSE_TICKS = 15;
+    private static final double LID_CLOSE_X1 = 0.412D;
+    private static final double LID_CLOSE_Y1 = 1.187D;
+    private static final double LID_CLOSE_X2 = 0.846D;
+    private static final double LID_CLOSE_Y2 = 0.6D;
+    private static final double SEAM_Y = 15.0D / 16.0D;
+    private static final double SEAM_FRONT_Z = 2.0D / 16.0D;
 
     private final ItemStackHandler inventory = new ItemStackHandler(5) {
         @Override
@@ -51,8 +66,13 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
 
     private double angle;
     private double previousAngle;
+    private float basinSpeed;
     private float openProgress;
     private float previousOpenProgress;
+    private boolean lidAnimated;
+    private boolean lidClosing;
+    private float lidCloseStart;
+    private int lidCloseElapsed;
 
     public BasicCentrifugeBlockEntity(BlockPos pos, BlockState state) {
         super(SplittheAtom.BASIC_CENTRIFUGE_ENTITY.get(), pos, state);
@@ -80,7 +100,7 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
             return;
         }
         float speed = Math.abs(getSpeed());
-        if (isLidOpen() || speed < CentrifugeTuning.MIN_SPEED || !canOperate()) {
+        if (!isRunning()) {
             if (progress != 0.0F) {
                 progress = 0.0F;
                 sendData();
@@ -94,6 +114,10 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
         } else if (level.getGameTime() % SYNC_INTERVAL == 0) {
             sendData();
         }
+    }
+
+    private boolean isRunning() {
+        return !isLidOpen() && Math.abs(getSpeed()) >= CentrifugeTuning.MIN_SPEED && canOperate();
     }
 
     private boolean canOperate() {
@@ -186,32 +210,49 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        StaGoggles.header(tooltip, "centrifuge");
         if (isLidOpen()) {
-            tooltip.add(Component.translatable("goggles.sta.centrifuge_lid_open").withStyle(ChatFormatting.GOLD));
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "centrifuge_lid_open");
         } else if (Math.abs(getSpeed()) < CentrifugeTuning.MIN_SPEED) {
-            tooltip.add(Component.translatable("goggles.sta.centrifuge_too_slow",
-                    number(CentrifugeTuning.MIN_SPEED)).withStyle(ChatFormatting.GOLD));
-        } else if (progress > 0.0F) {
-            tooltip.add(Component.translatable("goggles.sta.centrifuge_progress",
-                    number(100.0F * progress / CentrifugeTuning.WORK_PER_OPERATION))
-                    .withStyle(ChatFormatting.DARK_GRAY));
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "centrifuge_too_slow",
+                    StaGoggles.whole(CentrifugeTuning.MIN_SPEED));
+        } else if (canOperate()) {
+            StaGoggles.note(tooltip, ChatFormatting.AQUA, "centrifuge_progress",
+                    StaGoggles.percent(progress / CentrifugeTuning.WORK_PER_OPERATION));
+        } else if (hasInputs()) {
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "centrifuge_output_full");
+        } else {
+            StaGoggles.note(tooltip, ChatFormatting.GRAY, "centrifuge_needs_input");
         }
-        tooltip.add(Component.translatable("goggles.sta.centrifuge_inputs",
-                inventory.getStackInSlot(YELLOWCAKE).getCount(), inventory.getStackInSlot(FLUORIDE).getCount())
-                .withStyle(ChatFormatting.DARK_GRAY));
-        addHexafluorideLine(tooltip, "goggles.sta.centrifuge_feed", inventory.getStackInSlot(FEED));
-        addHexafluorideLine(tooltip, "goggles.sta.centrifuge_product", inventory.getStackInSlot(PRODUCT));
-        if (!inventory.getStackInSlot(WASTE).isEmpty()) {
-            tooltip.add(Component.translatable("goggles.sta.centrifuge_waste",
-                    inventory.getStackInSlot(WASTE).getCount()).withStyle(ChatFormatting.DARK_GRAY));
-        }
+
+        countLine(tooltip, inventory.getStackInSlot(YELLOWCAKE));
+        countLine(tooltip, inventory.getStackInSlot(FLUORIDE));
+        enrichmentLine(tooltip, "centrifuge_feed", inventory.getStackInSlot(FEED));
+        enrichmentLine(tooltip, "centrifuge_product", inventory.getStackInSlot(PRODUCT));
+        countLine(tooltip, inventory.getStackInSlot(WASTE));
         return true;
     }
 
-    private static void addHexafluorideLine(List<Component> tooltip, String key, ItemStack stack) {
+    private boolean hasInputs() {
+        ItemStack feed = inventory.getStackInSlot(FEED);
+        boolean enrichable = feed.getCount() >= CentrifugeTuning.FEED_PER_PASS
+                && Enrichment.get(feed) < CentrifugeTuning.MAX_ENRICHMENT;
+        return enrichable || !inventory.getStackInSlot(YELLOWCAKE).isEmpty()
+                && !inventory.getStackInSlot(FLUORIDE).isEmpty();
+    }
+
+    private static void countLine(List<Component> tooltip, ItemStack stack) {
         if (!stack.isEmpty()) {
-            tooltip.add(Component.translatable(key, stack.getCount(), number(Enrichment.get(stack)))
-                    .withStyle(ChatFormatting.DARK_GRAY));
+            StaGoggles.lang().add(stack.getHoverName().copy()).style(ChatFormatting.GRAY).text(": ")
+                    .add(Component.literal("x" + stack.getCount()).withStyle(ChatFormatting.AQUA))
+                    .forGoggles(tooltip, 1);
+        }
+    }
+
+    private static void enrichmentLine(List<Component> tooltip, String labelKey, ItemStack stack) {
+        if (!stack.isEmpty()) {
+            StaGoggles.stat(tooltip, labelKey, ChatFormatting.AQUA, "centrifuge_enriched", stack.getCount(),
+                    String.format(Locale.ROOT, "%.2f", Enrichment.get(stack)));
         }
     }
 
@@ -230,13 +271,141 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
     }
 
     private void animate() {
+        float targetSpeed = isRunning() ? KineticBlockEntity.convertToAngular(getSpeed()) : 0.0F;
+        basinSpeed += (targetSpeed - basinSpeed) * BASIN_EASING;
+        if (Math.abs(basinSpeed - targetSpeed) < 0.01F) {
+            basinSpeed = targetSpeed;
+        }
         previousAngle = angle;
-        angle += KineticBlockEntity.convertToAngular(getSpeed());
-        previousOpenProgress = openProgress;
+        angle += basinSpeed;
         float target = isLidOpen() ? 1.0F : 0.0F;
-        openProgress += (target - openProgress) * 0.25F;
-        if (Math.abs(openProgress - target) < 0.001F) {
+        if (!lidAnimated) {
+            lidAnimated = true;
             openProgress = target;
+        }
+        previousOpenProgress = openProgress;
+        if (target == 0.0F) {
+            if (!lidClosing && openProgress > 0.0F) {
+                lidClosing = true;
+                lidCloseStart = openProgress;
+                lidCloseElapsed = 0;
+            }
+            if (lidClosing) {
+                lidCloseElapsed++;
+                openProgress = closeLidStep(lidCloseStart, lidCloseElapsed);
+                if (lidCloseElapsed >= LID_CLOSE_TICKS || openProgress <= 0.0F) {
+                    openProgress = 0.0F;
+                    lidClosing = false;
+                }
+            }
+        } else {
+            lidClosing = false;
+            openProgress += (target - openProgress) * 0.25F;
+            if (Math.abs(openProgress - target) < 0.001F) {
+                openProgress = target;
+            }
+        }
+        if (target == 0.0F && previousOpenProgress > LID_SEALED && openProgress <= LID_SEALED) {
+            breathe(false);
+        } else if (target == 1.0F && previousOpenProgress == 0.0F && openProgress > 0.0F) {
+            breathe(true);
+        }
+    }
+
+    private static float closeLidStep(float start, int elapsed) {
+        float t = Mth.clamp((float) elapsed / LID_CLOSE_TICKS, 0.0F, 1.0F);
+        float closed = cubicBezier(t, LID_CLOSE_X1, LID_CLOSE_Y1, LID_CLOSE_X2, LID_CLOSE_Y2);
+        return start * (1.0F - closed);
+    }
+
+    private static float cubicBezier(float x, double x1, double y1, double x2, double y2) {
+        double u = solveBezierParameter(x, x1, x2);
+        double oneMinus = 1.0D - u;
+        return (float) (3.0D * oneMinus * oneMinus * u * y1
+                + 3.0D * oneMinus * u * u * y2
+                + u * u * u);
+    }
+
+    private static double solveBezierParameter(double x, double x1, double x2) {
+        double u = x;
+        for (int i = 0; i < 8; i++) {
+            double oneMinus = 1.0D - u;
+            double currentX = 3.0D * oneMinus * oneMinus * u * x1
+                    + 3.0D * oneMinus * u * u * x2
+                    + u * u * u;
+            double error = currentX - x;
+            if (Math.abs(error) < 1.0E-6D) {
+                return u;
+            }
+            double slope = 3.0D * oneMinus * oneMinus * x1
+                    + 6.0D * oneMinus * u * (x2 - x1)
+                    + 3.0D * u * u * (1.0D - x2);
+            if (Math.abs(slope) < 1.0E-6D) {
+                break;
+            }
+            u = Mth.clamp(u - error / slope, 0.0D, 1.0D);
+        }
+        double low = 0.0D;
+        double high = 1.0D;
+        for (int i = 0; i < 20; i++) {
+            double mid = (low + high) * 0.5D;
+            double oneMinus = 1.0D - mid;
+            double currentX = 3.0D * oneMinus * oneMinus * mid * x1
+                    + 3.0D * oneMinus * mid * mid * x2
+                    + mid * mid * mid;
+            if (currentX < x) {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        return (low + high) * 0.5D;
+    }
+
+    private void breathe(boolean inflow) {
+        level.playLocalSound(worldPosition.getX() + 0.5D, worldPosition.getY() + SEAM_Y,
+                worldPosition.getZ() + SEAM_FRONT_Z, inflow ? StaSounds.CENTRIFUGE_UNSEAL.get()
+                        : StaSounds.CENTRIFUGE_SEAL.get(), SoundSource.BLOCKS, inflow ? 0.35F : 0.5F,
+                0.94F + level.random.nextFloat() * 0.14F, false);
+        if (AirSealRenderer.available()) {
+            AirSealRenderer.breathe(worldPosition, inflow, level.getGameTime());
+            return;
+        }
+        RandomSource random = level.random;
+        for (int i = 0; i < (inflow ? 6 : 9); i++) {
+            seamDraft(random, inflow, random.nextDouble() * 0.76D + 0.12D, SEAM_FRONT_Z, 0.0D, -1.0D);
+        }
+        for (int side = 0; side < 2; side++) {
+            for (int i = 0; i < (inflow ? 2 : 3); i++) {
+                double x = side == 0 ? 0.0D : 1.0D;
+                seamDraft(random, inflow, x, random.nextDouble() * 0.7D + 0.2D, side == 0 ? -1.0D : 1.0D, 0.0D);
+            }
+        }
+    }
+
+    private void seamDraft(RandomSource random, boolean inflow, double x, double z, double nx, double nz) {
+        double seamX = worldPosition.getX() + x + nx * 0.01D;
+        double seamY = worldPosition.getY() + SEAM_Y + random.nextDouble() * 0.02D;
+        double seamZ = worldPosition.getZ() + z + nz * 0.01D;
+        if (inflow) {
+            double reach = 0.16D + random.nextDouble() * 0.14D;
+            double lift = (random.nextDouble() - 0.4D) * 0.12D;
+            double x0 = seamX + nx * reach + (random.nextDouble() - 0.5D) * 0.06D;
+            double y0 = seamY + lift;
+            double z0 = seamZ + nz * reach + (random.nextDouble() - 0.5D) * 0.06D;
+            double speed = 0.018D + random.nextDouble() * 0.01D;
+            double dx = seamX - x0;
+            double dy = seamY - y0;
+            double dz = seamZ - z0;
+            double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            level.addParticle(StaParticles.AIR_IN.get(), x0, y0, z0, dx / length * speed, dy / length * speed,
+                    dz / length * speed);
+        } else {
+            double speed = 0.035D + random.nextDouble() * 0.03D;
+            double spread = (random.nextDouble() - 0.5D) * 0.016D;
+            level.addParticle(StaParticles.AIR_OUT.get(), seamX, seamY, seamZ,
+                    nx * speed + (nz != 0.0D ? spread : 0.0D), 0.004D + random.nextDouble() * 0.008D,
+                    nz * speed + (nx != 0.0D ? spread : 0.0D));
         }
     }
 
@@ -246,10 +415,6 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
 
     float lidProgress(float partialTick) {
         return Mth.lerp(partialTick, previousOpenProgress, openProgress);
-    }
-
-    private static String number(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
     }
 
     private class AutomationHandler implements IItemHandler {

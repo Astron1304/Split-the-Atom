@@ -301,7 +301,7 @@ public class SmallTurbineBlock extends RotatedPillarKineticBlock implements IBE<
             turbine.cycleGovernor();
             level.playSound(player, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F,
                     turbine.getGovernor() >= 1.0D ? 1.4F : 1.0F);
-            player.displayClientMessage(Component.translatable("goggles.sta.turbine_governor",
+            player.displayClientMessage(Component.translatable("sta.turbine.governor_set",
                     Math.round(turbine.effectiveGovernor() * 100.0D),
                     String.format(Locale.ROOT, "%.0f", turbine.governorRpm())), true);
         }

@@ -1,0 +1,158 @@
+package net.multyfora.sta.nuke;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+@OnlyIn(Dist.CLIENT)
+public final class NukeClient {
+
+    static final class Blast {
+        final int id;
+        final ResourceKey<Level> dimension;
+        final Vec3 pos;
+        final float power;
+        final double groundY;
+        final long startTick;
+        final double scale;
+        final double cloudTimeScale;
+        final double lifetimeSeconds;
+        final float seed;
+        boolean afterimageCaptured;
+        float afterimageU;
+        float afterimageV;
+        float afterimageSize;
+        float afterimagePeak;
+        float flashSeen;
+
+        Blast(NukeStartPayload payload) {
+            this.id = payload.id();
+            this.dimension = payload.dimension();
+            this.pos = new Vec3(payload.x(), payload.y(), payload.z());
+            this.power = payload.power();
+            this.groundY = payload.groundY();
+            this.startTick = payload.startTick();
+            this.scale = NukeScale.scale(power);
+            this.cloudTimeScale = NukeScale.cloudTimeScale(power);
+            this.lifetimeSeconds = NukeEffects.visibleSeconds(power);
+            int h = payload.id() * 0x9E3779B1 ^ (int) payload.startTick();
+            h ^= h >>> 15;
+            h *= 0x85EBCA77;
+            h ^= h >>> 13;
+            this.seed = (h & 0xFFFF) / 65535.0F * 61.0F;
+        }
+
+        double age(double now) {
+            return (now - startTick) / 20.0D;
+        }
+
+        double burstHeight() {
+            return Math.min((pos.y - groundY) / scale, 400.0D);
+        }
+
+        boolean finished(double now) {
+            return age(now) > lifetimeSeconds;
+        }
+    }
+
+    private static final Map<Integer, Blast> BLASTS = new LinkedHashMap<>();
+    private static double lastNow = Double.NEGATIVE_INFINITY;
+
+    private NukeClient() {
+    }
+
+    public static void registerClientHooks(IEventBus modEventBus) {
+        modEventBus.addListener(NukeRenderer::onRegisterShaders);
+        NeoForge.EVENT_BUS.addListener(NukeRenderer::onRenderStage);
+        NeoForge.EVENT_BUS.addListener(NukeAudio::onClientTick);
+        NeoForge.EVENT_BUS.addListener(NukeCamera::onComputeCameraAngles);
+        NeoForge.EVENT_BUS.addListener(NukeCamera::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(NukeClient::onLoggingOut);
+        NukeNoise.prepare();
+    }
+
+    public static void handleStart(NukeStartPayload payload) {
+        Blast blast = new Blast(payload);
+        BLASTS.put(blast.id, blast);
+        NukeAudio.track(blast);
+    }
+
+    public static void handleClear() {
+        BLASTS.clear();
+        NukeAudio.stopAll();
+    }
+
+    static boolean isEmpty() {
+        return BLASTS.isEmpty();
+    }
+
+    static Collection<Blast> blasts() {
+        return BLASTS.values();
+    }
+
+    static double frameTime(ClientLevel level, float partialTick) {
+        double now = level.getGameTime() + partialTick;
+        if (now < lastNow && lastNow - now < 100.0D) {
+            now = lastNow;
+        }
+        lastNow = now;
+        return now;
+    }
+
+    static void prune(ClientLevel level, double now) {
+        ResourceKey<Level> dimension = level.dimension();
+        BLASTS.values().removeIf(blast -> !blast.dimension.equals(dimension) || blast.finished(now));
+    }
+
+    private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        BLASTS.clear();
+        lastNow = Double.NEGATIVE_INFINITY;
+        NukeAudio.stopAll();
+        NukeRenderer.releaseTargets();
+    }
+
+    static double coreTemperature(double tau) {
+        return 300.0D + 12000.0D * Math.exp(-tau / 0.07D) + 5200.0D * Math.exp(-tau / 0.9D)
+                + 2200.0D * Math.exp(-tau / 7.0D) + 650.0D * Math.exp(-tau / 26.0D);
+    }
+
+    static double flash(double seconds) {
+        if (seconds < 0.0D) {
+            return 0.0D;
+        }
+        double first = Math.exp(-seconds / 0.045D);
+        double second = Math.pow(Math.min(seconds / 0.25D, 1.0D), 2.0D) * Math.exp(-Math.max(seconds - 0.25D, 0.0D) / 0.4D);
+        return Math.min(1.0D, first + 0.8D * second);
+    }
+
+    static float[] blackbody(double kelvin) {
+        double r = planck(0.610D, kelvin);
+        double g = planck(0.550D, kelvin);
+        double b = planck(0.465D, kelvin);
+        double max = Math.max(r, Math.max(g, b));
+        if (max <= 0.0D) {
+            return new float[] { 0.0F, 0.0F, 0.0F };
+        }
+        return new float[] { (float) (r / max), (float) (g / max), (float) (b / max) };
+    }
+
+    private static double planck(double microns, double kelvin) {
+        return 1.0D / (Math.pow(microns, 5.0D) * (Math.exp(14388.0D / (microns * kelvin)) - 1.0D));
+    }
+
+    static double glow(double kelvin) {
+        return kelvin < 700.0D ? 0.0D : Math.pow(kelvin / 6000.0D, 3.2D) * (1.0D - Math.exp(-(kelvin - 700.0D) / 150.0D));
+    }
+}

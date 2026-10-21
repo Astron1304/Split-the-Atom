@@ -52,6 +52,10 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            jvmArguments.addAll '-Xms2G', '-Xmx10G'
+            environment.put '__NV_PRIME_RENDER_OFFLOAD', '1'
+            environment.put '__GLX_VENDOR_LIBRARY_NAME', 'nvidia'
+            environment.put '__VK_LAYER_NV_optimus', 'NVIDIA_only'
             if (project.hasProperty('burstQuickPlay')) {
                 programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25565'
             }

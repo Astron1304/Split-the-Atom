@@ -3,10 +3,10 @@ package net.multyfora.sta.heat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaGoggles;
 
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 
@@ -135,24 +135,18 @@ public class WaterHeatClient {
         if (info.blockCount() <= 0 && !info.unheatable()) {
             return lines;
         }
-        lines.add(Component.translatable("goggles.sta.water_title").withStyle(ChatFormatting.AQUA));
+        lines.add(Component.translatable("sta.goggles.water").withStyle(ChatFormatting.AQUA));
         if (info.unheatable()) {
-            lines.add(Component.translatable("goggles.sta.too_large").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("sta.goggles.water_too_large").withStyle(ChatFormatting.GRAY));
         } else {
-            lines.add(Component.translatable("goggles.sta.temperature", kelvin(info.temperature()),
-                    kelvin(info.temperature() - WaterPhysics.ZERO_CELSIUS)).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("goggles.sta.blocks", info.blockCount())
-                    .withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable("sta.goggles.water_summary", StaGoggles.celsius(info.temperature()),
+                    info.blockCount()).withStyle(ChatFormatting.GRAY));
             if (info.boilProgress() > 0.0D) {
-                lines.add(Component.translatable("goggles.sta.boiling",
-                        Math.round(info.boilProgress() * 100.0D)).withStyle(ChatFormatting.GOLD));
+                lines.add(Component.translatable("sta.goggles.water_boiling",
+                        StaGoggles.percent(info.boilProgress())).withStyle(ChatFormatting.GOLD));
             }
         }
         return lines;
-    }
-
-    private static String kelvin(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
     }
 
     private static void reset() {

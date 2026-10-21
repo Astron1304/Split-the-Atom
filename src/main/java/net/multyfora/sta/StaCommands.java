@@ -2,7 +2,9 @@ package net.multyfora.sta;
 
 import com.mojang.brigadier.CommandDispatcher;
 
+import net.multyfora.sta.cherenkov.CherenkovCommands;
 import net.multyfora.sta.heat.HeatCommands;
+import net.multyfora.sta.nuke.NukeCommands;
 import net.multyfora.sta.pipe.PipeCommands;
 import net.multyfora.sta.tank.TankCommands;
 
@@ -29,6 +31,8 @@ public final class StaCommands {
                 .then(BurstDemoCommands.burstdemoNode())
                 .then(SteamDemoCommands.steamdemoNode())
                 .then(TurbinePlantCommands.plantNode())
-                .then(UraniumFactoryCommands.factoryNode()));
+                .then(UraniumFactoryCommands.factoryNode())
+                .then(CherenkovCommands.cherenkovNode())
+                .then(NukeCommands.nukeNode()));
     }
 }

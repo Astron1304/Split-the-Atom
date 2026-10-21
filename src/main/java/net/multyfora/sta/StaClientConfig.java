@@ -38,7 +38,7 @@ public final class StaClientConfig {
                 .push("visuals");
 
         QUALITY = builder
-                .comment("Visual quality preset for high-pressure steam plumes and vessel explosions (LOW, MEDIUM, HIGH, CINEMATIC). LOW falls back to the original simple steam rendering.")
+                .comment("Visual quality preset for high-pressure steam plumes, vessel explosions and Cherenkov glows (LOW, MEDIUM, HIGH, CINEMATIC). LOW falls back to the original simple steam rendering and a cheap, reduced-resolution Cherenkov glow; CINEMATIC renders everything in full.")
                 .defineEnum("quality", Quality.CINEMATIC);
 
         CAMERA_SHAKE = builder

@@ -1,0 +1,28 @@
+{
+    "vertex": "sta:sta_cherenkov_screen",
+    "fragment": "sta:sta_cherenkov_blur",
+    "samplers": [
+        {
+            "name": "Sampler0"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "TexelStep",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0.001,
+                0.0
+            ]
+        },
+        {
+            "name": "Mode",
+            "type": "int",
+            "count": 1,
+            "values": [
+                0
+            ]
+        }
+    ]
+}

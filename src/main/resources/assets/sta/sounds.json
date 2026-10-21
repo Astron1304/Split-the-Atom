@@ -1,0 +1,88 @@
+{
+  "block.centrifuge.seal": {
+    "subtitle": "subtitles.sta.block.centrifuge.seal",
+    "sounds": [
+      "sta:centrifuge/seal_exhale1",
+      "sta:centrifuge/seal_exhale2"
+    ]
+  },
+  "block.centrifuge.unseal": {
+    "subtitle": "subtitles.sta.block.centrifuge.unseal",
+    "sounds": [
+      "sta:centrifuge/seal_inhale1",
+      "sta:centrifuge/seal_inhale2"
+    ]
+  },
+  "nuke.seismic": {
+    "subtitle": "subtitles.sta.nuke.seismic",
+    "sounds": [
+      {
+        "name": "sta:nuke/seismic",
+        "stream": false
+      }
+    ]
+  },
+  "nuke.blast": {
+    "subtitle": "subtitles.sta.nuke.blast",
+    "sounds": [
+      {
+        "name": "sta:nuke/blast",
+        "stream": false
+      }
+    ]
+  },
+  "nuke.blast_far": {
+    "subtitle": "subtitles.sta.nuke.blast_far",
+    "sounds": [
+      {
+        "name": "sta:nuke/blast_far",
+        "stream": false
+      }
+    ]
+  },
+  "nuke.roar": {
+    "subtitle": "subtitles.sta.nuke.roar",
+    "sounds": [
+      {
+        "name": "sta:nuke/roar",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.wind": {
+    "subtitle": "subtitles.sta.nuke.wind",
+    "sounds": [
+      {
+        "name": "sta:nuke/wind",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.afterwind": {
+    "subtitle": "subtitles.sta.nuke.afterwind",
+    "sounds": [
+      {
+        "name": "sta:nuke/afterwind",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.debris": {
+    "subtitle": "subtitles.sta.nuke.debris",
+    "sounds": [
+      {
+        "name": "sta:nuke/debris",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.tinnitus": {
+    "subtitle": "subtitles.sta.nuke.tinnitus",
+    "sounds": [
+      {
+        "name": "sta:nuke/tinnitus",
+        "stream": false
+      }
+    ]
+  }
+}
