@@ -236,6 +236,38 @@
                 1.0,
                 1.0
             ]
+        },
+        {
+            "name": "StepScale",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.5
+            ]
+        },
+        {
+            "name": "MaxSteps",
+            "type": "float",
+            "count": 1,
+            "values": [
+                420.0
+            ]
+        },
+        {
+            "name": "LocalSteps",
+            "type": "float",
+            "count": 1,
+            "values": [
+                6.0
+            ]
+        },
+        {
+            "name": "Detail",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
         }
     ]
 }

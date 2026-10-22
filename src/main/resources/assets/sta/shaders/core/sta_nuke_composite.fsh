@@ -29,6 +29,7 @@ uniform float Aberration;
 uniform vec3 SunScreen;
 uniform float GodRays;
 uniform vec4 BloomStrength;
+uniform float RaySamples;
 
 in vec2 texCoord;
 
@@ -138,20 +139,25 @@ void main() {
 
     if (GodRays > 0.0 && SunScreen.z > 0.0) {
         vec2 toSun = SunScreen.xy - uv;
-        const int SAMPLES = 48;
+        const int MAX_SAMPLES = 48;
+        float samples = clamp(RaySamples, 1.0, float(MAX_SAMPLES));
+        float falloff = pow(0.965, float(MAX_SAMPLES) / samples);
         float decay = 1.0;
         float shafts = 0.0;
         float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-        for (int i = 0; i < SAMPLES; i++) {
-            vec2 s = uv + toSun * ((float(i) + ign) / float(SAMPLES));
+        for (int i = 0; i < MAX_SAMPLES; i++) {
+            if (float(i) >= samples) {
+                break;
+            }
+            vec2 s = uv + toSun * ((float(i) + ign) / samples);
             if (any(lessThan(s, vec2(0.0))) || any(greaterThan(s, vec2(1.0)))) {
                 break;
             }
             float open = (texture(Sampler1, s).r >= 1.0 ? 1.0 : 0.0) * (1.0 - texture(Sampler2, s).a);
             shafts += open * decay;
-            decay *= 0.965;
+            decay *= falloff;
         }
-        shafts /= float(SAMPLES);
+        shafts /= samples;
         float near = exp(-length(toSun * aspect) * 2.2);
         colour += LightColor * shafts * near * GodRays * 0.9;
     }

@@ -254,9 +254,10 @@ public final class CherenkovRenderer {
                 || !(level.getBlockEntity(origin) instanceof SteelVatBlockEntity vat) || !vat.isController()) {
             return null;
         }
-        int width = vat.getWidth();
+        int radius = vat.getRadius();
+        int span = 2 * radius + 1;
         int height = vat.getHeight();
-        if (width < 3 || height < 2) {
+        if (radius < 1 || height < 2) {
             return null;
         }
         SmartFluidTank tank = vat.getTank();
@@ -264,12 +265,12 @@ public final class CherenkovRenderer {
         boolean hasFluid = !tank.getFluid().isEmpty() && fill > 0.002F;
 
         float scale = glow.scale;
-        double minX = origin.getX() + 1;
+        double minX = origin.getX() - radius;
         double minY = origin.getY() + 1;
-        double minZ = origin.getZ() + 1;
-        double maxX = origin.getX() + width - 1;
+        double minZ = origin.getZ() - radius;
+        double maxX = origin.getX() + radius + 1;
         double maxY = origin.getY() + height;
-        double maxZ = origin.getZ() + width - 1;
+        double maxZ = origin.getZ() + radius + 1;
         double surface = minY + fill * (height - 1);
 
         double reach = 0.0D;
@@ -279,7 +280,7 @@ public final class CherenkovRenderer {
             double cz = ((i & 4) == 0 ? minZ : maxZ) - glow.z;
             reach = Math.max(reach, Math.sqrt(cx * cx + cy * cy + cz * cz));
         }
-        double plume = Math.max(3.0D, (width - 2) * 1.1D);
+        double plume = Math.max(3.0D, span * 1.1D);
         double margin = plume * 0.45D + 0.6D * scale + 1.5D;
         AABB bounds = new AABB(minX - margin, origin.getY() - 0.5D, minZ - margin,
                 maxX + margin, maxY + plume + 1.0D, maxZ + margin);

@@ -52,13 +52,13 @@ public class SteelVatItem extends BlockItem {
         if (base == null || base.height() >= SteelVatStructure.MAX_HEIGHT) {
             return;
         }
-        BlockPos ringOrigin = base.origin().above(base.height());
-        if (pos.getY() != ringOrigin.getY() || !onRing(pos, ringOrigin, base.width())) {
+        BlockPos ringCenter = base.center().above(base.height());
+        if (pos.getY() != ringCenter.getY() || !onRing(pos, ringCenter, base.radius())) {
             return;
         }
 
         List<BlockPos> missing = new ArrayList<>();
-        for (BlockPos target : ring(ringOrigin, base.width())) {
+        for (BlockPos target : ring(ringCenter, base.radius())) {
             BlockState state = level.getBlockState(target);
             if (SteelVatStructure.isVat(level, target)) {
                 continue;
@@ -82,55 +82,40 @@ public class SteelVatItem extends BlockItem {
         if (SteelVatStructure.vatAt(level, pos) instanceof SteelVatBlockEntity part) {
             SteelVatBlockEntity controller = part.getControllerBE();
             if (controller != null) {
-                return new SteelVatStructure.Shape(controller.getBlockPos(), controller.getWidth(),
-                        controller.getHeight());
+                return controller.getShape();
             }
         }
 
-        int minX = pos.getX() - run(level, pos, Direction.WEST);
-        int minZ = pos.getZ() - run(level, pos, Direction.NORTH);
-        int width = pos.getX() + run(level, pos, Direction.EAST) - minX + 1;
-        int depth = pos.getZ() + run(level, pos, Direction.SOUTH) - minZ + 1;
-        if (depth != width || width < SteelVatStructure.MIN_WIDTH || width > SteelVatStructure.MAX_WIDTH) {
+        SteelVatStructure.Layer top = SteelVatStructure.layerAt(level, pos);
+        if (top == null) {
             return null;
         }
-
-        BlockPos origin = new BlockPos(minX, pos.getY(), minZ);
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < width; z++) {
-                BlockPos floor = origin.offset(x, 0, z);
-                if (!SteelVatStructure.isVat(level, floor) || SteelVatStructure.isVat(level, floor.above())
-                        && !onRing(floor.above(), origin.above(), width)) {
-                    return null;
-                }
+        SteelVatStructure.Layer layer = top;
+        int height = 1;
+        while (!layer.full()) {
+            if (++height > SteelVatStructure.MAX_HEIGHT) {
+                return null;
+            }
+            BlockPos wallBelow = layer.center().offset(-layer.radius() - 1, -1, 0);
+            layer = SteelVatStructure.isVat(level, wallBelow) ? SteelVatStructure.layerAt(level, wallBelow) : null;
+            if (layer == null || layer.radius() != top.radius()
+                    || layer.center().getX() != top.center().getX() || layer.center().getZ() != top.center().getZ()) {
+                return null;
             }
         }
-        return new SteelVatStructure.Shape(origin, width, 1);
+        return new SteelVatStructure.Shape(layer.center(), top.radius(), height);
     }
 
-    private static int run(Level level, BlockPos pos, Direction direction) {
-        int count = 0;
-        BlockPos.MutableBlockPos cursor = pos.mutable();
-        while (count <= SteelVatStructure.MAX_WIDTH && SteelVatStructure.isVat(level, cursor.move(direction))) {
-            count++;
-        }
-        return count;
+    private static boolean onRing(BlockPos pos, BlockPos ringCenter, int radius) {
+        return SteelVatStructure.isWall(pos.getX() - ringCenter.getX(), pos.getZ() - ringCenter.getZ(), radius);
     }
 
-    private static boolean onRing(BlockPos pos, BlockPos ringOrigin, int width) {
-        int x = pos.getX() - ringOrigin.getX();
-        int z = pos.getZ() - ringOrigin.getZ();
-        boolean inside = x >= 0 && z >= 0 && x < width && z < width;
-        return inside && (x == 0 || z == 0 || x == width - 1 || z == width - 1);
-    }
-
-    private static List<BlockPos> ring(BlockPos ringOrigin, int width) {
+    private static List<BlockPos> ring(BlockPos ringCenter, int radius) {
         List<BlockPos> cells = new ArrayList<>();
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < width; z++) {
-                BlockPos cell = ringOrigin.offset(x, 0, z);
-                if (onRing(cell, ringOrigin, width)) {
-                    cells.add(cell);
+        for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+            for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                if (SteelVatStructure.isWall(dx, dz, radius)) {
+                    cells.add(ringCenter.offset(dx, 0, dz));
                 }
             }
         }

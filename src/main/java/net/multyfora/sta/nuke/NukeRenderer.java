@@ -27,6 +27,7 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaClientConfig;
 import net.multyfora.sta.particle.BurstRenderTypes;
 
 import net.minecraft.client.Camera;
@@ -48,9 +49,6 @@ public final class NukeRenderer {
 
     private static final int NOISE_UNIT = 10;
     private static final int LIGHT_UNIT = 11;
-    private static final int GRID_X = 176;
-    private static final int GRID_Y = 128;
-    private static final int GRID_Z = 176;
     private static final int GL_RGBA16F = 0x881A;
     private static final int GL_FLOAT = 0x1406;
     private static final int IDLE_FRAMES_BEFORE_RELEASE = 600;
@@ -69,8 +67,13 @@ public final class NukeRenderer {
     private static ShaderInstance compositeShader;
     @Nullable
     private static ShaderInstance lightShader;
+    @Nullable
+    private static ShaderInstance toonShader;
     private static int lightGrid;
     private static int lightFramebuffer;
+    private static int gridX;
+    private static int gridY;
+    private static int gridZ;
 
     @Nullable
     private static VertexBuffer cube;
@@ -91,6 +94,19 @@ public final class NukeRenderer {
     private record Light(Vector3f dir, Vector3f colour, Vector3f sky, Vector3f haze, float day) {
     }
 
+    private record Tier(boolean toon, float resolution, int gridX, int gridY, int gridZ, float stepScale,
+            int maxSteps, int localSteps, boolean detail, int bloomLevels, int raySamples) {
+
+        static Tier of(StaClientConfig.Quality quality) {
+            return switch (quality) {
+                case LOW -> new Tier(true, 1.0F, 0, 0, 0, 0.0F, 0, 0, false, 2, 0);
+                case MEDIUM -> new Tier(false, 0.6F, 112, 80, 112, 2.4F, 220, 2, false, 3, 20);
+                case HIGH -> new Tier(false, 1.0F, 144, 104, 144, 1.9F, 320, 4, true, 4, 32);
+                case CINEMATIC -> new Tier(false, 1.0F, 176, 128, 176, 1.5F, 420, 6, true, 4, 48);
+            };
+        }
+    }
+
     private static final List<Visible> VISIBLE = new ArrayList<>();
 
     private NukeRenderer() {
@@ -101,6 +117,8 @@ public final class NukeRenderer {
         blurShader = null;
         compositeShader = null;
         lightShader = null;
+        toonShader = null;
+        load(event, "sta_nuke_toon", DefaultVertexFormat.POSITION, loaded -> toonShader = loaded);
         load(event, "sta_nuke_light", DefaultVertexFormat.POSITION, loaded -> lightShader = loaded);
         load(event, "sta_nuke_volume", DefaultVertexFormat.POSITION, loaded -> volumeShader = loaded);
         load(event, "sta_cherenkov_blur", DefaultVertexFormat.POSITION, loaded -> blurShader = loaded);
@@ -129,7 +147,9 @@ public final class NukeRenderer {
             }
             return;
         }
-        if (volumeShader == null || blurShader == null || compositeShader == null || lightShader == null
+        Tier tier = Tier.of(StaClientConfig.nukeQuality());
+        if (blurShader == null || compositeShader == null
+                || (tier.toon() ? toonShader == null : volumeShader == null || lightShader == null)
                 || BurstRenderTypes.isExternalShaderPackActive()) {
             return;
         }
@@ -144,7 +164,7 @@ public final class NukeRenderer {
             return;
         }
         idleFrames = 0;
-        ensureResources(main);
+        ensureResources(main, tier);
         int noise = NukeNoise.texture();
 
         Camera camera = event.getCamera();
@@ -161,10 +181,10 @@ public final class NukeRenderer {
         int framebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
 
         copyScene(main, framebuffer);
-        bindVolumes(noise, lightGrid);
-        drawVolumes(modelView, projection, camera, light);
-        drawBloom();
-        composite(main, framebuffer, primary, viewProj, camera, light, now);
+        bindVolumes(noise, tier.toon() ? 0 : lightGrid);
+        drawVolumes(modelView, projection, camera, light, tier);
+        drawBloom(tier);
+        composite(main, framebuffer, primary, viewProj, camera, light, now, tier);
         bindVolumes(0, 0);
         restoreState();
     }
@@ -201,18 +221,22 @@ public final class NukeRenderer {
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, framebuffer);
     }
 
-    private static void drawVolumes(Matrix4f modelView, Matrix4f projection, Camera camera, Light light) {
+    private static void drawVolumes(Matrix4f modelView, Matrix4f projection, Camera camera, Light light, Tier tier) {
         volumeTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         volumeTarget.clear(Minecraft.ON_OSX);
         for (Visible visible : VISIBLE) {
-            bakeLight(visible, light);
-            drawVolume(visible, modelView, projection, camera, light);
+            if (tier.toon()) {
+                drawVolume(toonShader, visible, modelView, projection, camera, light, tier);
+            } else {
+                bakeLight(visible, light);
+                drawVolume(volumeShader, visible, modelView, projection, camera, light, tier);
+            }
         }
     }
 
     private static void bakeLight(Visible visible, Light light) {
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, lightFramebuffer);
-        RenderSystem.viewport(0, 0, GRID_X, GRID_Y);
+        RenderSystem.viewport(0, 0, gridX, gridY);
         RenderSystem.disableBlend();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
@@ -220,8 +244,8 @@ public final class NukeRenderer {
         RenderSystem.setShader(() -> lightShader);
         setCommon(lightShader, visible, light);
         setGrid(lightShader, visible.blast());
-        lightShader.safeGetUniform("GridSize").set((float) GRID_X, (float) GRID_Y, (float) GRID_Z);
-        for (int layer = 0; layer < GRID_Z; layer++) {
+        lightShader.safeGetUniform("GridSize").set((float) gridX, (float) gridY, (float) gridZ);
+        for (int layer = 0; layer < gridZ; layer++) {
             GL30.glFramebufferTextureLayer(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, lightGrid, 0, layer);
             lightShader.safeGetUniform("Layer").set((float) layer);
             setSamplers(lightShader);
@@ -238,8 +262,8 @@ public final class NukeRenderer {
                 (float) ((box.maxZ - blast.pos.z) / s));
     }
 
-    private static void drawVolume(Visible visible, Matrix4f modelView, Matrix4f projection, Camera camera,
-            Light light) {
+    private static void drawVolume(ShaderInstance shader, Visible visible, Matrix4f modelView, Matrix4f projection,
+            Camera camera, Light light, Tier tier) {
         volumeTarget.bindWrite(true);
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -248,29 +272,33 @@ public final class NukeRenderer {
         RenderSystem.enableCull();
         GL11.glCullFace(GL11.GL_FRONT);
 
-        RenderSystem.setShader(() -> volumeShader);
+        RenderSystem.setShader(() -> shader);
         RenderSystem.setShaderTexture(0, sceneCopy.getDepthTextureId());
         Vector3f forward = camera.getLookVector();
         float pixelAngle = 2.0F / (projection.m11() * volumeTarget.height);
         Vec3 cam = camera.getPosition();
-        volumeShader.safeGetUniform("TargetSize").set((float) volumeTarget.width, (float) volumeTarget.height);
-        volumeShader.safeGetUniform("CamForward").set(forward.x(), forward.y(), forward.z());
-        volumeShader.safeGetUniform("PixelAngle").set(pixelAngle);
-        volumeShader.safeGetUniform("HazeColour").set(light.haze());
-        volumeShader.safeGetUniform("HazeDensity").set(0.0011F);
-        volumeShader.safeGetUniform("GroundColor").set(light.day() * 0.32F + 0.01F, light.day() * 0.28F + 0.01F,
+        shader.safeGetUniform("TargetSize").set((float) volumeTarget.width, (float) volumeTarget.height);
+        shader.safeGetUniform("CamForward").set(forward.x(), forward.y(), forward.z());
+        shader.safeGetUniform("PixelAngle").set(pixelAngle);
+        shader.safeGetUniform("HazeColour").set(light.haze());
+        shader.safeGetUniform("HazeDensity").set(0.0011F);
+        shader.safeGetUniform("StepScale").set(tier.stepScale());
+        shader.safeGetUniform("MaxSteps").set((float) tier.maxSteps());
+        shader.safeGetUniform("LocalSteps").set((float) tier.localSteps());
+        shader.safeGetUniform("Detail").set(tier.detail() ? 1.0F : 0.0F);
+        shader.safeGetUniform("GroundColor").set(light.day() * 0.32F + 0.01F, light.day() * 0.28F + 0.01F,
                 light.day() * 0.23F + 0.012F);
 
         AABB box = proxy(visible.blast());
-        setCommon(volumeShader, visible, light);
-        setGrid(volumeShader, visible.blast());
-        volumeShader.safeGetUniform("ProxyMin").set((float) (box.minX - cam.x), (float) (box.minY - cam.y),
+        setCommon(shader, visible, light);
+        setGrid(shader, visible.blast());
+        shader.safeGetUniform("ProxyMin").set((float) (box.minX - cam.x), (float) (box.minY - cam.y),
                 (float) (box.minZ - cam.z));
-        volumeShader.safeGetUniform("ProxyMax").set((float) (box.maxX - cam.x), (float) (box.maxY - cam.y),
+        shader.safeGetUniform("ProxyMax").set((float) (box.maxX - cam.x), (float) (box.maxY - cam.y),
                 (float) (box.maxZ - cam.z));
-        setSamplers(volumeShader);
+        setSamplers(shader);
         cube.bind();
-        cube.drawWithShader(modelView, projection, volumeShader);
+        cube.drawWithShader(modelView, projection, shader);
         VertexBuffer.unbind();
         GL11.glCullFace(GL11.GL_BACK);
     }
@@ -290,12 +318,12 @@ public final class NukeRenderer {
         shader.safeGetUniform("Wind").set(Mth.cos(windAngle), Mth.sin(windAngle));
     }
 
-    private static void drawBloom() {
+    private static void drawBloom(Tier tier) {
         RenderSystem.disableBlend();
         RenderSystem.disableCull();
         RenderTarget source = volumeTarget;
         float spread = 1.0F;
-        for (int i = 0; i < BLOOM_A.length; i++) {
+        for (int i = 0; i < tier.bloomLevels(); i++) {
             blurPass(source, BLOOM_A[i], 0, 1.0F / source.width, 1.0F / source.height);
             blurPass(BLOOM_A[i], BLOOM_B[i], 1, spread / BLOOM_A[i].width, 0.0F);
             blurPass(BLOOM_B[i], BLOOM_A[i], 1, 0.0F, spread / BLOOM_A[i].height);
@@ -314,7 +342,7 @@ public final class NukeRenderer {
     }
 
     private static void composite(RenderTarget main, int framebuffer, Visible primary, Matrix4f viewProj,
-            Camera camera, Light light, double now) {
+            Camera camera, Light light, double now, Tier tier) {
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, framebuffer);
         RenderSystem.viewport(0, 0, main.width, main.height);
         RenderSystem.disableBlend();
@@ -364,7 +392,8 @@ public final class NukeRenderer {
         Vector3f burstScreen = project(viewProj, rel);
         shader.safeGetUniform("BurstScreen").set(burstScreen.x(), burstScreen.y());
         shader.safeGetUniform("HazeStrength").set((float) (smoothstep(0.0D, 0.3D, tau) * (1.0D - smoothstep(8.0D, 40.0D, tau))));
-        shader.safeGetUniform("ShadowStrength").set((float) (light.day() * smoothstep(1.0D, 6.0D, tau) * 0.9D));
+        float shadows = tier.toon() ? 0.0F : (float) (light.day() * smoothstep(1.0D, 6.0D, tau) * 0.9D);
+        shader.safeGetUniform("ShadowStrength").set(shadows);
 
         eye(shader, blast, age, rel, camera, burstScreen, fireball * s, main);
         shader.safeGetUniform("Aberration").set(NukeCamera.jolt);
@@ -376,8 +405,13 @@ public final class NukeRenderer {
         float shafts = (float) (light.day() * smoothstep(Math.cos(Math.toRadians(40.0D)), Math.cos(Math.toRadians(6.0D)), toSun)
                 * smoothstep(2.0D, 10.0D, tau));
         shader.safeGetUniform("SunScreen").set(sunScreen.x(), sunScreen.y(), sunScreen.z() > 0.0F ? 1.0F : 0.0F);
-        shader.safeGetUniform("GodRays").set(shafts);
-        shader.safeGetUniform("BloomStrength").set(BLOOM[0], BLOOM[1], BLOOM[2], BLOOM[3]);
+        shader.safeGetUniform("GodRays").set(tier.raySamples() > 0 ? shafts : 0.0F);
+        shader.safeGetUniform("RaySamples").set((float) tier.raySamples());
+        float[] bloom = new float[BLOOM.length];
+        for (int i = 0; i < tier.bloomLevels(); i++) {
+            bloom[i] = BLOOM[i];
+        }
+        shader.safeGetUniform("BloomStrength").set(bloom[0], bloom[1], bloom[2], bloom[3]);
 
         setSamplers(shader);
         drawScreenQuad(shader);
@@ -495,10 +529,13 @@ public final class NukeRenderer {
         RenderSystem.enableCull();
     }
 
-    private static void ensureResources(RenderTarget main) {
+    private static void ensureResources(RenderTarget main, Tier tier) {
         int width = main.width;
         int height = main.height;
+        int volumeWidth = Math.max(1, Math.round(width * tier.resolution()));
+        int volumeHeight = Math.max(1, Math.round(height * tier.resolution()));
         if (sceneCopy == null || sceneCopy.width != width || sceneCopy.height != height
+                || volumeTarget.width != volumeWidth || volumeTarget.height != volumeHeight
                 || sceneCopy.isStencilEnabled() != main.isStencilEnabled()) {
             releaseTargets();
             sceneCopy = new TextureTarget(width, height, true, Minecraft.ON_OSX);
@@ -506,9 +543,9 @@ public final class NukeRenderer {
                 sceneCopy.enableStencil();
             }
             sceneCopy.setFilterMode(GL11.GL_LINEAR);
-            volumeTarget = new FloatTarget(width, height);
-            int w = width;
-            int h = height;
+            volumeTarget = new FloatTarget(volumeWidth, volumeHeight);
+            int w = volumeWidth;
+            int h = volumeHeight;
             for (int i = 0; i < BLOOM_A.length; i++) {
                 w = Math.max(1, w / 2);
                 h = Math.max(1, h / 2);
@@ -516,7 +553,13 @@ public final class NukeRenderer {
                 BLOOM_B[i] = new FloatTarget(w, h);
             }
         }
-        if (lightGrid == 0) {
+        if (!tier.toon() && (gridX != tier.gridX() || gridY != tier.gridY() || gridZ != tier.gridZ())) {
+            releaseGrid();
+        }
+        if (!tier.toon() && lightGrid == 0) {
+            gridX = tier.gridX();
+            gridY = tier.gridY();
+            gridZ = tier.gridZ();
             lightGrid = GlStateManager._genTexture();
             GlStateManager._activeTexture(GL13.GL_TEXTURE0);
             GL11.glBindTexture(GL12.GL_TEXTURE_3D, lightGrid);
@@ -525,7 +568,7 @@ public final class NukeRenderer {
             GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
             GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
             GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL12.GL_TEXTURE_WRAP_R, GL12.GL_CLAMP_TO_EDGE);
-            GL12.glTexImage3D(GL12.GL_TEXTURE_3D, 0, GL_RGBA16F, GRID_X, GRID_Y, GRID_Z, 0, GL11.GL_RGBA, GL_FLOAT,
+            GL12.glTexImage3D(GL12.GL_TEXTURE_3D, 0, GL_RGBA16F, gridX, gridY, gridZ, 0, GL11.GL_RGBA, GL_FLOAT,
                     (java.nio.ByteBuffer) null);
             GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
             lightFramebuffer = GlStateManager.glGenFramebuffers();
@@ -583,13 +626,20 @@ public final class NukeRenderer {
         }
         sceneCopy = null;
         volumeTarget = null;
+        releaseGrid();
+        idleFrames = 0;
+    }
+
+    private static void releaseGrid() {
         if (lightGrid != 0) {
             GlStateManager._deleteTexture(lightGrid);
             GlStateManager._glDeleteFramebuffers(lightFramebuffer);
             lightGrid = 0;
             lightFramebuffer = 0;
         }
-        idleFrames = 0;
+        gridX = 0;
+        gridY = 0;
+        gridZ = 0;
     }
 
     private static VertexBuffer buildCube() {

@@ -9,6 +9,7 @@ import com.simibubi.create.foundation.block.connected.CTModel;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.vat.SteelVatModel;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -26,12 +27,10 @@ public class SteelCasingClient {
 
     public static void onClientSetup(FMLClientSetupEvent event) {
         CreateClient.CASING_CONNECTIVITY.makeCasing(SplittheAtom.STEEL_CASING.get(), CASING);
-        CreateClient.CASING_CONNECTIVITY.makeCasing(SplittheAtom.STEEL_VAT.get(), CASING);
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "steel_casing"),
                         model -> new CTModel(model, BEHAVIOUR));
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-                .register(ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "steel_vat"),
-                        model -> new CTModel(model, BEHAVIOUR));
+                .register(ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "steel_vat"), SteelVatModel::new);
     }
 }

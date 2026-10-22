@@ -1,0 +1,213 @@
+{
+    "vertex": "sta:sta_nuke_volume",
+    "fragment": "sta:sta_nuke_toon",
+    "samplers": [
+        {
+            "name": "Sampler0"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "ModelViewMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1.0,
+                0,
+                0,
+                0,
+                0,
+                1.0,
+                0,
+                0,
+                0,
+                0,
+                1.0,
+                0,
+                0,
+                0,
+                0,
+                1.0
+            ]
+        },
+        {
+            "name": "ProjMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1.0,
+                0,
+                0,
+                0,
+                0,
+                1.0,
+                0,
+                0,
+                0,
+                0,
+                1.0,
+                0,
+                0,
+                0,
+                0,
+                1.0
+            ]
+        },
+        {
+            "name": "TargetSize",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1920.0,
+                1080.0
+            ]
+        },
+        {
+            "name": "CamForward",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "name": "ProxyMin",
+            "type": "float",
+            "count": 3,
+            "values": [
+                -1.0,
+                -1.0,
+                -1.0
+            ]
+        },
+        {
+            "name": "ProxyMax",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "name": "HazeColour",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.7,
+                0.8,
+                0.9
+            ]
+        },
+        {
+            "name": "HazeDensity",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0005
+            ]
+        },
+        {
+            "name": "GroundColor",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.3,
+                0.27,
+                0.22
+            ]
+        },
+        {
+            "name": "Burst",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "Scale",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "GroundQ",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Tau",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Seed",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "LightDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "name": "LightColor",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "name": "SkyColor",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.5,
+                0.6,
+                0.8
+            ]
+        },
+        {
+            "name": "Wind",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "name": "PixelAngle",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.001
+            ]
+        }
+    ]
+}

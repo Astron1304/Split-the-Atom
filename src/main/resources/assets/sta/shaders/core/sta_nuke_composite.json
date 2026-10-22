@@ -273,6 +273,14 @@
                 1.0,
                 1.0
             ]
+        },
+        {
+            "name": "RaySamples",
+            "type": "float",
+            "count": 1,
+            "values": [
+                48.0
+            ]
         }
     ]
 }

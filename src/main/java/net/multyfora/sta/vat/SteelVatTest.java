@@ -27,79 +27,133 @@ import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 @GameTestHolder(SplittheAtom.MODID)
 public class SteelVatTest {
 
-    private static final BlockPos ORIGIN = new BlockPos(1, 2, 1);
+    private static final BlockPos CENTER = new BlockPos(7, 2, 7);
 
-    @GameTest(template = "empty12x32x12")
-    public static void hollowCupFormsAndHoldsFluid(GameTestHelper helper) {
-        build(helper, ORIGIN, 5, 3);
+    @GameTest(template = "empty16x32x16")
+    public static void smallDiamondFormsAndFillsThroughItsPorts(GameTestHelper helper) {
+        build(helper, CENTER, 1, 4);
+        BlockPos input = CENTER.offset(-2, 2, 0);
+        BlockPos output = CENTER.offset(0, 1, 2);
 
         helper.runAfterDelay(5L, () -> {
-            SteelVatBlockEntity rim = vatAt(helper, ORIGIN.offset(4, 2, 2));
-            helper.assertTrue(rim != null && rim.isFormed(), "a 5x5 cup with two wall layers should form");
-            SteelVatBlockEntity controller = rim.getControllerBE();
-            helper.assertTrue(controller != null && controller.getBlockPos().equals(helper.absolutePos(ORIGIN)),
-                    "the floor's lowest north-west corner should lead, got "
-                            + (controller == null ? null : controller.getBlockPos()));
-            int capacity = 3 * 3 * 2 * FluidTankBlockEntity.getCapacityMultiplier();
+            SteelVatBlockEntity wall = vatAt(helper, CENTER.offset(1, 3, -1));
+            helper.assertTrue(wall != null && wall.isFormed(), "a radius 1 diamond four high should form");
+            SteelVatBlockEntity controller = wall.getControllerBE();
+            helper.assertTrue(controller != null && controller.getBlockPos().equals(helper.absolutePos(CENTER)),
+                    "the floor's centre should lead, got " + (controller == null ? null : controller.getBlockPos()));
+            int capacity = 5 * 3 * FluidTankBlockEntity.getCapacityMultiplier();
             helper.assertTrue(controller.getTank().getCapacity() == capacity,
-                    "capacity should be the 3x3x2 hollow, expected " + capacity + " got "
+                    "capacity should be the five-block cross three high, expected " + capacity + " got "
                             + controller.getTank().getCapacity());
 
-            IFluidHandler handler = handlerAt(helper, ORIGIN.offset(4, 2, 2));
-            helper.assertTrue(handler != null, "a rim block should expose the vat's fluid");
-            int filled = handler.fill(new FluidStack(Fluids.WATER, 5000), FluidAction.EXECUTE);
-            helper.assertTrue(filled == 5000, "the vat should take the water, took " + filled);
-            helper.assertTrue(controller.getTank().getFluidAmount() == 5000,
-                    "the water should land in the controller, reading " + controller.getTank().getFluidAmount());
+            helper.assertTrue(handlerAt(helper, CENTER.offset(-2, 3, 0)) == null,
+                    "a plain wall block should not expose the vat's fluid");
+            IFluidHandler in = handlerAt(helper, input);
+            helper.assertTrue(in != null, "the upper middle of a side should be an input");
+            int filled = in.fill(new FluidStack(Fluids.WATER, 5000), FluidAction.EXECUTE);
+            helper.assertTrue(filled == 5000, "the input should take the water, took " + filled);
+            helper.assertTrue(in.drain(1000, FluidAction.SIMULATE).isEmpty(), "the input should not drain");
+
+            IFluidHandler out = handlerAt(helper, output);
+            helper.assertTrue(out != null, "the lower middle of a side should be an output");
+            helper.assertTrue(out.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 0,
+                    "the output should not fill");
+            helper.assertTrue(out.drain(2000, FluidAction.EXECUTE).getAmount() == 2000,
+                    "the output should let water out");
+            helper.assertTrue(controller.getTank().getFluidAmount() == 3000,
+                    "the controller should hold what is left, reading " + controller.getTank().getFluidAmount());
             helper.succeed();
         });
     }
 
-    @GameTest(template = "empty12x32x12")
-    public static void largestCupForms(GameTestHelper helper) {
-        build(helper, ORIGIN, 10, 4);
+    @GameTest(template = "empty16x32x16")
+    public static void portsSitInTheMiddleOfEverySide(GameTestHelper helper) {
+        build(helper, CENTER, 3, 6);
 
         helper.runAfterDelay(5L, () -> {
-            SteelVatBlockEntity corner = vatAt(helper, ORIGIN);
-            helper.assertTrue(corner != null && corner.isController(), "a 10x10 cup should form");
-            helper.assertTrue(corner.getWidth() == 10 && corner.getHeight() == 4,
-                    "and know its size, reading " + corner.getWidth() + "x" + corner.getHeight());
+            helper.assertTrue(vatAt(helper, CENTER).isController(), "a radius 3 diamond six high should form");
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos middle = CENTER.relative(side, 4);
+                helper.assertTrue(vatAt(helper, middle.above(2)).getPort() == SteelVatStructure.Port.OUTPUT,
+                        "the " + side + " side should have its output two up");
+                helper.assertTrue(vatAt(helper, middle.above(3)).getPort() == SteelVatStructure.Port.INPUT,
+                        "the " + side + " side should have its input three up");
+                helper.assertTrue(vatAt(helper, middle.above(4)).getPort() == SteelVatStructure.Port.NONE
+                        && vatAt(helper, middle.relative(side.getClockWise()).above(3)).getPort()
+                                == SteelVatStructure.Port.NONE,
+                        "nothing else on the " + side + " side should be a port");
+            }
             helper.succeed();
         });
     }
 
-    @GameTest(template = "empty12x32x12")
-    public static void cupsOutsideTheSizeLimitsStayLoose(GameTestHelper helper) {
-        build(helper, ORIGIN, 4, 3);
-        BlockPos tooWide = ORIGIN.offset(0, 6, 0);
-        build(helper, tooWide, 11, 2);
+    @GameTest(template = "empty16x32x16")
+    public static void largestDiamondForms(GameTestHelper helper) {
+        build(helper, CENTER, 5, 6);
 
         helper.runAfterDelay(5L, () -> {
-            helper.assertTrue(!vatAt(helper, ORIGIN).isFormed(), "a 4x4 cup is below the minimum");
-            helper.assertTrue(!vatAt(helper, tooWide).isFormed(), "an 11x11 cup is above the maximum");
-            helper.assertTrue(handlerAt(helper, ORIGIN) == null, "a loose block should not hold fluid");
+            SteelVatBlockEntity center = vatAt(helper, CENTER);
+            helper.assertTrue(center != null && center.isController(), "a radius 5 diamond should form");
+            helper.assertTrue(center.getRadius() == 5 && center.getHeight() == 6,
+                    "and know its size, reading radius " + center.getRadius() + " height " + center.getHeight());
             helper.succeed();
         });
     }
 
-    @GameTest(template = "empty12x32x12")
+    @GameTest(template = "empty16x32x16")
+    public static void diamondsOutsideTheSizeLimitsStayLoose(GameTestHelper helper) {
+        build(helper, CENTER, 1, 3);
+        BlockPos tooWide = CENTER.above(6);
+        build(helper, tooWide, 6, 4);
+
+        helper.runAfterDelay(5L, () -> {
+            helper.assertTrue(!vatAt(helper, CENTER).isFormed(), "three high is too short for both ports");
+            helper.assertTrue(!vatAt(helper, tooWide).isFormed(), "radius 6 is above the maximum");
+            helper.assertTrue(handlerAt(helper, CENTER.offset(-2, 1, 0)) == null,
+                    "a loose block should not hold fluid");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void squareCupDoesNotForm(GameTestHelper helper) {
+        BlockPos corner = CENTER.offset(-2, 0, -2);
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 5; x++) {
+                for (int z = 0; z < 5; z++) {
+                    boolean rim = x == 0 || z == 0 || x == 4 || z == 4;
+                    if (y == 0 || rim) {
+                        helper.setBlock(corner.offset(x, y, z), SplittheAtom.STEEL_VAT.get().defaultBlockState());
+                    }
+                }
+            }
+        }
+
+        helper.runAfterDelay(5L, () -> {
+            helper.assertTrue(!vatAt(helper, corner).isFormed(), "the old square cup is not a vat any more");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
     public static void filledInteriorDoesNotForm(GameTestHelper helper) {
-        build(helper, ORIGIN, 5, 3);
-        helper.setBlock(ORIGIN.offset(2, 1, 2), SplittheAtom.STEEL_VAT.get().defaultBlockState());
+        build(helper, CENTER, 2, 4);
+        BlockPos inside = CENTER.offset(1, 1, -1);
+        helper.setBlock(inside, SplittheAtom.STEEL_VAT.get().defaultBlockState());
 
         helper.runAfterDelay(5L, () -> {
-            helper.assertTrue(!vatAt(helper, ORIGIN).isFormed(), "a cup with a pillar on its floor is not hollow");
-            helper.setBlock(ORIGIN.offset(2, 1, 2), Blocks.AIR.defaultBlockState());
+            helper.assertTrue(!vatAt(helper, CENTER).isFormed(), "a diamond with a pillar on its floor is not hollow");
+            helper.setBlock(inside, Blocks.AIR.defaultBlockState());
             helper.runAfterDelay(5L, () -> {
-                helper.assertTrue(vatAt(helper, ORIGIN).isFormed(), "taking the pillar out should form it");
-                helper.setBlock(ORIGIN.offset(2, 1, 2), Blocks.STONE.defaultBlockState());
+                helper.assertTrue(vatAt(helper, CENTER).isFormed(), "taking the pillar out should form it");
+                helper.setBlock(inside, Blocks.STONE.defaultBlockState());
                 helper.runAfterDelay(30L, () -> {
-                    helper.assertTrue(!vatAt(helper, ORIGIN).isFormed(),
+                    helper.assertTrue(!vatAt(helper, CENTER).isFormed(),
                             "a foreign block dropped inside should unform it on the next check");
-                    helper.setBlock(ORIGIN.offset(2, 1, 2), Blocks.AIR.defaultBlockState());
+                    helper.setBlock(inside, Blocks.AIR.defaultBlockState());
                     helper.runAfterDelay(30L, () -> {
-                        helper.assertTrue(vatAt(helper, ORIGIN).isFormed(),
-                                "clearing it out again should let the floor corner re-form it");
+                        helper.assertTrue(vatAt(helper, CENTER).isFormed(),
+                                "clearing it out again should let the floor re-form it");
                         helper.succeed();
                     });
                 });
@@ -107,26 +161,26 @@ public class SteelVatTest {
         });
     }
 
-    @GameTest(template = "empty12x32x12")
+    @GameTest(template = "empty16x32x16")
     public static void breakingTheWallSpillsTheFluid(GameTestHelper helper) {
-        build(helper, ORIGIN, 6, 3);
-        BlockPos wall = ORIGIN.offset(5, 2, 3);
+        build(helper, CENTER, 2, 4);
+        BlockPos step = CENTER.offset(-2, 2, -1);
 
         helper.runAfterDelay(5L, () -> {
-            IFluidHandler handler = handlerAt(helper, wall);
+            IFluidHandler handler = handlerAt(helper, CENTER.offset(-3, 2, 0));
             helper.assertTrue(handler != null, "the vat should form first");
             handler.fill(new FluidStack(Fluids.WATER, 7000), FluidAction.EXECUTE);
 
-            helper.setBlock(wall, Blocks.AIR.defaultBlockState());
+            helper.setBlock(step, Blocks.AIR.defaultBlockState());
             helper.runAfterDelay(5L, () -> {
-                helper.assertTrue(!vatAt(helper, ORIGIN).isFormed(), "a gap in the wall should unform the vat");
-                helper.assertTrue(handlerAt(helper, ORIGIN.offset(0, 1, 0)) == null,
+                helper.assertTrue(!vatAt(helper, CENTER).isFormed(), "a gap in the diagonal should unform the vat");
+                helper.assertTrue(handlerAt(helper, CENTER.offset(-3, 2, 0)) == null,
                         "and stop exposing its fluid");
-                helper.assertTrue(vatAt(helper, ORIGIN).getTank().isEmpty(), "and lose what it held");
+                helper.assertTrue(vatAt(helper, CENTER).getTank().isEmpty(), "and lose what it held");
 
-                helper.setBlock(wall, SplittheAtom.STEEL_VAT.get().defaultBlockState());
+                helper.setBlock(step, SplittheAtom.STEEL_VAT.get().defaultBlockState());
                 helper.runAfterDelay(5L, () -> {
-                    SteelVatBlockEntity controller = vatAt(helper, ORIGIN);
+                    SteelVatBlockEntity controller = vatAt(helper, CENTER);
                     helper.assertTrue(controller.isController(), "patching the wall should re-form it");
                     helper.assertTrue(controller.getTank().isEmpty(),
                             "the water should have spilled when the wall broke, reading "
@@ -137,48 +191,50 @@ public class SteelVatTest {
         });
     }
 
-    @GameTest(template = "empty12x32x12")
+    @GameTest(template = "empty16x32x16")
     public static void placingOnAFloorBuildsTheWallRing(GameTestHelper helper) {
-        build(helper, ORIGIN, 6, 1);
+        build(helper, CENTER, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack stack = new ItemStack(SplittheAtom.STEEL_VAT_ITEM.get(), 64);
 
-        placeOnTop(helper, player, stack, ORIGIN.offset(5, 0, 2));
-        helper.assertTrue(stack.getCount() == 64 - 20, "a 6x6 ring is 20 blocks, " + stack.getCount() + " left");
+        placeOnTop(helper, player, stack, CENTER.offset(2, 0, 0));
+        helper.assertTrue(stack.getCount() == 64 - 16, "a radius 1 ring is 16 blocks, " + stack.getCount() + " left");
+        placeOnTop(helper, player, stack, CENTER.offset(-1, 1, -1));
+        helper.assertTrue(stack.getCount() == 64 - 32, "a second ring should go on the first, "
+                + stack.getCount() + " left");
+        placeOnTop(helper, player, stack, CENTER.offset(0, 2, 2));
+        helper.assertTrue(stack.getCount() == 64 - 48, "and a third on the second, " + stack.getCount() + " left");
         helper.runAfterDelay(5L, () -> {
-            helper.assertTrue(vatAt(helper, ORIGIN).isController(), "the floor and first ring should form");
-            placeOnTop(helper, player, stack, ORIGIN.offset(0, 1, 3));
-            helper.assertTrue(stack.getCount() == 64 - 40, "a second ring should go on the formed rim, "
+            SteelVatBlockEntity controller = vatAt(helper, CENTER);
+            helper.assertTrue(controller.isController() && controller.getHeight() == 4,
+                    "the floor and three rings should form a vat four high");
+            placeOnTop(helper, player, stack, CENTER.offset(-2, 3, 0));
+            helper.assertTrue(stack.getCount() == 0, "a formed vat should take another ring, "
                     + stack.getCount() + " left");
-            helper.runAfterDelay(5L, () -> {
-                SteelVatBlockEntity controller = vatAt(helper, ORIGIN);
-                helper.assertTrue(controller.isController() && controller.getHeight() == 3,
-                        "the floor and two rings should form a vat three high");
-                helper.succeed();
-            });
+            helper.succeed();
         });
     }
 
-    @GameTest(template = "empty12x32x12")
+    @GameTest(template = "empty16x32x16")
     public static void tooFewBlocksPlacesJustOne(GameTestHelper helper) {
-        build(helper, ORIGIN, 5, 1);
+        build(helper, CENTER, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack stack = new ItemStack(SplittheAtom.STEEL_VAT_ITEM.get(), 10);
 
-        placeOnTop(helper, player, stack, ORIGIN.offset(0, 0, 0));
+        placeOnTop(helper, player, stack, CENTER.offset(0, 0, -2));
         helper.assertTrue(stack.getCount() == 9, "without 15 more in hand only the clicked block goes down");
-        helper.assertTrue(!SteelVatStructure.isVat(helper.getLevel(), helper.absolutePos(ORIGIN.offset(4, 1, 4))),
-                "the far corner should still be empty");
+        helper.assertTrue(!SteelVatStructure.isVat(helper.getLevel(), helper.absolutePos(CENTER.offset(0, 1, 2))),
+                "the far side should still be empty");
         helper.succeed();
     }
 
-    @GameTest(template = "empty12x32x12")
+    @GameTest(template = "empty16x32x16")
     public static void placingOnTheInsideOfTheFloorBuildsNothing(GameTestHelper helper) {
-        build(helper, ORIGIN, 5, 1);
+        build(helper, CENTER, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack stack = new ItemStack(SplittheAtom.STEEL_VAT_ITEM.get(), 64);
 
-        placeOnTop(helper, player, stack, ORIGIN.offset(2, 0, 2));
+        placeOnTop(helper, player, stack, CENTER.offset(1, 0, 0));
         helper.assertTrue(stack.getCount() == 63, "a block on the inner floor is not a wall");
         helper.succeed();
     }
@@ -190,13 +246,14 @@ public class SteelVatTest {
                 new BlockHitResult(Vec3.atCenterOf(target).add(0, 0.5, 0), Direction.UP, target, false)));
     }
 
-    private static void build(GameTestHelper helper, BlockPos origin, int width, int height) {
+    private static void build(GameTestHelper helper, BlockPos center, int radius, int height) {
         for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < width; z++) {
-                    boolean rim = x == 0 || z == 0 || x == width - 1 || z == width - 1;
-                    if (y == 0 || rim) {
-                        helper.setBlock(origin.offset(x, y, z), SplittheAtom.STEEL_VAT.get().defaultBlockState());
+            for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+                for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                    boolean part = y == 0 ? SteelVatStructure.inFootprint(dx, dz, radius)
+                            : SteelVatStructure.isWall(dx, dz, radius);
+                    if (part) {
+                        helper.setBlock(center.offset(dx, y, dz), SplittheAtom.STEEL_VAT.get().defaultBlockState());
                     }
                 }
             }

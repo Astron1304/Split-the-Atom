@@ -68,7 +68,7 @@ public final class CherenkovEffects {
         }
         SteelVatBlockEntity vat = findVessel(level, pos);
         if (Float.isNaN(scale)) {
-            scale = vat == null ? DEFAULT_SCALE : (vat.getWidth() - 2) / 3.4F;
+            scale = vat == null ? DEFAULT_SCALE : (2 * vat.getRadius() + 1) / 3.4F;
         }
         int id = nextId++;
         Effect effect = new Effect(id, level.dimension(), pos,
@@ -95,11 +95,10 @@ public final class CherenkovEffects {
             if (vat == null) {
                 return null;
             }
-            BlockPos origin = vat.getBlockPos();
-            int width = vat.getWidth();
-            boolean inside = pos.x > origin.getX() + 1 && pos.x < origin.getX() + width - 1
-                    && pos.z > origin.getZ() + 1 && pos.z < origin.getZ() + width - 1
-                    && pos.y > origin.getY() + 1 && pos.y <= origin.getY() + vat.getHeight();
+            BlockPos center = vat.getBlockPos();
+            boolean inside = SteelVatStructure.isInterior(Mth.floor(pos.x) - center.getX(),
+                    Mth.floor(pos.z) - center.getZ(), vat.getRadius())
+                    && pos.y > center.getY() + 1 && pos.y <= center.getY() + vat.getHeight();
             return inside ? vat : null;
         }
         return null;

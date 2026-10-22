@@ -13,6 +13,10 @@ uniform vec3 ProxyMax;
 uniform vec3 HazeColour;
 uniform float HazeDensity;
 uniform vec3 GroundColor;
+uniform float StepScale;
+uniform float MaxSteps;
+uniform float LocalSteps;
+uniform float Detail;
 
 in vec3 vRel;
 
@@ -24,7 +28,7 @@ const float SUN = 0.62;
 const float FIRE_LIGHT = 70.0;
 const float MAX_RADIANCE = 3000.0;
 const float LOCAL_SHADOW = 2.4;
-const int LOCAL_STEPS = 6;
+const int MAX_LOCAL_STEPS = 6;
 
 vec2 boxHit(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax) {
     vec3 inv = 1.0 / rd;
@@ -84,6 +88,8 @@ void main() {
     vec3 coreColour = blackbody(c.coreT);
     float coreGlow = glow(c.coreT);
     float pixel = PixelAngle;
+    bool lite = Detail < 0.5;
+    float localStep = LOCAL_SHADOW / max(LocalSteps, 1.0);
 
     vec3 L = vec3(0.0);
     float T = 1.0;
@@ -91,11 +97,11 @@ void main() {
     float distWeight = 0.0;
 
     for (int i = 0; i < MAX_STEPS; i++) {
-        if (t >= tEnd) {
+        if (t >= tEnd || float(i) >= MaxSteps) {
             break;
         }
         vec3 q = ro + rd * t;
-        float dt = clamp(t * pixel * 1.5, 0.09, 0.8);
+        float dt = clamp(t * pixel * StepScale, 0.09, 0.8);
         float bound = cloudBound(q, c);
         if (bound > dt) {
             t += max(bound * 0.9, dt);
@@ -103,13 +109,16 @@ void main() {
         }
         float step = min(dt, tEnd - t);
         vec3 s = ro + rd * (t + step * ign);
-        Medium m = cloudMedium(s, c, false);
+        Medium m = cloudMedium(s, c, lite);
         if (m.sigma > 1e-4) {
             vec3 od = bakedDepth(s);
             float odSun = bakedDepth(s + LightDir * LOCAL_SHADOW).r;
-            for (int k = 0; k < LOCAL_STEPS; k++) {
-                float d = (float(k) + 0.5) * (LOCAL_SHADOW / float(LOCAL_STEPS));
-                odSun += cloudMedium(s + LightDir * d, c, false).sigma * (LOCAL_SHADOW / float(LOCAL_STEPS));
+            for (int k = 0; k < MAX_LOCAL_STEPS; k++) {
+                if (float(k) >= LocalSteps) {
+                    break;
+                }
+                float d = (float(k) + 0.5) * localStep;
+                odSun += cloudMedium(s + LightDir * d, c, lite).sigma * localStep;
             }
             float powder = 1.0 - exp(-m.sigma * 1.6);
             vec3 sun = LightColor * SUN * scattered(odSun, cosSun) * mix(1.0, mix(powder, 1.0, 0.5 + 0.5 * cosSun), 0.65);

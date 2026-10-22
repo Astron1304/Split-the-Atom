@@ -1,19 +1,23 @@
 package net.multyfora.sta.vat;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
-import net.createmod.catnip.platform.NeoForgeCatnipServices;
+import net.createmod.catnip.render.FluidRenderHelper;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public class SteelVatRenderer extends SafeBlockEntityRenderer<SteelVatBlockEntity> {
-
-    private static final float INSET = 1 / 128f;
 
     public SteelVatRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -30,17 +34,27 @@ public class SteelVatRenderer extends SafeBlockEntityRenderer<SteelVatBlockEntit
             return;
         }
 
-        int width = vat.getWidth();
+        int radius = vat.getRadius();
         int height = vat.getHeight();
         float fill = Math.min(1.0F, tank.getFluidAmount() / (float) tank.getCapacity());
-        float yMin = 1.0F;
-        float yMax = yMin + fill * (height - 1);
-        float min = 1.0F + INSET;
-        float max = width - 1.0F - INSET;
+        boolean gas = fluid.getFluidType().isLighterThanAir();
+        float surface = gas ? height - fill * (height - 1) : 1.0F + fill * (height - 1);
+        Direction facing = gas ? Direction.DOWN : Direction.UP;
 
+        IClientFluidTypeExtensions client = IClientFluidTypeExtensions.of(fluid.getFluid());
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(client.getStillTexture(fluid));
+        int color = client.getTintColor(fluid);
         int surfaceLight = LevelRenderer.getLightColor(vat.getLevel(),
-                vat.getBlockPos().offset(width / 2, Mth.clamp((int) yMax, 1, height - 1), width / 2));
-        NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluid, min, yMin, min, max, yMax, max, buffer, ms,
-                surfaceLight, false, true);
+                vat.getBlockPos().above(Mth.clamp((int) surface, 1, height - 1)));
+        int luminosity = Math.max((surfaceLight >> 4) & 0xF, fluid.getFluidType().getLightLevel(fluid));
+        surfaceLight = (surfaceLight & 0xF00000) | luminosity << 4;
+
+        VertexConsumer builder = FluidRenderHelper.getFluidBuilder(buffer);
+        for (int dz = -radius; dz <= radius; dz++) {
+            int reach = radius - Math.abs(dz);
+            FluidRenderHelper.renderStillTiledFace(facing, -reach, dz, reach + 1, dz + 1, surface, builder, ms,
+                    surfaceLight, color, sprite);
+        }
     }
 }
