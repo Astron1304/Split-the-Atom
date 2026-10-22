@@ -3,6 +3,7 @@
   "values": [
     "sta:steel_casing",
     "sta:steel_vat",
+    "sta:reactor_glass_casing",
     "sta:fuel_rod",
     "sta:reinforced_tank",
     "sta:reinforced_fluid_pipe",

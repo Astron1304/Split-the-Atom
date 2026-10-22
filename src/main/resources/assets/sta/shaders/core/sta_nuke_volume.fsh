@@ -68,11 +68,9 @@ void main() {
     vec3 ro = -Burst / Scale;
 
     vec2 uv = gl_FragCoord.xy / TargetSize;
-    float depth = texture(Sampler0, uv).r;
+    float viewZ = texture(Sampler0, uv).r;
     float tScene = 1e9;
-    if (depth < 1.0) {
-        float ndc = depth * 2.0 - 1.0;
-        float viewZ = abs(ProjMat[3][2] / (ndc + ProjMat[2][2]));
+    if (viewZ > 0.0) {
         tScene = viewZ / max(dot(rd, CamForward), 1e-3) / Scale;
         float hitY = rd.y * tScene * Scale;
         if (hitY > CloudBand.x && hitY < CloudBand.y) {
@@ -115,7 +113,7 @@ void main() {
         }
         float step = min(dt, tEnd - t);
         vec3 s = ro + rd * (t + step * ign);
-        Medium m = cloudMedium(s, c, lite);
+        Medium m = cloudMedium(s, c, lite, true);
         if (m.sigma > 1e-4) {
             vec3 od = bakedDepth(s);
             float odSun = bakedDepth(s + LightDir * LOCAL_SHADOW).r;
@@ -124,7 +122,7 @@ void main() {
                     break;
                 }
                 float d = (float(k) + 0.5) * localStep;
-                odSun += cloudMedium(s + LightDir * d, c, lite).sigma * localStep;
+                odSun += cloudMedium(s + LightDir * d, c, lite, false).sigma * localStep;
             }
             float powder = 1.0 - exp(-m.sigma * 1.6);
             vec3 sun = LightColor * SUN * scattered(odSun, cosSun) * mix(1.0, mix(powder, 1.0, 0.5 + 0.5 * cosSun), 0.65);

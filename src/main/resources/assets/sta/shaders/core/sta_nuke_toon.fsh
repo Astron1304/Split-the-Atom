@@ -174,11 +174,9 @@ void main() {
     vec3 ro = -Burst / Scale;
 
     vec2 uv = gl_FragCoord.xy / TargetSize;
-    float depth = texture(Sampler0, uv).r;
+    float viewZ = texture(Sampler0, uv).r;
     float tScene = 1e9;
-    if (depth < 1.0) {
-        float ndc = depth * 2.0 - 1.0;
-        float viewZ = abs(ProjMat[3][2] / (ndc + ProjMat[2][2]));
+    if (viewZ > 0.0) {
         tScene = viewZ / max(dot(rd, CamForward), 1e-3) / Scale;
     }
 

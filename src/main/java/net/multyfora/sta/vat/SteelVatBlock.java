@@ -69,7 +69,7 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
             for (Direction direction : Direction.values()) {
                 BlockPos neighbour = pos.relative(direction);
                 if (SteelVatStructure.isVat(level, neighbour)) {
-                    level.scheduleTick(neighbour, this, 1);
+                    level.scheduleTick(neighbour, level.getBlockState(neighbour).getBlock(), 1);
                 }
             }
         }

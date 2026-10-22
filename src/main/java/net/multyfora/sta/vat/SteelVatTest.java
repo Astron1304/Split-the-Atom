@@ -13,6 +13,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
@@ -239,6 +240,82 @@ public class SteelVatTest {
         helper.succeed();
     }
 
+    @GameTest(template = "empty16x32x16")
+    public static void glassAndSteelCasingsMixFreely(GameTestHelper helper) {
+        build(helper, CENTER, 2, 5, (dx, y, dz) -> (dx + dz + y) % 2 == 0);
+        BlockPos input = CENTER.offset(-3, 2, 0);
+        BlockPos output = CENTER.offset(0, 1, 3);
+
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity controller = vatAt(helper, CENTER);
+            helper.assertTrue(controller != null && controller.isController(),
+                    "a checkerboard of glass and steel should form, led by the glass floor centre");
+            helper.assertTrue(helper.getBlockState(CENTER).is(SplittheAtom.REACTOR_GLASS_CASING.get()),
+                    "the controller under test should be glass");
+            int capacity = 13 * 4 * FluidTankBlockEntity.getCapacityMultiplier();
+            helper.assertTrue(controller.getTank().getCapacity() == capacity,
+                    "a mixed vat should hold as much as a steel one, expected " + capacity + " got "
+                            + controller.getTank().getCapacity());
+            for (BlockPos port : new BlockPos[] { input, output }) {
+                SteelVatBlockEntity part = vatAt(helper, port);
+                helper.assertTrue(part != null && part.getControllerBE() == controller,
+                        "every casing should point at the same controller, " + port + " did not");
+            }
+
+            IFluidHandler in = handlerAt(helper, input);
+            helper.assertTrue(in != null && in.fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE) == 4000,
+                    "the input should take water whichever casing it is");
+            IFluidHandler out = handlerAt(helper, output);
+            helper.assertTrue(out != null && out.drain(1000, FluidAction.EXECUTE).getAmount() == 1000,
+                    "the output should let water out whichever casing it is");
+            helper.assertTrue(controller.getTank().getFluidAmount() == 3000,
+                    "the controller should hold what is left, reading " + controller.getTank().getFluidAmount());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void swappingSteelForGlassReforms(GameTestHelper helper) {
+        build(helper, CENTER, 1, 4);
+        BlockPos wall = CENTER.offset(1, 2, 1);
+
+        helper.runAfterDelay(5L, () -> {
+            helper.assertTrue(vatAt(helper, CENTER).isController(), "the steel vat should form first");
+            helper.setBlock(wall, SplittheAtom.REACTOR_GLASS_CASING.get().defaultBlockState());
+            helper.runAfterDelay(5L, () -> {
+                SteelVatBlockEntity glass = vatAt(helper, wall);
+                helper.assertTrue(glass != null && glass.isFormed() && vatAt(helper, CENTER).isController(),
+                        "a glass casing in place of a steel one should keep the vat whole");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void glassRingsStackOnASteelFloor(GameTestHelper helper) {
+        build(helper, CENTER, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack steel = new ItemStack(SplittheAtom.STEEL_VAT_ITEM.get(), 64);
+        ItemStack glass = new ItemStack(SplittheAtom.REACTOR_GLASS_CASING_ITEM.get(), 64);
+
+        placeOnTop(helper, player, glass, CENTER.offset(2, 0, 0));
+        helper.assertTrue(glass.getCount() == 64 - 16, "a glass ring should go on a steel floor, "
+                + glass.getCount() + " left");
+        placeOnTop(helper, player, steel, CENTER.offset(-1, 1, -1));
+        helper.assertTrue(steel.getCount() == 64 - 16, "a steel ring should go on a glass one, "
+                + steel.getCount() + " left");
+        placeOnTop(helper, player, glass, CENTER.offset(0, 2, 2));
+        helper.assertTrue(glass.getCount() == 64 - 32, "and glass again on that, " + glass.getCount() + " left");
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity controller = vatAt(helper, CENTER);
+            helper.assertTrue(controller.isController() && controller.getHeight() == 4,
+                    "alternating rings should form a vat four high");
+            helper.assertTrue(helper.getBlockState(CENTER.offset(0, 3, 2)).is(SplittheAtom.REACTOR_GLASS_CASING.get()),
+                    "the top ring should be glass");
+            helper.succeed();
+        });
+    }
+
     private static void placeOnTop(GameTestHelper helper, Player player, ItemStack stack, BlockPos relative) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos target = helper.absolutePos(relative);
@@ -247,13 +324,23 @@ public class SteelVatTest {
     }
 
     private static void build(GameTestHelper helper, BlockPos center, int radius, int height) {
+        build(helper, center, radius, height, (dx, y, dz) -> false);
+    }
+
+    private interface GlassAt {
+        boolean test(int dx, int y, int dz);
+    }
+
+    private static void build(GameTestHelper helper, BlockPos center, int radius, int height, GlassAt glassAt) {
         for (int y = 0; y < height; y++) {
             for (int dx = -radius - 1; dx <= radius + 1; dx++) {
                 for (int dz = -radius - 1; dz <= radius + 1; dz++) {
                     boolean part = y == 0 ? SteelVatStructure.inFootprint(dx, dz, radius)
                             : SteelVatStructure.isWall(dx, dz, radius);
                     if (part) {
-                        helper.setBlock(center.offset(dx, y, dz), SplittheAtom.STEEL_VAT.get().defaultBlockState());
+                        Block block = glassAt.test(dx, y, dz) ? SplittheAtom.REACTOR_GLASS_CASING.get()
+                                : SplittheAtom.STEEL_VAT.get();
+                        helper.setBlock(center.offset(dx, y, dz), block.defaultBlockState());
                     }
                 }
             }

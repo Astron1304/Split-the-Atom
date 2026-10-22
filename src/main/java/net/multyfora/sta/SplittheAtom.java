@@ -49,6 +49,7 @@ import net.multyfora.sta.turbine.SmallTurbineModel;
 import net.multyfora.sta.turbine.SmallTurbineVisual;
 import net.multyfora.sta.turbine.TurbineCasingStructuralBlock;
 import net.multyfora.sta.turbine.TurbineCasingStructuralBlockEntity;
+import net.multyfora.sta.vat.ReactorGlassCasingBlock;
 import net.multyfora.sta.vat.SteelVatBlock;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
 import net.multyfora.sta.vat.SteelVatItem;
@@ -108,11 +109,19 @@ public class SplittheAtom {
             () -> new SteelVatBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.COLOR_BLACK).sound(SoundType.COPPER)));
 
     public static final DeferredItem<SteelVatItem> STEEL_VAT_ITEM = ITEMS.registerItem(
-            "steel_vat", SteelVatItem::new);
+            "steel_vat", properties -> new SteelVatItem(STEEL_VAT.get(), properties));
+
+    public static final DeferredBlock<ReactorGlassCasingBlock> REACTOR_GLASS_CASING = BLOCKS.register("reactor_glass_casing",
+            () -> new ReactorGlassCasingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.NONE)
+                    .sound(SoundType.GLASS).noOcclusion().isValidSpawn(Blocks::never).isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+
+    public static final DeferredItem<SteelVatItem> REACTOR_GLASS_CASING_ITEM = ITEMS.registerItem(
+            "reactor_glass_casing", properties -> new SteelVatItem(REACTOR_GLASS_CASING.get(), properties));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteelVatBlockEntity>> STEEL_VAT_ENTITY =
             BLOCK_ENTITIES.register("steel_vat", () -> BlockEntityType.Builder
-                    .of(SteelVatBlockEntity::new, STEEL_VAT.get())
+                    .of(SteelVatBlockEntity::new, STEEL_VAT.get(), REACTOR_GLASS_CASING.get())
                     .build(null));
 
     public static final DeferredBlock<FuelRodBlock> FUEL_ROD = BLOCKS.register("fuel_rod",
@@ -269,6 +278,7 @@ public class SplittheAtom {
                         output.accept(BIG_TURBINE_ITEM.get());
                         output.accept(STEEL_CASING_ITEM.get());
                         output.accept(STEEL_VAT_ITEM.get());
+                        output.accept(REACTOR_GLASS_CASING_ITEM.get());
                         output.accept(URANIUM_ORE_ITEM.get());
                         output.accept(FLUORITE_ORE_ITEM.get());
                         output.accept(ZIRCONIUM_ORE_ITEM.get());

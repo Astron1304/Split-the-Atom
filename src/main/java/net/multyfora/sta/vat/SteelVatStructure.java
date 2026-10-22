@@ -5,8 +5,6 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
-import net.multyfora.sta.SplittheAtom;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -91,7 +89,7 @@ public final class SteelVatStructure {
     }
 
     public static boolean isVat(Level level, BlockPos pos) {
-        return level.getBlockState(pos).is(SplittheAtom.STEEL_VAT.get());
+        return level.getBlockState(pos).getBlock() instanceof SteelVatBlock;
     }
 
     static void rebuild(Level level, BlockPos start) {

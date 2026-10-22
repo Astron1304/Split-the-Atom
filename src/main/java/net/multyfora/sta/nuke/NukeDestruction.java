@@ -1,5 +1,9 @@
 package net.multyfora.sta.nuke;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -8,6 +12,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +33,7 @@ final class NukeDestruction {
     private static final float INDESTRUCTIBLE = 1200.0F;
     private static final double RESISTANCE_PER_PRESSURE = 120.0D;
     private static final int MAX_COLUMN_SCAN = 160;
+    private static final int DEFERRED_SWEEP_TICKS = 20;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
@@ -61,6 +67,11 @@ final class NukeDestruction {
     private int changes;
     private int shatterSounds;
 
+    private final Long2ObjectMap<long[]> deferredCore = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<long[]> deferredColumns = new Long2ObjectOpenHashMap<>();
+    private final LongLinkedOpenHashSet loadedDeferred = new LongLinkedOpenHashSet();
+    private int sweepCountdown;
+
     NukeDestruction(ServerLevel level, Vec3 burst, double power, double groundY, int seed) {
         this.level = level;
         this.burst = burst;
@@ -87,6 +98,14 @@ final class NukeDestruction {
 
     boolean finished() {
         return shell > coreRadius && ring > columnRadius;
+    }
+
+    boolean done() {
+        return finished() && deferredCore.isEmpty() && deferredColumns.isEmpty();
+    }
+
+    ServerLevel level() {
+        return level;
     }
 
     void tick(double front) {
@@ -122,6 +141,81 @@ final class NukeDestruction {
                 ring++;
             }
         }
+        catchUp();
+    }
+
+    private void catchUp() {
+        if (deferredCore.isEmpty() && deferredColumns.isEmpty()) {
+            return;
+        }
+        if (loadedDeferred.isEmpty() && --sweepCountdown <= 0) {
+            sweepCountdown = DEFERRED_SWEEP_TICKS;
+            sweep(deferredCore);
+            sweep(deferredColumns);
+        }
+        while (budgetLeft() && !loadedDeferred.isEmpty()) {
+            long chunk = loadedDeferred.lastLong();
+            int cx = ChunkPos.getX(chunk);
+            int cz = ChunkPos.getZ(chunk);
+            if (level.hasChunk(cx, cz) && !(drain(deferredCore, chunk, cx, cz, true)
+                    && drain(deferredColumns, chunk, cx, cz, false))) {
+                return;
+            }
+            loadedDeferred.removeLastLong();
+        }
+    }
+
+    private void sweep(Long2ObjectMap<long[]> deferred) {
+        for (long chunk : deferred.keySet()) {
+            if (level.hasChunk(ChunkPos.getX(chunk), ChunkPos.getZ(chunk))) {
+                loadedDeferred.add(chunk);
+            }
+        }
+    }
+
+    private boolean drain(Long2ObjectMap<long[]> deferred, long chunk, int cx, int cz, boolean core) {
+        long[] mask = deferred.get(chunk);
+        if (mask == null) {
+            return true;
+        }
+        for (int i = 0; i < 256; i++) {
+            if ((mask[i >> 6] & (1L << i)) == 0L) {
+                continue;
+            }
+            if (!budgetLeft()) {
+                return false;
+            }
+            mask[i >> 6] &= ~(1L << i);
+            int x = (cx << 4) + (i & 15);
+            int z = (cz << 4) + (i >> 4);
+            if (core) {
+                coreColumn(x, z);
+            } else {
+                column(x, z);
+            }
+        }
+        deferred.remove(chunk);
+        return true;
+    }
+
+    private static void defer(Long2ObjectMap<long[]> deferred, int x, int z) {
+        long[] mask = deferred.computeIfAbsent(ChunkPos.asLong(x >> 4, z >> 4), chunk -> new long[4]);
+        int i = (x & 15) | (z & 15) << 4;
+        mask[i >> 6] |= 1L << i;
+    }
+
+    private void coreColumn(int x, int z) {
+        int reach = (int) Math.ceil(Math.min(shell, coreRadius + 1.0D));
+        int dx = x - origin.getX();
+        int dz = z - origin.getZ();
+        int bottom = Math.max(level.getMinBuildHeight(), origin.getY() - reach);
+        int top = Math.min(level.getMaxBuildHeight() - 1, origin.getY() + reach);
+        for (int y = bottom; y <= top; y++) {
+            int dy = y - origin.getY();
+            if (dx * dx + dy * dy + dz * dz < shell * shell) {
+                core(new BlockPos(x, y, z));
+            }
+        }
     }
 
     private boolean budgetLeft() {
@@ -130,7 +224,11 @@ final class NukeDestruction {
 
     private void core(BlockPos pos) {
         visits++;
-        if (!level.isLoaded(pos) || !inCore(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D)) {
+        if (level.isOutsideBuildHeight(pos) || !inCore(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D)) {
+            return;
+        }
+        if (!level.isLoaded(pos)) {
+            defer(deferredCore, pos.getX(), pos.getZ());
             return;
         }
         BlockState state = level.getBlockState(pos);
@@ -232,6 +330,7 @@ final class NukeDestruction {
     private void column(int x, int z) {
         if (!level.hasChunk(x >> 4, z >> 4)) {
             visits++;
+            defer(deferredColumns, x, z);
             return;
         }
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;

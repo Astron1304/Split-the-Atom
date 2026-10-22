@@ -297,7 +297,7 @@ void addMedium(inout Medium m, float density, float sigma, vec3 albedo) {
     m.sigma += s;
 }
 
-Medium cloudMedium(vec3 q, Cloud c, bool lite) {
+Medium cloudMedium(vec3 q, Cloud c, bool lite, bool shading) {
     Medium m;
     m.sigma = 0.0;
     m.albedo = vec3(0.0);
@@ -357,7 +357,7 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite) {
             if (body > 0.0) {
                 m.inner = max(m.inner, saturate(-shaped / (c.rm * 0.55)) * (1.0 - c.fireballW));
                 float density = body * c.capDensity;
-                if (!lite && c.fireballW < 0.99) {
+                if (shading && !lite && c.fireballW < 0.99) {
                     m.normal += capNormal(p, c) * density * (1.0 - c.fireballW);
                 }
                 float rel = length(p - vec3(0.0, c.H, 0.0)) / max(c.fireball, 0.01);
@@ -415,8 +415,10 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite) {
             float density = body * c.stemDensity * (0.75 + 0.5 * exp(-max(p.y - c.ground, 0.0) / 3.5))
                     * smoothstep(c.stemTop + (n2.r - 0.5) * c.rm * 1.5, c.stemTop - c.rm * 2.2, p.y)
                     * max(smoothstep(front, front - 5.0, p.y), inflow) * (0.6 + 0.8 * n2.g);
-            vec2 capTube;
-            density *= smoothstep(-c.rm * 0.1, c.rm * 0.45, sdMain(p, c, capTube));
+            if (density > 0.0) {
+                vec2 capTube;
+                density *= smoothstep(-c.rm * 0.1, c.rm * 0.45, sdMain(p, c, capTube));
+            }
             float high = smoothstep(c.ground, c.stemTop, p.y);
             float stemSigma = mix(2.6, 1.6, smoothstep(10.0, 30.0, tau));
             addMedium(m, density, stemSigma, mix(vec3(0.24, 0.17, 0.11), vec3(0.45, 0.37, 0.3), high * smoothstep(20.0, 80.0, tau)));
@@ -476,7 +478,7 @@ float opticalDepth(vec3 q, vec3 dir, Cloud c, int steps, float first, float grow
         vec3 s = q + dir * (t + step * 0.5);
         float b = cloudBound(s, c);
         if (b < step) {
-            od += cloudMedium(s, c, true).sigma * step;
+            od += cloudMedium(s, c, true, false).sigma * step;
         }
         t += step;
         dt *= growth;

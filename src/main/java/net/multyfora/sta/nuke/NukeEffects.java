@@ -96,6 +96,7 @@ public final class NukeEffects {
     }
 
     private static final Map<Integer, Detonation> ACTIVE = new LinkedHashMap<>();
+    private static final List<NukeDestruction> LINGERING = new ArrayList<>();
     private static int nextId = 1;
 
     private NukeEffects() {
@@ -119,6 +120,7 @@ public final class NukeEffects {
 
     static double findGround(ServerLevel level, Vec3 pos) {
         BlockPos.MutableBlockPos cursor = BlockPos.containing(pos).mutable();
+        level.getChunk(cursor.getX() >> 4, cursor.getZ() >> 4);
         int floor = Math.max(level.getMinBuildHeight(), cursor.getY() - 512);
         for (; cursor.getY() >= floor; cursor.move(0, -1, 0)) {
             if (!level.isLoaded(cursor)) {
@@ -135,6 +137,7 @@ public final class NukeEffects {
     public static int clearAll(MinecraftServer server) {
         int count = ACTIVE.size();
         ACTIVE.clear();
+        LINGERING.clear();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PacketDistributor.sendToPlayer(player, new NukeClearPayload());
         }
@@ -160,6 +163,10 @@ public final class NukeEffects {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
+        LINGERING.removeIf(destruction -> {
+            destruction.tick(Double.POSITIVE_INFINITY);
+            return destruction.done();
+        });
         if (ACTIVE.isEmpty()) {
             return;
         }
@@ -174,6 +181,9 @@ public final class NukeEffects {
             long age = level.getGameTime() - detonation.startTick;
             if (age > detonation.lifetimeTicks) {
                 it.remove();
+                if (detonation.destruction != null && !detonation.destruction.done()) {
+                    LINGERING.add(detonation.destruction);
+                }
                 continue;
             }
             double seconds = age / 20.0D;
@@ -185,7 +195,7 @@ public final class NukeEffects {
             if (front < reach(detonation) + 8.0D) {
                 strikeEntities(level, detonation, front);
             }
-            if (detonation.destruction != null && !detonation.destruction.finished()) {
+            if (detonation.destruction != null && !detonation.destruction.done()) {
                 detonation.destruction.tick(front);
             }
         }
@@ -214,8 +224,44 @@ public final class NukeEffects {
         if (from.distanceToSqr(to) < 4.0D) {
             return true;
         }
+        if (!loadedAlong(level, from, to)) {
+            return true;
+        }
         HitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, entity));
         return hit.getType() == HitResult.Type.MISS;
+    }
+
+    private static boolean loadedAlong(ServerLevel level, Vec3 from, Vec3 to) {
+        double x0 = from.x / 16.0D;
+        double z0 = from.z / 16.0D;
+        double dx = to.x / 16.0D - x0;
+        double dz = to.z / 16.0D - z0;
+        int cx = Mth.floor(x0);
+        int cz = Mth.floor(z0);
+        int endX = Mth.floor(to.x / 16.0D);
+        int endZ = Mth.floor(to.z / 16.0D);
+        int stepX = dx > 0.0D ? 1 : -1;
+        int stepZ = dz > 0.0D ? 1 : -1;
+        double deltaX = dx == 0.0D ? Double.POSITIVE_INFINITY : Math.abs(1.0D / dx);
+        double deltaZ = dz == 0.0D ? Double.POSITIVE_INFINITY : Math.abs(1.0D / dz);
+        double nextX = dx == 0.0D ? Double.POSITIVE_INFINITY : (dx > 0.0D ? cx + 1 - x0 : x0 - cx) * deltaX;
+        double nextZ = dz == 0.0D ? Double.POSITIVE_INFINITY : (dz > 0.0D ? cz + 1 - z0 : z0 - cz) * deltaZ;
+        for (int i = 0; i < 1024; i++) {
+            if (!level.hasChunk(cx, cz)) {
+                return false;
+            }
+            if (cx == endX && cz == endZ) {
+                return true;
+            }
+            if (nextX < nextZ) {
+                cx += stepX;
+                nextX += deltaX;
+            } else {
+                cz += stepZ;
+                nextZ += deltaZ;
+            }
+        }
+        return true;
     }
 
     private static void strikeEntities(ServerLevel level, Detonation detonation, double front) {
@@ -282,12 +328,14 @@ public final class NukeEffects {
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) {
             ACTIVE.values().removeIf(detonation -> detonation.dimension == level.dimension());
+            LINGERING.removeIf(destruction -> destruction.level() == level);
         }
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         ACTIVE.clear();
+        LINGERING.clear();
         nextId = 1;
     }
 }

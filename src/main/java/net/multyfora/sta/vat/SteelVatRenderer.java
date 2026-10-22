@@ -19,6 +19,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 public class SteelVatRenderer extends SafeBlockEntityRenderer<SteelVatBlockEntity> {
 
+    private static final float WALL_INSET = 1 / 128F;
+
     public SteelVatRenderer(BlockEntityRendererProvider.Context context) {
     }
 
@@ -55,6 +57,26 @@ public class SteelVatRenderer extends SafeBlockEntityRenderer<SteelVatBlockEntit
             int reach = radius - Math.abs(dz);
             FluidRenderHelper.renderStillTiledFace(facing, -reach, dz, reach + 1, dz + 1, surface, builder, ms,
                     surfaceLight, color, sprite);
+        }
+
+        float bottom = gas ? surface : 1.0F;
+        float top = gas ? height : surface;
+        if (top - bottom <= 0) {
+            return;
+        }
+        for (int dz = -radius; dz <= radius; dz++) {
+            int reach = radius - Math.abs(dz);
+            FluidRenderHelper.renderStillTiledFace(Direction.WEST, dz, bottom, dz + 1, top, -reach + WALL_INSET,
+                    builder, ms, surfaceLight, color, sprite);
+            FluidRenderHelper.renderStillTiledFace(Direction.EAST, dz, bottom, dz + 1, top, reach + 1 - WALL_INSET,
+                    builder, ms, surfaceLight, color, sprite);
+        }
+        for (int dx = -radius; dx <= radius; dx++) {
+            int reach = radius - Math.abs(dx);
+            FluidRenderHelper.renderStillTiledFace(Direction.NORTH, dx, bottom, dx + 1, top, -reach + WALL_INSET,
+                    builder, ms, surfaceLight, color, sprite);
+            FluidRenderHelper.renderStillTiledFace(Direction.SOUTH, dx, bottom, dx + 1, top, reach + 1 - WALL_INSET,
+                    builder, ms, surfaceLight, color, sprite);
         }
     }
 }

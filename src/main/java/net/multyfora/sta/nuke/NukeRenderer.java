@@ -2,7 +2,9 @@ package net.multyfora.sta.nuke;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
@@ -14,6 +16,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL33;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -31,6 +34,7 @@ import net.multyfora.sta.StaClientConfig;
 import net.multyfora.sta.particle.BurstRenderTypes;
 
 import net.minecraft.client.Camera;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -50,6 +54,8 @@ public final class NukeRenderer {
     private static final int NOISE_UNIT = 10;
     private static final int LIGHT_UNIT = 11;
     private static final int GL_RGBA16F = 0x881A;
+    private static final int GL_R32F = 0x822E;
+    private static final int GL_RED = 0x1903;
     private static final int GL_FLOAT = 0x1406;
     private static final int IDLE_FRAMES_BEFORE_RELEASE = 600;
     private static final double PROXY_RADIUS = 62.0D * NukeScale.CLOUD;
@@ -58,6 +64,10 @@ public final class NukeRenderer {
     private static final float EMISSION = 160.0F;
     private static final double MAX_FIRE_RADIANCE = 2500.0D;
     private static final float[] BLOOM = { 0.055F, 0.05F, 0.045F, 0.04F };
+    private static final double TOON_FIRE_RADIANCE = 30.0D;
+    private static final float TOON_AIR_SCATTER = 0.0006F;
+    private static final float[] TOON_BLOOM = { 0.16F, 0.15F, 0.14F, 0.13F };
+    private static final float TOON_ART_PIXEL = 0.95F;
 
     @Nullable
     private static ShaderInstance volumeShader;
@@ -69,6 +79,8 @@ public final class NukeRenderer {
     private static ShaderInstance lightShader;
     @Nullable
     private static ShaderInstance toonShader;
+    @Nullable
+    private static ShaderInstance depthShader;
     private static int lightGrid;
     private static int lightFramebuffer;
     private static int gridX;
@@ -83,10 +95,15 @@ public final class NukeRenderer {
     @Nullable
     private static TextureTarget sceneCopy;
     @Nullable
+    private static TextureTarget sceneDepth;
+    @Nullable
     private static TextureTarget volumeTarget;
     private static final TextureTarget[] BLOOM_A = new TextureTarget[4];
     private static final TextureTarget[] BLOOM_B = new TextureTarget[4];
     private static int idleFrames;
+    private static final Map<Integer, int[]> SAMPLER_LOCATIONS = new HashMap<>();
+    @Nullable
+    private static BakeKey lastBake;
 
     private record Visible(NukeClient.Blast blast, double age, Vec3 rel, double distance) {
     }
@@ -95,16 +112,21 @@ public final class NukeRenderer {
     }
 
     private record Tier(boolean toon, float resolution, int gridX, int gridY, int gridZ, float stepScale,
-            int maxSteps, int localSteps, boolean detail, int bloomLevels, int raySamples) {
+            int maxSteps, int localSteps, boolean detail, int bloomLevels, int raySamples, int dustSteps,
+            int shadowTaps) {
 
         static Tier of(StaClientConfig.Quality quality) {
             return switch (quality) {
-                case LOW -> new Tier(true, 1.0F, 0, 0, 0, 0.0F, 0, 0, false, 2, 0);
-                case MEDIUM -> new Tier(false, 0.6F, 112, 144, 112, 2.4F, 400, 2, false, 3, 20);
-                case HIGH -> new Tier(false, 1.0F, 184, 192, 184, 1.9F, 650, 4, true, 4, 32);
-                case CINEMATIC -> new Tier(false, 1.0F, 232, 232, 232, 1.5F, 950, 6, true, 4, 48);
+                case LOW -> new Tier(true, 1.0F, 0, 0, 0, 0.0F, 0, 0, false, 2, 0, 40, 0);
+                case MEDIUM -> new Tier(false, 0.6F, 112, 144, 112, 2.4F, 400, 2, false, 3, 20, 96, 4);
+                case HIGH -> new Tier(false, 1.0F, 184, 192, 184, 1.9F, 650, 4, true, 4, 32, 144, 8);
+                case CINEMATIC -> new Tier(false, 1.0F, 232, 232, 232, 1.5F, 950, 6, true, 4, 48, 192, 8);
             };
         }
+    }
+
+    private record BakeKey(int blast, double age, float lightX, float lightY, float lightZ, int gridX, int gridY,
+            int gridZ) {
     }
 
     private static final List<Visible> VISIBLE = new ArrayList<>();
@@ -118,11 +140,15 @@ public final class NukeRenderer {
         compositeShader = null;
         lightShader = null;
         toonShader = null;
+        depthShader = null;
+        SAMPLER_LOCATIONS.clear();
+        lastBake = null;
         load(event, "sta_nuke_toon", DefaultVertexFormat.POSITION, loaded -> toonShader = loaded);
         load(event, "sta_nuke_light", DefaultVertexFormat.POSITION, loaded -> lightShader = loaded);
         load(event, "sta_nuke_volume", DefaultVertexFormat.POSITION, loaded -> volumeShader = loaded);
         load(event, "sta_cherenkov_blur", DefaultVertexFormat.POSITION, loaded -> blurShader = loaded);
         load(event, "sta_nuke_composite", DefaultVertexFormat.POSITION, loaded -> compositeShader = loaded);
+        load(event, "sta_nuke_depth", DefaultVertexFormat.POSITION, loaded -> depthShader = loaded);
     }
 
     private static void load(RegisterShadersEvent event, String name, VertexFormat format,
@@ -139,6 +165,14 @@ public final class NukeRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             return;
         }
+        try {
+            render(event);
+        } finally {
+            NukeLodDepth.endFrame();
+        }
+    }
+
+    private static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (NukeClient.isEmpty() || level == null) {
@@ -148,9 +182,8 @@ public final class NukeRenderer {
             return;
         }
         Tier tier = Tier.of(StaClientConfig.nukeQuality());
-        if (blurShader == null || compositeShader == null
-                || (tier.toon() ? toonShader == null : volumeShader == null || lightShader == null)
-                || BurstRenderTypes.isExternalShaderPackActive()) {
+        if (blurShader == null || compositeShader == null || depthShader == null
+                || (tier.toon() ? toonShader == null : volumeShader == null || lightShader == null)) {
             return;
         }
         RenderTarget main = mc.getMainRenderTarget();
@@ -181,10 +214,12 @@ public final class NukeRenderer {
         int framebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
 
         copyScene(main, framebuffer);
+        resetSamplerObjects();
+        mergeDepth(main, projection);
         bindVolumes(noise, tier.toon() ? 0 : lightGrid);
         drawVolumes(modelView, projection, camera, light, tier);
         drawBloom(tier);
-        composite(main, framebuffer, primary, viewProj, camera, light, now, tier);
+        composite(main, framebuffer, primary, viewProj, projection, camera, light, tier);
         bindVolumes(0, 0);
         restoreState();
     }
@@ -217,8 +252,46 @@ public final class NukeRenderer {
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, sceneCopy.frameBufferId);
         GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, sceneCopy.width, sceneCopy.height,
-                GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, GL11.GL_NEAREST);
+                GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, framebuffer);
+    }
+
+    private static void resetSamplerObjects() {
+        for (int unit = 0; unit < 8; unit++) {
+            GL33.glBindSampler(unit, 0);
+        }
+        GL33.glBindSampler(NOISE_UNIT, 0);
+        GL33.glBindSampler(LIGHT_UNIT, 0);
+    }
+
+    private static void mergeDepth(RenderTarget main, Matrix4f projection) {
+        boolean shaderPack = BurstRenderTypes.isExternalShaderPackActive();
+        NukeLodDepth.Source dh = NukeLodDepth.distantHorizons(shaderPack);
+        NukeLodDepth.Source voxy = NukeLodDepth.voxy();
+
+        sceneDepth.bindWrite(true);
+        RenderSystem.disableBlend();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        ShaderInstance shader = depthShader;
+        RenderSystem.setShader(() -> shader);
+        RenderSystem.setShaderTexture(0, main.getDepthTextureId());
+        RenderSystem.setShaderTexture(1, dh == null ? 0 : dh.texture());
+        RenderSystem.setShaderTexture(2, voxy == null ? 0 : voxy.texture());
+        shader.safeGetUniform("McInvProj").set(new Matrix4f(projection).invert());
+        if (dh != null) {
+            shader.safeGetUniform("DhInvProj").set(dh.inverseProjection());
+            shader.safeGetUniform("DhParams").set(1.0F, dh.ndcScale(), dh.ndcBias(), dh.skyDepth());
+        } else {
+            shader.safeGetUniform("DhParams").set(0.0F, 2.0F, -1.0F, 1.0F);
+        }
+        if (voxy != null) {
+            shader.safeGetUniform("VoxyInvProj").set(voxy.inverseProjection());
+        }
+        shader.safeGetUniform("VoxyActive").set(voxy != null ? 1.0F : 0.0F);
+        setSamplers(shader);
+        drawScreenQuad(shader);
     }
 
     private static void drawVolumes(Matrix4f modelView, Matrix4f projection, Camera camera, Light light, Tier tier) {
@@ -235,6 +308,12 @@ public final class NukeRenderer {
     }
 
     private static void bakeLight(Visible visible, Light light) {
+        BakeKey key = new BakeKey(visible.blast().id, visible.age(), light.dir().x(), light.dir().y(),
+                light.dir().z(), gridX, gridY, gridZ);
+        if (VISIBLE.size() == 1 && key.equals(lastBake)) {
+            return;
+        }
+        lastBake = key;
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, lightFramebuffer);
         RenderSystem.viewport(0, 0, gridX, gridY);
         RenderSystem.disableBlend();
@@ -273,7 +352,7 @@ public final class NukeRenderer {
         GL11.glCullFace(GL11.GL_FRONT);
 
         RenderSystem.setShader(() -> shader);
-        RenderSystem.setShaderTexture(0, sceneCopy.getDepthTextureId());
+        RenderSystem.setShaderTexture(0, sceneDepth.getColorTextureId());
         Vector3f forward = camera.getLookVector();
         float pixelAngle = 2.0F / (projection.m11() * volumeTarget.height);
         Vec3 cam = camera.getPosition();
@@ -305,9 +384,11 @@ public final class NukeRenderer {
     }
 
     private static void setCloudBand(ShaderInstance shader, Vec3 cam) {
-        ClientLevel level = Minecraft.getInstance().level;
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
         float cloudY = level == null ? Float.NaN : level.effects().getCloudHeight();
-        if (Float.isNaN(cloudY)) {
+        if (Float.isNaN(cloudY) || mc.options.getCloudsType() == CloudStatus.OFF
+                || BurstRenderTypes.isExternalShaderPackActive()) {
             shader.safeGetUniform("CloudBand").set(0.0F, 0.0F);
         } else {
             shader.safeGetUniform("CloudBand").set((float) (cloudY - 0.5D - cam.y), (float) (cloudY + 4.5D - cam.y));
@@ -354,7 +435,7 @@ public final class NukeRenderer {
     }
 
     private static void composite(RenderTarget main, int framebuffer, Visible primary, Matrix4f viewProj,
-            Camera camera, Light light, double now, Tier tier) {
+            Matrix4f projection, Camera camera, Light light, Tier tier) {
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, framebuffer);
         RenderSystem.viewport(0, 0, main.width, main.height);
         RenderSystem.disableBlend();
@@ -365,7 +446,7 @@ public final class NukeRenderer {
         ShaderInstance shader = compositeShader;
         RenderSystem.setShader(() -> shader);
         RenderSystem.setShaderTexture(0, sceneCopy.getColorTextureId());
-        RenderSystem.setShaderTexture(1, sceneCopy.getDepthTextureId());
+        RenderSystem.setShaderTexture(1, sceneDepth.getColorTextureId());
         RenderSystem.setShaderTexture(2, volumeTarget.getColorTextureId());
         for (int i = 0; i < BLOOM_A.length; i++) {
             RenderSystem.setShaderTexture(3 + i, BLOOM_A[i].getColorTextureId());
@@ -380,6 +461,8 @@ public final class NukeRenderer {
         setGrid(shader, blast);
         shader.safeGetUniform("InvViewProj").set(new Matrix4f(viewProj).invert());
         shader.safeGetUniform("ScreenSize").set((float) main.width, (float) main.height);
+        Vector3f forward = camera.getLookVector();
+        shader.safeGetUniform("CamForward").set(forward.x(), forward.y(), forward.z());
         setCloudBand(shader, camera.getPosition());
 
         double fireballW = 1.0D - smoothstep(0.9D, 6.0D, tau);
@@ -392,13 +475,13 @@ public final class NukeRenderer {
         float[] colour = NukeClient.blackbody(kelvin);
         double hidden = 1.0D - 0.55D * smoothstep(1.5D, 14.0D, tau);
         float radiance = (float) Math.min(NukeClient.glow(kelvin) * EMISSION * hidden * NukeClient.pulse(age),
-                MAX_FIRE_RADIANCE);
+                tier.toon() ? TOON_FIRE_RADIANCE : MAX_FIRE_RADIANCE);
         Vec3 fire = rel.add(0.0D, rise * s, 0.0D);
         double fireRadius = s * Math.max(0.3D, Mth.lerp(fireballW, tube * 0.8D, fireball));
         shader.safeGetUniform("FirePos").set((float) fire.x, (float) fire.y, (float) fire.z);
         shader.safeGetUniform("FireRadiance").set(colour[0] * radiance, colour[1] * radiance, colour[2] * radiance);
         shader.safeGetUniform("FireRadius").set((float) fireRadius);
-        shader.safeGetUniform("AirScatter").set(0.00025F);
+        shader.safeGetUniform("AirScatter").set(tier.toon() ? TOON_AIR_SCATTER : 0.00025F);
 
         double shock = NukeScale.shockRadius(blast.power, age);
         double lens = 0.9D / (1.0D + Math.pow(shock / (30.0D * s), 1.6D)) * smoothstep(0.0D, 0.04D, age);
@@ -409,9 +492,15 @@ public final class NukeRenderer {
         shader.safeGetUniform("HazeStrength").set((float) (smoothstep(0.0D, 0.3D, tau) * (1.0D - smoothstep(8.0D, 40.0D, tau))));
         float shadows = tier.toon() ? 0.0F : (float) (light.day() * smoothstep(5.0D, 16.0D, tau) * 0.9D);
         shader.safeGetUniform("ShadowStrength").set(shadows);
+        shader.safeGetUniform("ShadowTaps").set((float) tier.shadowTaps());
+        shader.safeGetUniform("DustSteps").set((float) tier.dustSteps());
+        shader.safeGetUniform("Toon").set(tier.toon() ? 1.0F : 0.0F);
+        float pixelAngle = 2.0F / (projection.m11() * main.height);
+        double artDistance = Math.max(fire.length() / s, 10.0D);
+        shader.safeGetUniform("ToonPixel").set((float) Math.max(TOON_ART_PIXEL / artDistance / pixelAngle, 2.0D));
 
         double fireLuminance = (0.2D * colour[0] + 0.7D * colour[1] + 0.1D * colour[2]) * radiance;
-        eye(shader, blast, age, rel, camera, burstScreen, fireball * s, fire, fireRadius, fireLuminance);
+        eye(shader, blast, age, rel, camera, burstScreen, fireball * s, fire, fireRadius, fireLuminance, tier.toon());
         shader.safeGetUniform("Aberration").set(NukeCamera.jolt);
 
         Vector3f sunScreen = project(viewProj, new Vec3(light.dir().x() * 1000.0D, light.dir().y() * 1000.0D,
@@ -423,9 +512,10 @@ public final class NukeRenderer {
         shader.safeGetUniform("SunScreen").set(sunScreen.x(), sunScreen.y(), sunScreen.z() > 0.0F ? 1.0F : 0.0F);
         shader.safeGetUniform("GodRays").set(tier.raySamples() > 0 ? shafts : 0.0F);
         shader.safeGetUniform("RaySamples").set((float) tier.raySamples());
+        float[] strengths = tier.toon() ? TOON_BLOOM : BLOOM;
         float[] bloom = new float[BLOOM.length];
         for (int i = 0; i < tier.bloomLevels(); i++) {
-            bloom[i] = BLOOM[i];
+            bloom[i] = strengths[i];
         }
         shader.safeGetUniform("BloomStrength").set(bloom[0], bloom[1], bloom[2], bloom[3]);
 
@@ -434,7 +524,8 @@ public final class NukeRenderer {
     }
 
     private static void eye(ShaderInstance shader, NukeClient.Blast blast, double age, Vec3 rel, Camera camera,
-            Vector3f burstScreen, double fireballRadius, Vec3 fire, double fireRadius, double fireLuminance) {
+            Vector3f burstScreen, double fireballRadius, Vec3 fire, double fireRadius, double fireLuminance,
+            boolean toon) {
         double distance = Math.max(rel.length(), 1.0D);
         Vector3f look = camera.getLookVector();
         double facing = (look.x() * rel.x + look.y() * rel.y + look.z() * rel.z) / distance;
@@ -444,10 +535,23 @@ public final class NukeRenderer {
         blast.flashSeen = (float) Math.max(blast.flashSeen, flash);
         float early = (float) smoothstep(0.03D, 0.12D, age);
         double spike = Math.exp(-Math.max(age, 0.0D) / 0.07D) * view * reach;
-        shader.safeGetUniform("Flash").set((float) (flash * 0.12D + spike * 1.6D));
         shader.safeGetUniform("FlashColour").set(Mth.lerp(early, 0.82F, 1.0F), Mth.lerp(early, 0.86F, 0.94F),
                 Mth.lerp(early, 1.0F, 0.84F));
+        if (toon) {
+            shader.safeGetUniform("Flash").set((float) (flash * 2.4D));
+            double adapt = blast.flashSeen * smoothstep(0.0D, 0.25D, age) * Math.exp(-Math.max(age - 0.4D, 0.0D) / 3.2D);
+            shader.safeGetUniform("Exposure").set((float) (1.0D / (1.0D + 1.4D * adapt)));
+            blast.adapt = 0.0D;
+            blast.adaptNanos = 0L;
+        } else {
+            shader.safeGetUniform("Flash").set((float) (flash * 0.12D + spike * 1.6D));
+            adapt(shader, blast, view, fire, fireRadius, fireLuminance);
+        }
+        afterimage(shader, blast, age, burstScreen, fireballRadius, distance);
+    }
 
+    private static void adapt(ShaderInstance shader, NukeClient.Blast blast, double view, Vec3 fire, double fireRadius,
+            double fireLuminance) {
         double r2 = fireRadius * fireRadius;
         double illuminance = fireLuminance * r2 / (fire.lengthSqr() + r2);
         double halfFov = Math.tan(Math.toRadians(Minecraft.getInstance().options.fov().get()) * 0.5D);
@@ -459,7 +563,10 @@ public final class NukeRenderer {
         double rate = target > blast.adapt ? 0.3D : 2.2D;
         blast.adapt += (target - blast.adapt) * (1.0D - Math.exp(-dt / rate));
         shader.safeGetUniform("Exposure").set((float) (1.0D / (1.0D + blast.adapt)));
+    }
 
+    private static void afterimage(ShaderInstance shader, NukeClient.Blast blast, double age, Vector3f burstScreen,
+            double fireballRadius, double distance) {
         if (!blast.afterimageCaptured && age > 0.28D) {
             blast.afterimageCaptured = true;
             boolean onScreen = burstScreen.z() > 0.0F && burstScreen.x() > -0.1F && burstScreen.x() < 1.1F
@@ -530,13 +637,13 @@ public final class NukeRenderer {
 
     private static void setSamplers(ShaderInstance shader) {
         shader.apply();
-        int noise = Uniform.glGetUniformLocation(shader.getId(), "NoiseVol");
-        if (noise >= 0) {
-            Uniform.uploadInteger(noise, NOISE_UNIT);
+        int[] locations = SAMPLER_LOCATIONS.computeIfAbsent(shader.getId(), id -> new int[] {
+                Uniform.glGetUniformLocation(id, "NoiseVol"), Uniform.glGetUniformLocation(id, "LightVol") });
+        if (locations[0] >= 0) {
+            Uniform.uploadInteger(locations[0], NOISE_UNIT);
         }
-        int light = Uniform.glGetUniformLocation(shader.getId(), "LightVol");
-        if (light >= 0) {
-            Uniform.uploadInteger(light, LIGHT_UNIT);
+        if (locations[1] >= 0) {
+            Uniform.uploadInteger(locations[1], LIGHT_UNIT);
         }
     }
 
@@ -563,14 +670,12 @@ public final class NukeRenderer {
         int volumeWidth = Math.max(1, Math.round(width * tier.resolution()));
         int volumeHeight = Math.max(1, Math.round(height * tier.resolution()));
         if (sceneCopy == null || sceneCopy.width != width || sceneCopy.height != height
-                || volumeTarget.width != volumeWidth || volumeTarget.height != volumeHeight
-                || sceneCopy.isStencilEnabled() != main.isStencilEnabled()) {
+                || volumeTarget.width != volumeWidth || volumeTarget.height != volumeHeight) {
             releaseTargets();
-            sceneCopy = new TextureTarget(width, height, true, Minecraft.ON_OSX);
-            if (main.isStencilEnabled()) {
-                sceneCopy.enableStencil();
-            }
+            sceneCopy = new TextureTarget(width, height, false, Minecraft.ON_OSX);
             sceneCopy.setFilterMode(GL11.GL_LINEAR);
+            sceneDepth = new FloatTarget(width, height, GL_R32F, GL_RED);
+            sceneDepth.setFilterMode(GL11.GL_NEAREST);
             volumeTarget = new FloatTarget(volumeWidth, volumeHeight);
             int w = volumeWidth;
             int h = volumeHeight;
@@ -581,7 +686,8 @@ public final class NukeRenderer {
                 BLOOM_B[i] = new FloatTarget(w, h);
             }
         }
-        if (!tier.toon() && (gridX != tier.gridX() || gridY != tier.gridY() || gridZ != tier.gridZ())) {
+        if (tier.toon() ? lightGrid != 0
+                : gridX != tier.gridX() || gridY != tier.gridY() || gridZ != tier.gridZ()) {
             releaseGrid();
         }
         if (!tier.toon() && lightGrid == 0) {
@@ -612,9 +718,17 @@ public final class NukeRenderer {
     private static final class FloatTarget extends TextureTarget {
 
         private boolean ready;
+        private int internalFormat;
+        private int format;
 
         FloatTarget(int width, int height) {
+            this(width, height, GL_RGBA16F, GL11.GL_RGBA);
+        }
+
+        FloatTarget(int width, int height, int internalFormat, int format) {
             super(width, height, false, Minecraft.ON_OSX);
+            this.internalFormat = internalFormat;
+            this.format = format;
             ready = true;
             specifyColour(width, height);
             setFilterMode(GL11.GL_LINEAR);
@@ -630,7 +744,7 @@ public final class NukeRenderer {
 
         private void specifyColour(int width, int height) {
             GlStateManager._bindTexture(getColorTextureId());
-            GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL11.GL_RGBA, GL_FLOAT, null);
+            GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_FLOAT, null);
             GlStateManager._bindTexture(0);
             checkStatus();
             clear(Minecraft.ON_OSX);
@@ -644,6 +758,9 @@ public final class NukeRenderer {
         if (volumeTarget != null) {
             volumeTarget.destroyBuffers();
         }
+        if (sceneDepth != null) {
+            sceneDepth.destroyBuffers();
+        }
         for (int i = 0; i < BLOOM_A.length; i++) {
             if (BLOOM_A[i] != null) {
                 BLOOM_A[i].destroyBuffers();
@@ -653,12 +770,14 @@ public final class NukeRenderer {
             BLOOM_B[i] = null;
         }
         sceneCopy = null;
+        sceneDepth = null;
         volumeTarget = null;
         releaseGrid();
         idleFrames = 0;
     }
 
     private static void releaseGrid() {
+        lastBake = null;
         if (lightGrid != 0) {
             GlStateManager._deleteTexture(lightGrid);
             GlStateManager._glDeleteFramebuffers(lightFramebuffer);

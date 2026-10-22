@@ -32,6 +32,17 @@ repositories {
         name = 'JEI'
         url = 'https://maven.blamejared.com/'
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 base {
@@ -110,6 +121,8 @@ dependencies {
     implementation "com.simibubi.create:create-1.21.1:${create_version}"
 
     localRuntime "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+
+    compileOnly "maven.modrinth:distanthorizonsapi:${dh_api_version}"
 
     compileOnly "net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7"
     annotationProcessor "net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7"
