@@ -13,12 +13,17 @@ uniform sampler3D NoiseVol;
 uniform sampler3D LightVol;
 uniform vec3 GridMin;
 uniform vec3 GridMax;
+uniform float ShockR;
 
 const float PI = 3.14159265;
 const float G = 1.7;
 const float BILLOW_TILE = 10.0;
 const float MEDIUM_TILE = 4.2;
 const float DETAIL_TILE = 1.9;
+const float LOBE_TILE = 26.0;
+const float RISE = 62.0 * G;
+const float RISE_T = 36.0;
+const float RISE_K = 1.05;
 
 struct Cloud {
     float ground;
@@ -39,10 +44,7 @@ struct Cloud {
     float surgeFade;
     float wilsonR;
     float wilsonDensity;
-    vec4 sheetY;
-    vec4 sheetR;
-    vec4 sheetT;
-    vec4 sheetDensity;
+    float stemFront;
     float coreT;
     float fade;
     float rollA;
@@ -51,6 +53,7 @@ struct Cloud {
     vec3 rollOffA;
     vec3 rollOffB;
     vec2 lean;
+    float stretch;
     float bound;
 };
 
@@ -81,8 +84,8 @@ float smin(float a, float b, float k) {
 }
 
 float coreTemperature(float tau) {
-    return 300.0 + 12000.0 * exp(-tau / 0.07) + 5200.0 * exp(-tau / 0.9) + 2600.0 * exp(-tau / 9.0)
-            + 700.0 * exp(-tau / 28.0);
+    return 300.0 + 12000.0 * exp(-tau / 0.07) + 5200.0 * exp(-tau / 0.9) + 2400.0 * exp(-tau / 13.0)
+            + 900.0 * exp(-tau / 40.0) + 500.0 * exp(-tau / 16.0);
 }
 
 vec3 blackbody(float kelvin) {
@@ -107,32 +110,33 @@ Cloud cloudAt(float tau) {
 
     c.fireball = 7.0 * pow(1.0 - exp(-tau / 0.11), 0.42);
     c.fireballW = 1.0 - smoothstep(0.9, 6.0, tau);
-    float rise = 25.0 * G * (1.0 - exp(-pow(tau / 16.0, 1.4)));
+    float rise = RISE * (1.0 - exp(-pow(max(tau - 2.6, 0.0) / RISE_T, RISE_K)));
     c.H = rise + surface * 1.2 * smoothstep(0.3, 3.0, tau);
 
-    float spread = max(tau - 34.0, 0.0);
-    c.Rm = mix(2.0, (3.0 + 6.8 * (1.0 - exp(-tau / 13.0))) * G, smoothstep(0.6, 6.0, tau)) + 0.08 * G * spread;
-    c.rm = mix(c.fireball * 0.85, (4.3 + 2.7 * (1.0 - exp(-tau / 11.0))) * G, smoothstep(0.6, 6.0, tau))
-            + 0.015 * G * spread;
-    c.squash = 1.0 - 0.18 * smoothstep(4.0, 30.0, tau) - 0.25 * smoothstep(30.0, 150.0, tau);
+    float spread = max(tau - 50.0, 0.0);
+    c.Rm = mix(2.0, (3.0 + 13.5 * (1.0 - exp(-tau / 26.0))) * G, smoothstep(0.6, 7.0, tau)) + 0.14 * G * spread;
+    c.rm = mix(c.fireball * 0.85, (4.3 + 2.2 * (1.0 - exp(-tau / 18.0))) * G, smoothstep(0.6, 7.0, tau))
+            + 0.01 * G * spread;
+    c.squash = 1.0 - 0.25 * smoothstep(4.0, 45.0, tau) - 0.3 * smoothstep(40.0, 120.0, tau);
 
     c.fade = 1.0 - smoothstep(70.0, 150.0, tau);
     c.capDensity = c.fade;
     c.coreT = coreTemperature(tau);
 
     float capBottom = c.H - c.rm * 0.75 * c.squash;
-    c.stemTop = c.ground + (capBottom + c.rm * 0.5 - c.ground) * smoothstep(0.8, 7.5 + height * 0.15, tau);
-    c.stemR = (0.55 + 2.3 * (1.0 - exp(-tau / 9.0))) * G * mix(0.55, 1.0, dusty) + 0.012 * G * spread;
+    c.stemTop = c.ground + (capBottom + c.rm * 0.9 - c.ground) * smoothstep(0.8, 7.5 + height * 0.15, tau);
+    c.stemR = (0.55 + 2.9 * (1.0 - exp(-tau / 12.0))) * G * mix(0.55, 1.0, dusty) + 0.012 * G * spread;
     c.stemFade = 1.0 - smoothstep(55.0, 140.0, tau);
-    c.stemDensity = smoothstep(0.8, 3.0, tau) * mix(0.25, 0.85, dusty) * c.stemFade;
+    c.stemDensity = smoothstep(1.5, 6.0, tau) * mix(0.25, 0.85, dusty) * c.stemFade;
+    c.stemFront = c.ground + (c.stemTop - c.ground + 4.0) * smoothstep(1.0, 11.0, tau);
 
-    c.surgeR = 15.0 * (1.0 - exp(-tau / 2.2)) + 9.0 * (1.0 - exp(-tau / 30.0));
-    c.surgeTube = 0.6 + 3.4 * (1.0 - exp(-tau / 6.0)) + 0.01 * tau;
-    c.surgeFade = 1.0 - smoothstep(30.0, 110.0, tau);
-    c.surgeDensity = surface * smoothstep(0.15, 1.2, tau) * c.surgeFade * 0.5;
+    c.surgeR = 16.0 * (1.0 - exp(-tau / 1.6)) + 12.0 * (1.0 - exp(-tau / 35.0));
+    c.surgeTube = 0.8 + 2.6 * (1.0 - exp(-tau / 1.6)) + 2.2 * (1.0 - exp(-tau / 12.0)) + 0.015 * tau;
+    c.surgeFade = 1.0 - smoothstep(60.0, 150.0, tau);
+    c.surgeDensity = surface * smoothstep(0.15, 1.2, tau) * c.surgeFade * 0.65;
 
-    c.wilsonR = 13.0 + 6.0 * smoothstep(0.1, 2.5, Seconds / Scale);
-    c.wilsonDensity = smoothstep(0.15, 0.45, Seconds) * (1.0 - smoothstep(0.9, 2.6, Seconds)) * 0.22;
+    c.wilsonR = 12.0 + 7.0 * smoothstep(0.1, 2.5, Seconds / Scale);
+    c.wilsonDensity = smoothstep(0.3, 0.7, Seconds) * (1.0 - smoothstep(1.4, 3.0, Seconds)) * 0.09;
 
     const float PERIOD = 7.0;
     const float ROLL = 0.2;
@@ -144,32 +148,24 @@ Cloud cloudAt(float tau) {
     c.rollOffA = hash31(floor(pa) + Seed) * 37.0;
     c.rollOffB = hash31(floor(pb) + Seed + 17.0) * 37.0;
 
-    const float RISE = 25.0 * G;
-    float capReach = height + 0.85 * 7.0 * G;
-    for (int k = 0; k < 4; k++) {
-        float altitude = (0.42 + 0.235 * float(k)) * RISE;
-        float need = altitude - capReach;
-        float formed = 1e4;
-        if (need <= 0.0) {
-            formed = 1.5;
-        } else if (need < RISE * 0.995) {
-            formed = 16.0 * pow(-log(1.0 - need / RISE), 1.0 / 1.4);
-        }
-        float age = tau - formed;
-        c.sheetY[k] = c.ground + altitude;
-        c.sheetR[k] = min((c.Rm + c.rm) * (1.15 + 0.2 * float(k)) * (1.0 + 0.006 * max(age, 0.0)), 52.0);
-        c.sheetT[k] = 0.4 + 0.12 * float(k);
-        c.sheetDensity[k] = smoothstep(-1.5, 2.5, age) * (1.0 - smoothstep(12.0, 38.0, age)) * c.fade
-                * mix(0.2, 0.36, dusty);
-    }
-
-    c.lean = Wind * smoothstep(10.0, 160.0, tau) * 0.02;
-    c.bound = max(c.fireball * 1.35, c.Rm + c.rm * 2.0) + 2.0;
+    c.lean = Wind * smoothstep(15.0, 130.0, tau) * 0.3 * c.H;
+    c.stretch = 0.45 * smoothstep(40.0, 150.0, tau);
+    c.bound = max(c.fireball * 1.35, c.Rm + c.rm * 2.2) + 3.0;
     return c;
 }
 
+vec2 shear(float y, Cloud c) {
+    float h = max(y - c.ground, 0.0) / max(c.H - c.ground, 1.0);
+    return c.lean * h * h;
+}
+
 vec3 leaned(vec3 q, Cloud c) {
-    q.xz -= c.lean * max(q.y - c.ground, 0.0);
+    q.xz -= shear(q.y, c);
+    float along = dot(q.xz, Wind);
+    if (along > 0.0 && c.stretch > 0.0) {
+        float s = c.stretch * smoothstep(c.H - c.rm * 2.0, c.H, q.y);
+        q.xz -= Wind * along * s / (1.0 + s);
+    }
     return q;
 }
 
@@ -184,8 +180,10 @@ float sdMain(vec3 p, Cloud c, out vec2 tube) {
     float rho = length(d.xz);
     tube = vec2(rho - c.Rm, d.y / c.squash);
     float torus = (length(tube) - c.rm) * c.squash;
-    float dome = sdEllipsoid(d - vec3(0.0, c.rm * 0.12 * c.squash, 0.0),
-            vec3(c.Rm + c.rm * 0.25, c.rm * 1.0 * c.squash, c.Rm + c.rm * 0.25));
+    float young = 1.0 - smoothstep(8.0, 40.0, Tau);
+    float domeR = mix(c.Rm + c.rm * 0.2, c.Rm * 0.8, young);
+    float dome = sdEllipsoid(d - vec3(0.0, c.rm * mix(0.22, 0.25, young) * c.squash, 0.0),
+            vec3(domeR, c.rm * mix(0.62, 0.87, young) * c.squash, domeR));
     float cap = smin(torus, dome, c.rm * 0.4);
     float sphere = length(d) - c.fireball;
     return mix(cap, sphere, c.fireballW);
@@ -193,9 +191,11 @@ float sdMain(vec3 p, Cloud c, out vec2 tube) {
 
 float stemRadius(float y, Cloud c) {
     float above = max(y - c.ground, 0.0);
-    float flare = 1.0 + 1.5 * exp(-above / 2.2);
-    float inflow = 1.0 + 0.6 * smoothstep(c.H - c.rm * 2.4, c.H - c.rm * 0.6, y);
-    return c.stemR * flare * inflow;
+    float h = saturate(above / max(c.stemTop - c.ground, 1.0));
+    float flare = 1.0 + 1.9 * exp(-above / 2.6);
+    float waist = (1.0 - 0.24 * sin(h * PI)) * (1.0 + 0.12 * sin(y * 0.31 + Seed) + 0.08 * sin(y * 0.73 + Seed * 2.0 - Tau * 0.2));
+    float funnel = 1.0 + 0.35 * smoothstep(c.H - c.rm * 2.8, c.H - c.rm * 0.6, y);
+    return c.stemR * flare * waist * funnel;
 }
 
 float sdStem(vec3 p, Cloud c) {
@@ -208,16 +208,13 @@ float sdSurge(vec3 p, Cloud c) {
     float a = atan(p.z, p.x);
     float wobble = 1.0 + 0.09 * sin(a * 3.0 + Seed) + 0.06 * sin(a * 7.0 + Seed * 2.3) + 0.04 * sin(a * 13.0 + Seed * 0.7);
     vec2 t = vec2(length(p.xz) - c.surgeR * wobble, (p.y - c.ground - c.surgeTube * 0.3) / 0.55);
-    return (length(t) - c.surgeTube) * 0.55;
-}
-
-float sdSheet(vec3 p, Cloud c, int k, float ragged) {
-    float r = c.sheetR[k] * (0.72 + 0.4 * ragged);
-    return sdEllipsoid(p - vec3(0.0, c.sheetY[k], 0.0), vec3(r, c.sheetT[k], r));
+    float ring = (length(t) - c.surgeTube) * 0.55;
+    float skirt = max(length(p.xz) - c.surgeR * wobble, p.y - c.ground - c.surgeTube * 0.55) * 0.55;
+    return smin(ring, skirt, c.surgeTube * 0.4);
 }
 
 float sdWilson(vec3 p, Cloud c) {
-    return abs(length(p - vec3(0.0, c.ground * 0.0, 0.0)) - c.wilsonR) - 1.1;
+    return abs(length(p) - c.wilsonR) - 2.6;
 }
 
 float cloudBound(vec3 q, Cloud c) {
@@ -237,12 +234,7 @@ float cloudBound(vec3 q, Cloud c) {
         d = min(d, sdSurge(p, c) - c.surgeTube * 0.85 - 0.5);
     }
     if (c.wilsonDensity > 0.0) {
-        d = min(d, sdWilson(p, c) - 0.8);
-    }
-    for (int k = 0; k < 4; k++) {
-        if (c.sheetDensity[k] > 0.0) {
-            d = min(d, sdSheet(p, c, k, 1.0) - c.sheetT[k] - 0.6);
-        }
+        d = min(d, sdWilson(p, c) - 1.0);
     }
     return max(d, c.ground - 0.5 - q.y);
 }
@@ -260,11 +252,43 @@ vec3 rollCoord(vec3 p, vec2 tube, float angle, Cloud c) {
     return vec3(dir.x * around, r.y * 1.15, dir.y * around);
 }
 
+float capFlat(vec3 p, vec2 tube, Cloud c) {
+    float under = smoothstep(0.1, -0.8, tube.y / max(c.rm, 0.01));
+    float axis = 1.0 - smoothstep(c.Rm * 0.35, c.Rm * 0.95, length(p.xz));
+    return max(under, axis) * (1.0 - c.fireballW);
+}
+
+vec3 capWarp(vec3 p, Cloud c) {
+    return (noiseAt(p * 0.35 + vec3(Seed * 0.37), BILLOW_TILE).rgb - 0.5) * 5.0 * (1.0 - c.fireballW);
+}
+
+float capMacro(vec3 p, Cloud c) {
+    vec2 tube;
+    float d = sdMain(p, c, tube);
+    vec3 w = capWarp(p, c) + c.rollOffA;
+    vec3 qa = rollCoord(p, tube, c.rollA, c) + w;
+    vec3 qp = p * 0.9 - vec3(0.0, Tau * 0.35, 0.0) + w;
+    float f = capFlat(p, tube, c);
+    float lobes = smoothstep(0.35, 0.85, mix(noiseAt(qa * 0.25 + 2.1, LOBE_TILE).g, noiseAt(qp * 0.25 + 2.1, LOBE_TILE).g, f));
+    float big = smoothstep(0.2, 0.8, mix(noiseAt(qa, BILLOW_TILE).r, noiseAt(qp, BILLOW_TILE).r, f));
+    return d - (lobes * 0.55 + big * 0.27 - 0.5) * c.rm * 1.2;
+}
+
+vec3 capNormal(vec3 p, Cloud c) {
+    const vec2 k = vec2(1.0, -1.0);
+    float e = c.rm * 0.14;
+    return normalize(k.xyy * capMacro(p + k.xyy * e, c) + k.yyx * capMacro(p + k.yyx * e, c)
+            + k.yxy * capMacro(p + k.yxy * e, c) + k.xxx * capMacro(p + k.xxx * e, c));
+}
+
 struct Medium {
     float sigma;
     vec3 albedo;
     vec3 emission;
     float heat;
+    float inner;
+    vec3 normal;
+    float capSigma;
 };
 
 void addMedium(inout Medium m, float density, float sigma, vec3 albedo) {
@@ -279,6 +303,9 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite) {
     m.albedo = vec3(0.0);
     m.emission = vec3(0.0);
     m.heat = 0.0;
+    m.inner = 0.0;
+    m.normal = vec3(0.0);
+    m.capSigma = 0.0;
     if (q.y < c.ground - 0.5) {
         return m;
     }
@@ -291,51 +318,77 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite) {
         float d = sdMain(p, c, tube);
         if (d < c.rm * 0.68 + 0.6) {
             vec3 boil = p * 1.3 + vec3(0.0, -tau * 2.2, 0.0) + vec3(Seed);
-            vec3 qa = mix(rollCoord(p, tube, c.rollA, c) + c.rollOffA, boil, c.fireballW);
-            vec3 qb = mix(rollCoord(p, tube, c.rollB, c) + c.rollOffB, boil * 1.07 + 9.1, c.fireballW);
-            float big = mix(noiseAt(qa, BILLOW_TILE).r, noiseAt(qb, BILLOW_TILE).r, c.rollBlend);
-            vec4 medium = mix(noiseAt(qa + 5.3, MEDIUM_TILE), noiseAt(qb + 5.3, MEDIUM_TILE), c.rollBlend);
-            float axial = (1.0 - smoothstep(c.Rm * 0.2, c.Rm * 0.65, length(p.xz))) * (1.0 - c.fireballW);
-            if (axial > 0.0) {
-                vec3 rising = p + vec3(0.0, -tau * 0.35, 0.0) + c.rollOffA;
-                big = mix(big, noiseAt(rising, BILLOW_TILE).r, axial);
-                medium = mix(medium, noiseAt(rising + 5.3, MEDIUM_TILE), axial);
+            vec3 warp = capWarp(p, c);
+            float flat_ = capFlat(p, tube, c);
+            vec3 plain = p * 0.9 - vec3(0.0, tau * 0.35, 0.0);
+            vec3 qa = mix(rollCoord(p, tube, c.rollA, c) + c.rollOffA, boil, c.fireballW) + warp;
+            vec3 qb = mix(rollCoord(p, tube, c.rollB, c) + c.rollOffB, boil * 1.07 + 9.1, c.fireballW) + warp;
+            vec3 qp = plain + c.rollOffA + warp;
+            float big = 0.0;
+            vec4 medium = vec4(0.0);
+            float lobes = 0.0;
+            if (flat_ < 0.999) {
+                big = mix(noiseAt(qa, BILLOW_TILE).r, noiseAt(qb, BILLOW_TILE).r, c.rollBlend);
+                medium = mix(noiseAt(qa + 5.3, MEDIUM_TILE), noiseAt(qb + 5.3, MEDIUM_TILE), c.rollBlend);
+                lobes = mix(noiseAt(qa * 0.25 + 2.1, LOBE_TILE).g, noiseAt(qb * 0.25 + 2.1, LOBE_TILE).g, c.rollBlend);
             }
-            float billow = big * 0.58 + medium.r * 0.3 + medium.g * 0.12;
-            float amp = mix(c.rm * 0.62, c.fireball * 0.16, c.fireballW);
-            float shaped = d - (billow - 0.5) * amp * 2.0;
+            if (flat_ > 0.001) {
+                big = mix(big, noiseAt(qp, BILLOW_TILE).r, flat_);
+                medium = mix(medium, noiseAt(qp + 5.3, MEDIUM_TILE), flat_);
+                lobes = mix(lobes, noiseAt(qp * 0.25 + 2.1, LOBE_TILE).g, flat_);
+            }
+            float billow = mix(big * 0.58 + medium.r * 0.3 + medium.g * 0.12,
+                    smoothstep(0.35, 0.85, lobes) * 0.55 + smoothstep(0.2, 0.8, big) * 0.27 + medium.r * 0.12 + medium.g * 0.06,
+                    1.0 - c.fireballW);
+            float amp = mix(c.rm * 0.6, c.fireball * 0.22, c.fireballW);
+            float crown = mix(1.0, 0.6, smoothstep(0.0, 1.0, tube.y / max(c.rm, 0.01)) * (1.0 - c.fireballW));
+            float shaped = d - (billow - 0.5) * amp * 2.0 * crown;
             float body = saturate(-shaped / mix(c.rm * 0.13, c.fireball * 0.05 + 0.05, c.fireballW));
             if (!lite && body > 0.0) {
                 vec4 fine = mix(noiseAt(qa * 1.0 + tau * 0.03, DETAIL_TILE), noiseAt(qb + tau * 0.03, DETAIL_TILE),
                         c.rollBlend);
+                fine = mix(fine, noiseAt(qp + tau * 0.03, DETAIL_TILE), flat_);
                 float detail = fine.g * 0.5 + fine.b * 0.32 + fine.a * 0.18;
-                float erode = mix(0.56, 1.08, 1.0 - c.fade);
+                float erode = mix(mix(0.56, 0.3, 1.0 - c.fireballW), 1.08, 1.0 - c.fade);
                 body = saturate(remap(body, (1.0 - detail) * erode, 1.0, 0.0, 1.0));
             } else if (lite) {
                 body *= c.fade;
             }
             if (body > 0.0) {
+                m.inner = max(m.inner, saturate(-shaped / (c.rm * 0.55)) * (1.0 - c.fireballW));
                 float density = body * c.capDensity;
+                if (!lite && c.fireballW < 0.99) {
+                    m.normal += capNormal(p, c) * density * (1.0 - c.fireballW);
+                }
                 float rel = length(p - vec3(0.0, c.H, 0.0)) / max(c.fireball, 0.01);
-                float fireballHeat = saturate(1.0 - 0.2 * rel * rel) * (0.62 + 0.75 * medium.b * medium.b)
-                        * (0.8 + 0.4 * big);
+                float soot = smoothstep(0.3, 0.62, medium.b * 0.65 + big * 0.35);
+                float fireballHeat = saturate(1.0 - 0.42 * rel * rel) * (0.45 + 1.1 * medium.b * medium.b)
+                        * (0.65 + 0.7 * big) * mix(1.0, soot, smoothstep(0.02, 0.8, tau) * mix(0.8, 0.92, smoothstep(1.5, 5.0, tau)));
                 float tubeDist = length(tube) / max(c.rm, 0.01);
-                float gap = 1.0 - billow;
-                float capHeat = exp(-tubeDist * tubeDist * 0.7) * (0.18 + 2.2 * gap * gap * gap)
-                        + 0.3 * exp(-tubeDist * tubeDist * 3.0);
-                float youth = 1.0 - smoothstep(3.0, 22.0, tau);
-                float heat = saturate(mix(capHeat * (1.0 + 1.4 * youth), fireballHeat, c.fireballW));
-                float kelvin = 300.0 + (c.coreT - 300.0) * heat;
+                float gap = 1.0 - smoothstep(0.25, 0.7, big * 0.5 + medium.r * 0.3 + medium.g * 0.2);
+                float capHeat = exp(-tubeDist * tubeDist * 0.6) * (0.1 + 4.0 * pow(gap, 2.0))
+                        + 0.3 * exp(-tubeDist * tubeDist * 3.0) * smoothstep(0.35, 0.6, gap);
+                float youth = 1.0 - smoothstep(4.0, 35.0, tau);
+                float crust = smoothstep(0.38, 0.6, medium.b * 0.55 + big * 0.45) * smoothstep(2.0, 8.0, tau) * 0.95;
+                float heat = saturate(mix(capHeat * (1.0 + 1.4 * youth) * (1.0 - crust), fireballHeat, c.fireballW));
+                float kelvin = 300.0 + (c.coreT - 300.0) * pow(heat, 0.6);
                 m.heat = max(m.heat, heat);
 
-                vec3 albedo = mix(vec3(0.16, 0.08, 0.04), vec3(0.6, 0.45, 0.32), smoothstep(6.0, 30.0, tau));
-                albedo = mix(albedo, vec3(0.8, 0.77, 0.74), smoothstep(25.0, 90.0, tau));
+                vec3 albedo = mix(vec3(0.2, 0.085, 0.04), vec3(0.24, 0.13, 0.085), smoothstep(5.0, 20.0, tau));
+                albedo = mix(albedo, vec3(0.5, 0.41, 0.31), smoothstep(16.0, 40.0, tau));
+                albedo = mix(albedo, vec3(0.83, 0.8, 0.77), smoothstep(55.0, 120.0, tau));
                 float under = smoothstep(0.2, -0.8, tube.y / max(c.rm, 0.01)) * (1.0 - c.fireballW);
-                albedo = mix(albedo, vec3(0.42, 0.33, 0.25), under * 0.6);
+                albedo = mix(albedo, vec3(0.2, 0.16, 0.13), under * 0.8);
+                m.inner = max(m.inner, under * 0.6);
                 albedo = mix(albedo, vec3(0.25, 0.2, 0.17), c.fireballW);
                 float sigma = mix(2.4, 3.2, c.fireballW) * mix(1.0, 0.4, heat * smoothstep(1800.0, 4000.0, c.coreT));
                 addMedium(m, density, sigma, albedo);
-                m.emission += blackbody(kelvin) * glow(kelvin) * density * sigma;
+                m.capSigma += density * sigma;
+                float fading = mix(exp(-max(tau - 6.0, 0.0) / 4.0), 1.0, c.fireballW);
+                m.emission += blackbody(kelvin) * glow(kelvin) * density * sigma * fading;
+                float ember = gap * gap * exp(-tubeDist * tubeDist * 0.5) * smoothstep(8.0, 18.0, tau)
+                        * (1.0 - smoothstep(30.0, 80.0, tau)) * (1.0 - crust * 0.6);
+                m.emission += vec3(1.0, 0.28, 0.06) * 0.009 * ember * density * sigma;
             }
         }
     }
@@ -343,11 +396,13 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite) {
     if (c.stemDensity > 0.0) {
         float d = sdStem(p, c);
         if (d < c.stemR * 0.9 + 0.5) {
-            float ang = p.y * 0.12 + tau * 0.05;
-            vec3 sp = vec3(cos(ang) * p.x - sin(ang) * p.z, p.y - tau * 1.1, sin(ang) * p.x + cos(ang) * p.z);
-            vec4 n = noiseAt(sp * vec3(1.6, 0.45, 1.6) + vec3(Seed * 1.3), BILLOW_TILE);
-            vec4 n2 = noiseAt(sp * vec3(1.6, 0.5, 1.6) + 3.7, MEDIUM_TILE);
-            float shaped = d - (n.r * 0.6 + n2.r * 0.4 - 0.5) * c.stemR * 1.8;
+            float ang = p.y * 0.025 + tau * 0.03;
+            vec3 sp = vec3(cos(ang) * p.x - sin(ang) * p.z, p.y - tau * 1.6, sin(ang) * p.x + cos(ang) * p.z);
+            vec4 warp = noiseAt(sp * vec3(0.5, 0.2, 0.5) + 8.3, BILLOW_TILE);
+            sp += (warp.rgb - 0.5) * vec3(3.0, 6.0, 3.0);
+            vec4 n = noiseAt(sp * vec3(1.3, 0.3, 1.3) + vec3(Seed * 1.3), BILLOW_TILE);
+            vec4 n2 = noiseAt(sp * vec3(1.6, 0.42, 1.6) + 3.7, MEDIUM_TILE);
+            float shaped = d - (n.r * 0.55 + n2.r * 0.45 - 0.5) * c.stemR * 2.4;
             float body = saturate(-shaped / (c.stemR * 0.5 + 0.2));
             if (!lite && body > 0.0) {
                 vec4 fine = noiseAt(sp * 1.3, DETAIL_TILE);
@@ -355,9 +410,17 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite) {
             } else if (lite) {
                 body *= c.stemFade;
             }
+            float front = c.stemFront + (n.g - 0.5) * 7.0;
+            float inflow = 0.0;
             float density = body * c.stemDensity * (0.75 + 0.5 * exp(-max(p.y - c.ground, 0.0) / 3.5))
-                    * smoothstep(c.stemTop, c.stemTop - c.rm * 0.9, p.y);
-            addMedium(m, density, 1.6, vec3(0.34, 0.26, 0.18));
+                    * smoothstep(c.stemTop + (n2.r - 0.5) * c.rm * 1.5, c.stemTop - c.rm * 2.2, p.y)
+                    * max(smoothstep(front, front - 5.0, p.y), inflow) * (0.6 + 0.8 * n2.g);
+            vec2 capTube;
+            density *= smoothstep(-c.rm * 0.1, c.rm * 0.45, sdMain(p, c, capTube));
+            float high = smoothstep(c.ground, c.stemTop, p.y);
+            float stemSigma = mix(2.6, 1.6, smoothstep(10.0, 30.0, tau));
+            addMedium(m, density, stemSigma, mix(vec3(0.24, 0.17, 0.11), vec3(0.45, 0.37, 0.3), high * smoothstep(20.0, 80.0, tau)));
+            m.capSigma += density * stemSigma * 0.5;
         }
     }
 
@@ -367,45 +430,32 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite) {
             float rho = length(p.xz);
             vec2 dir = p.xz / max(rho, 1e-4);
             vec3 sp = vec3(dir.x * (rho - tau * 0.25), p.y + tau * 0.15, dir.y * (rho - tau * 0.25));
+            sp += (noiseAt(p * 0.3 + vec3(4.1 + Seed), BILLOW_TILE).rgb - 0.5) * 5.0;
             vec4 n = noiseAt(sp * 1.4 + vec3(Seed * 2.1), BILLOW_TILE);
             vec4 n2 = noiseAt(sp * 1.2 + 7.7, MEDIUM_TILE);
-            float shaped = d - (n.r * 0.65 + n2.r * 0.35 - 0.5) * c.surgeTube * 2.2;
-            float body = saturate(-shaped / (c.surgeTube * 0.45 + 0.2));
+            float shaped = d - (n.r * 0.65 + n2.r * 0.35 - 0.5) * c.surgeTube * 2.8;
+            float body = saturate(-shaped / (c.surgeTube * 0.8 + 0.3));
             if (!lite && body > 0.0) {
                 vec4 fine = noiseAt(sp * 1.2, DETAIL_TILE);
                 body = saturate(remap(body, (1.0 - fine.g) * mix(0.7, 1.08, 1.0 - c.surgeFade), 1.0, 0.0, 1.0));
             } else if (lite) {
                 body *= c.surgeFade;
             }
-            addMedium(m, body * c.surgeDensity, 1.5, vec3(0.24, 0.18, 0.12));
+            float lift = smoothstep(c.ground, c.ground + c.surgeTube * 1.6, p.y);
+            addMedium(m, body * c.surgeDensity, 1.5,
+                    mix(vec3(0.24, 0.18, 0.12), vec3(0.31, 0.27, 0.22), smoothstep(10.0, 60.0, tau)) * (0.7 + 0.5 * lift));
         }
     }
 
     if (c.wilsonDensity > 0.0) {
         float d = sdWilson(p, c);
         if (d < 1.0) {
-            vec4 n = noiseAt(p * vec3(1.0, 2.2, 1.0) + vec3(Seed), MEDIUM_TILE);
+            vec4 n = noiseAt(p * vec3(0.4, 0.7, 0.4) + vec3(Seed), MEDIUM_TILE);
             vec4 n2 = noiseAt(p * 0.6 + vec3(3.1), BILLOW_TILE);
-            float body = saturate(-(d - (n.r - 0.5) * 2.0) / 0.5) * smoothstep(0.45, 0.8, n.g * 0.6 + n2.r * 0.4)
-                    * (1.0 - smoothstep(c.ground + 4.0, c.ground + 16.0, p.y) * 0.6);
+            float body = saturate(-(d - (n.r - 0.5) * 2.5) / 2.2) * smoothstep(0.35, 0.75, n.g * 0.6 + n2.r * 0.4)
+                    * smoothstep(c.ground, c.ground + 5.0, p.y);
             addMedium(m, body * c.wilsonDensity, 0.9, vec3(0.97));
-        }
-    }
-
-    for (int k = 0; k < 4; k++) {
-        if (c.sheetDensity[k] <= 0.0) {
-            continue;
-        }
-        float t = c.sheetT[k];
-        if (sdSheet(p, c, k, 1.0) < t + 0.6) {
-            vec3 sp = p + vec3(float(k) * 13.1 + Seed, 0.0, float(k) * 7.7);
-            vec4 broad = noiseAt(vec3(sp.x, float(k) * 9.0, sp.z) * 0.32, BILLOW_TILE);
-            vec4 streaks = noiseAt(sp * vec3(0.45, 3.4, 0.45), MEDIUM_TILE);
-            float d = sdSheet(p, c, k, broad.r);
-            float edge = d - (streaks.r - 0.5) * t * 0.9;
-            float body = smoothstep(0.0, t * 1.4, -edge) * smoothstep(0.3, 0.7, streaks.g * 0.5 + broad.g * 0.5);
-            body *= smoothstep(c.Rm + c.rm * 0.55, c.Rm + c.rm * 1.5, length(p.xz));
-            addMedium(m, body * c.sheetDensity[k], 0.9, vec3(0.97));
+            m.capSigma += body * c.wilsonDensity * 0.9;
         }
     }
 
@@ -457,6 +507,6 @@ vec3 coreLightPos(vec3 q, Cloud c) {
     vec2 dir = p.xz / max(length(p.xz), 1e-4);
     vec3 ring = vec3(dir.x * c.Rm * 0.85, c.H, dir.y * c.Rm * 0.85);
     vec3 pos = mix(ring, vec3(0.0, c.H, 0.0), c.fireballW);
-    pos.xz += c.lean * max(pos.y - c.ground, 0.0);
+    pos.xz += shear(pos.y, c);
     return pos;
 }

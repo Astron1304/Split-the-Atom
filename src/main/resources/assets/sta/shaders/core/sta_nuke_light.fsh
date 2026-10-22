@@ -19,7 +19,7 @@ void main() {
         vec3 toLight = coreLightPos(q, c) - q;
         float dl = length(toLight);
         if (dl > 0.2) {
-            odFire = opticalDepth(q, toLight / dl, c, 8, 0.3, 1.45, max(dl - 0.4, 0.0));
+            odFire = opticalDepth(q, toLight / dl, c, 8, 0.3, 1.45, max(dl - 0.4 - c.fireball * c.fireballW * 0.9, 0.0));
         }
     }
     fragColor = vec4(odSun, odUp, odFire, 1.0);

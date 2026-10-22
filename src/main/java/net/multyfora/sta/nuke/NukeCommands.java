@@ -24,6 +24,9 @@ public final class NukeCommands {
         return Commands.literal("nuke")
                 .then(Commands.literal("clear")
                         .executes(NukeCommands::clear))
+                .then(Commands.literal("age")
+                        .then(Commands.argument("seconds", FloatArgumentType.floatArg(0.0F))
+                                .executes(NukeCommands::age)))
                 .then(Commands.argument("pos", Vec3Argument.vec3())
                         .executes(context -> detonate(context, DEFAULT_POWER, false))
                         .then(Commands.argument("power", FloatArgumentType.floatArg(NukeScale.MIN_POWER,
@@ -56,6 +59,14 @@ public final class NukeCommands {
         int cleared = NukeEffects.clearAll(source.getServer());
         source.sendSuccess(() -> Component.translatable("commands.sta.nuke.cleared", cleared), true);
         return cleared;
+    }
+
+    private static int age(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        float seconds = FloatArgumentType.getFloat(context, "seconds");
+        int count = NukeEffects.setAge(source.getServer(), seconds);
+        source.sendSuccess(() -> Component.literal("Set " + count + " detonation(s) to " + format(seconds) + " s"), true);
+        return count;
     }
 
     private static String format(double value) {

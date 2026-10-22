@@ -52,7 +52,7 @@ public final class NukeEffects {
         final Vec3 pos;
         final float power;
         final double groundY;
-        final long startTick;
+        long startTick;
         final int lifetimeTicks;
         @Nullable
         final NukeDestruction destruction;
@@ -139,6 +139,19 @@ public final class NukeEffects {
             PacketDistributor.sendToPlayer(player, new NukeClearPayload());
         }
         return count;
+    }
+
+    public static int setAge(MinecraftServer server, double seconds) {
+        for (Detonation detonation : ACTIVE.values()) {
+            ServerLevel level = server.getLevel(detonation.dimension);
+            if (level == null) {
+                continue;
+            }
+            detonation.startTick = level.getGameTime() - Math.round(seconds * 20.0D);
+            detonation.flashed |= seconds >= THERMAL_PULSE_SECONDS;
+            PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload());
+        }
+        return ACTIVE.size();
     }
 
     public static Collection<Detonation> active() {

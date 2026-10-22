@@ -111,16 +111,6 @@
             ]
         },
         {
-            "name": "GroundColor",
-            "type": "float",
-            "count": 3,
-            "values": [
-                0.3,
-                0.27,
-                0.22
-            ]
-        },
-        {
             "name": "Burst",
             "type": "float",
             "count": 3,

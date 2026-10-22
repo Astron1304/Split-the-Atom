@@ -52,12 +52,12 @@ public final class NukeRenderer {
     private static final int GL_RGBA16F = 0x881A;
     private static final int GL_FLOAT = 0x1406;
     private static final int IDLE_FRAMES_BEFORE_RELEASE = 600;
-    private static final double PROXY_RADIUS = 38.0D * NukeScale.CLOUD;
-    private static final double PROXY_TOP = 34.0D * NukeScale.CLOUD;
+    private static final double PROXY_RADIUS = 62.0D * NukeScale.CLOUD;
+    private static final double PROXY_TOP = 80.0D * NukeScale.CLOUD;
     private static final double MAX_VIEW_DISTANCE = 6000.0D;
     private static final float EMISSION = 160.0F;
-    private static final double MAX_FIRE_RADIANCE = 30.0D;
-    private static final float[] BLOOM = { 0.16F, 0.15F, 0.14F, 0.13F };
+    private static final double MAX_FIRE_RADIANCE = 2500.0D;
+    private static final float[] BLOOM = { 0.055F, 0.05F, 0.045F, 0.04F };
 
     @Nullable
     private static ShaderInstance volumeShader;
@@ -100,9 +100,9 @@ public final class NukeRenderer {
         static Tier of(StaClientConfig.Quality quality) {
             return switch (quality) {
                 case LOW -> new Tier(true, 1.0F, 0, 0, 0, 0.0F, 0, 0, false, 2, 0);
-                case MEDIUM -> new Tier(false, 0.6F, 112, 80, 112, 2.4F, 220, 2, false, 3, 20);
-                case HIGH -> new Tier(false, 1.0F, 144, 104, 144, 1.9F, 320, 4, true, 4, 32);
-                case CINEMATIC -> new Tier(false, 1.0F, 176, 128, 176, 1.5F, 420, 6, true, 4, 48);
+                case MEDIUM -> new Tier(false, 0.6F, 112, 144, 112, 2.4F, 400, 2, false, 3, 20);
+                case HIGH -> new Tier(false, 1.0F, 184, 192, 184, 1.9F, 650, 4, true, 4, 32);
+                case CINEMATIC -> new Tier(false, 1.0F, 232, 232, 232, 1.5F, 950, 6, true, 4, 48);
             };
         }
     }
@@ -286,6 +286,7 @@ public final class NukeRenderer {
         shader.safeGetUniform("MaxSteps").set((float) tier.maxSteps());
         shader.safeGetUniform("LocalSteps").set((float) tier.localSteps());
         shader.safeGetUniform("Detail").set(tier.detail() ? 1.0F : 0.0F);
+        setCloudBand(shader, cam);
         shader.safeGetUniform("GroundColor").set(light.day() * 0.32F + 0.01F, light.day() * 0.28F + 0.01F,
                 light.day() * 0.23F + 0.012F);
 
@@ -303,6 +304,16 @@ public final class NukeRenderer {
         GL11.glCullFace(GL11.GL_BACK);
     }
 
+    private static void setCloudBand(ShaderInstance shader, Vec3 cam) {
+        ClientLevel level = Minecraft.getInstance().level;
+        float cloudY = level == null ? Float.NaN : level.effects().getCloudHeight();
+        if (Float.isNaN(cloudY)) {
+            shader.safeGetUniform("CloudBand").set(0.0F, 0.0F);
+        } else {
+            shader.safeGetUniform("CloudBand").set((float) (cloudY - 0.5D - cam.y), (float) (cloudY + 4.5D - cam.y));
+        }
+    }
+
     private static void setCommon(ShaderInstance shader, Visible visible, Light light) {
         NukeClient.Blast blast = visible.blast();
         shader.safeGetUniform("Burst").set((float) visible.rel().x, (float) visible.rel().y, (float) visible.rel().z);
@@ -311,6 +322,7 @@ public final class NukeRenderer {
         shader.safeGetUniform("Tau").set((float) (visible.age() / blast.cloudTimeScale));
         shader.safeGetUniform("Seconds").set((float) visible.age());
         shader.safeGetUniform("Seed").set(blast.seed);
+        shader.safeGetUniform("ShockR").set((float) (NukeScale.shockRadius(blast.power, visible.age()) / blast.scale));
         shader.safeGetUniform("LightDir").set(light.dir());
         shader.safeGetUniform("LightColor").set(light.colour());
         shader.safeGetUniform("SkyColor").set(light.sky());
@@ -368,22 +380,25 @@ public final class NukeRenderer {
         setGrid(shader, blast);
         shader.safeGetUniform("InvViewProj").set(new Matrix4f(viewProj).invert());
         shader.safeGetUniform("ScreenSize").set((float) main.width, (float) main.height);
+        setCloudBand(shader, camera.getPosition());
 
         double fireballW = 1.0D - smoothstep(0.9D, 6.0D, tau);
         double fireball = 7.0D * Math.pow(1.0D - Math.exp(-tau / 0.11D), 0.42D);
-        double tube = (4.3D + 2.7D * (1.0D - Math.exp(-tau / 11.0D))) * NukeScale.CLOUD;
+        double tube = (4.3D + 2.2D * (1.0D - Math.exp(-tau / 18.0D))) * NukeScale.CLOUD;
         double height = blast.burstHeight();
-        double rise = 25.0D * NukeScale.CLOUD * (1.0D - Math.exp(-Math.pow(tau / 16.0D, 1.4D)))
+        double rise = NukeClient.cloudRise(tau)
                 + (1.0D - smoothstep(4.0D, 12.0D, height)) * 1.2D * smoothstep(0.3D, 3.0D, tau);
         double kelvin = NukeClient.coreTemperature(tau);
         float[] colour = NukeClient.blackbody(kelvin);
-        double hidden = 1.0D - 0.7D * smoothstep(1.5D, 9.0D, tau);
-        float radiance = (float) Math.min(NukeClient.glow(kelvin) * EMISSION * hidden, MAX_FIRE_RADIANCE);
+        double hidden = 1.0D - 0.55D * smoothstep(1.5D, 14.0D, tau);
+        float radiance = (float) Math.min(NukeClient.glow(kelvin) * EMISSION * hidden * NukeClient.pulse(age),
+                MAX_FIRE_RADIANCE);
         Vec3 fire = rel.add(0.0D, rise * s, 0.0D);
+        double fireRadius = s * Math.max(0.3D, Mth.lerp(fireballW, tube * 0.8D, fireball));
         shader.safeGetUniform("FirePos").set((float) fire.x, (float) fire.y, (float) fire.z);
         shader.safeGetUniform("FireRadiance").set(colour[0] * radiance, colour[1] * radiance, colour[2] * radiance);
-        shader.safeGetUniform("FireRadius").set((float) (s * Math.max(0.3D, Mth.lerp(fireballW, tube * 0.8D, fireball))));
-        shader.safeGetUniform("AirScatter").set(0.0006F);
+        shader.safeGetUniform("FireRadius").set((float) fireRadius);
+        shader.safeGetUniform("AirScatter").set(0.00025F);
 
         double shock = NukeScale.shockRadius(blast.power, age);
         double lens = 0.9D / (1.0D + Math.pow(shock / (30.0D * s), 1.6D)) * smoothstep(0.0D, 0.04D, age);
@@ -392,10 +407,11 @@ public final class NukeRenderer {
         Vector3f burstScreen = project(viewProj, rel);
         shader.safeGetUniform("BurstScreen").set(burstScreen.x(), burstScreen.y());
         shader.safeGetUniform("HazeStrength").set((float) (smoothstep(0.0D, 0.3D, tau) * (1.0D - smoothstep(8.0D, 40.0D, tau))));
-        float shadows = tier.toon() ? 0.0F : (float) (light.day() * smoothstep(1.0D, 6.0D, tau) * 0.9D);
+        float shadows = tier.toon() ? 0.0F : (float) (light.day() * smoothstep(5.0D, 16.0D, tau) * 0.9D);
         shader.safeGetUniform("ShadowStrength").set(shadows);
 
-        eye(shader, blast, age, rel, camera, burstScreen, fireball * s, main);
+        double fireLuminance = (0.2D * colour[0] + 0.7D * colour[1] + 0.1D * colour[2]) * radiance;
+        eye(shader, blast, age, rel, camera, burstScreen, fireball * s, fire, fireRadius, fireLuminance);
         shader.safeGetUniform("Aberration").set(NukeCamera.jolt);
 
         Vector3f sunScreen = project(viewProj, new Vec3(light.dir().x() * 1000.0D, light.dir().y() * 1000.0D,
@@ -418,20 +434,31 @@ public final class NukeRenderer {
     }
 
     private static void eye(ShaderInstance shader, NukeClient.Blast blast, double age, Vec3 rel, Camera camera,
-            Vector3f burstScreen, double fireballRadius, RenderTarget main) {
+            Vector3f burstScreen, double fireballRadius, Vec3 fire, double fireRadius, double fireLuminance) {
         double distance = Math.max(rel.length(), 1.0D);
         Vector3f look = camera.getLookVector();
         double facing = (look.x() * rel.x + look.y() * rel.y + look.z() * rel.z) / distance;
         double view = 0.3D + 0.7D * smoothstep(-0.4D, 0.85D, facing);
-        double reach = 1.0D / (1.0D + Math.pow(distance / (55.0D * blast.scale), 1.4D));
+        double reach = 1.0D / (1.0D + Math.pow(distance / (220.0D * blast.scale), 1.3D));
         double flash = NukeClient.flash(age) * view * reach;
         blast.flashSeen = (float) Math.max(blast.flashSeen, flash);
         float early = (float) smoothstep(0.03D, 0.12D, age);
-        shader.safeGetUniform("Flash").set((float) (flash * 2.4D));
+        double spike = Math.exp(-Math.max(age, 0.0D) / 0.07D) * view * reach;
+        shader.safeGetUniform("Flash").set((float) (flash * 0.12D + spike * 1.6D));
         shader.safeGetUniform("FlashColour").set(Mth.lerp(early, 0.82F, 1.0F), Mth.lerp(early, 0.86F, 0.94F),
                 Mth.lerp(early, 1.0F, 0.84F));
-        double adapt = blast.flashSeen * smoothstep(0.0D, 0.25D, age) * Math.exp(-Math.max(age - 0.4D, 0.0D) / 3.2D);
-        shader.safeGetUniform("Exposure").set((float) (1.0D / (1.0D + 1.4D * adapt)));
+
+        double r2 = fireRadius * fireRadius;
+        double illuminance = fireLuminance * r2 / (fire.lengthSqr() + r2);
+        double halfFov = Math.tan(Math.toRadians(Minecraft.getInstance().options.fov().get()) * 0.5D);
+        double coverage = Math.min(1.0D, r2 / (fire.lengthSqr() + r2) / (halfFov * halfFov) * 0.45D);
+        double target = view * (coverage * fireLuminance * 1.6D + illuminance * 1.0D);
+        long nanos = System.nanoTime();
+        double dt = blast.adaptNanos == 0L ? 0.0D : Math.min((nanos - blast.adaptNanos) / 1.0e9D, 0.25D);
+        blast.adaptNanos = nanos;
+        double rate = target > blast.adapt ? 0.3D : 2.2D;
+        blast.adapt += (target - blast.adapt) * (1.0D - Math.exp(-dt / rate));
+        shader.safeGetUniform("Exposure").set((float) (1.0D / (1.0D + blast.adapt)));
 
         if (!blast.afterimageCaptured && age > 0.28D) {
             blast.afterimageCaptured = true;
@@ -484,7 +511,8 @@ public final class NukeRenderer {
         float[] fog = RenderSystem.getShaderFogColor();
         Vector3f skyLinear = new Vector3f(linear((float) sky.x), linear((float) sky.y), linear((float) sky.z))
                 .mul(0.95F).add(0.01F, 0.012F, 0.02F);
-        Vector3f haze = new Vector3f(linear(fog[0]), linear(fog[1]), linear(fog[2]));
+        Vector3f haze = new Vector3f(linear(fog[0]), linear(fog[1]), linear(fog[2])).mul(0.4F)
+                .add(new Vector3f(skyLinear).mul(0.75F));
         return new Light(dir, colour, skyLinear, haze, day * (1.0F - rain));
     }
 

@@ -40,6 +40,4 @@ logs/
 repo/
 !**/src/**/repo/
 
-### opencode ###
-.opencode/
 /tools/

@@ -36,6 +36,8 @@ public final class NukeClient {
         float afterimageSize;
         float afterimagePeak;
         float flashSeen;
+        double adapt;
+        long adaptNanos;
 
         Blast(NukeStartPayload payload) {
             this.id = payload.id();
@@ -125,15 +127,25 @@ public final class NukeClient {
 
     static double coreTemperature(double tau) {
         return 300.0D + 12000.0D * Math.exp(-tau / 0.07D) + 5200.0D * Math.exp(-tau / 0.9D)
-                + 2200.0D * Math.exp(-tau / 7.0D) + 650.0D * Math.exp(-tau / 26.0D);
+                + 2400.0D * Math.exp(-tau / 13.0D) + 900.0D * Math.exp(-tau / 40.0D) + 500.0D * Math.exp(-tau / 16.0D);
+    }
+
+    static double cloudRise(double tau) {
+        return 62.0D * NukeScale.CLOUD * (1.0D - Math.exp(-Math.pow(Math.max(tau - 2.6D, 0.0D) / 36.0D, 1.05D)));
+    }
+
+    static double pulse(double seconds) {
+        double first = Math.exp(-Math.max(seconds, 0.0D) / 0.006D);
+        double second = Math.pow(Math.min(Math.max(seconds, 0.0D) / 0.11D, 1.0D), 1.6D);
+        return Math.max(first, 0.12D + 0.88D * second);
     }
 
     static double flash(double seconds) {
         if (seconds < 0.0D) {
             return 0.0D;
         }
-        double first = Math.exp(-seconds / 0.045D);
-        double second = Math.pow(Math.min(seconds / 0.25D, 1.0D), 2.0D) * Math.exp(-Math.max(seconds - 0.25D, 0.0D) / 0.4D);
+        double first = Math.exp(-seconds / 0.07D);
+        double second = Math.pow(Math.min(seconds / 0.35D, 1.0D), 2.5D) * Math.exp(-Math.max(seconds - 0.35D, 0.0D) / 0.6D);
         return Math.min(1.0D, first + 0.8D * second);
     }
 
