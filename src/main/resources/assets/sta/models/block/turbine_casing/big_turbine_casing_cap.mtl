@@ -1,6 +1,4 @@
 # Made in Blockbench 5.2.2
-newmtl m_c81953e7-0e50-8759-b642-0387d5062b1f
-map_Kd industrial_pump.png
 newmtl m_a9e15173-2717-38d9-ef6d-bbd728a67b87
 map_Kd turbine_casing_cap.png
 newmtl none
