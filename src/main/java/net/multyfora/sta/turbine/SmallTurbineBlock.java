@@ -150,6 +150,16 @@ public class SmallTurbineBlock extends RotatedPillarKineticBlock implements IBE<
         return ItemInteractionResult.SUCCESS;
     }
 
+    public static void encaseLine(Level level, BlockPos origin) {
+        BlockState originState = level.getBlockState(origin);
+        if (!(originState.getBlock() instanceof SmallTurbineBlock)) {
+            return;
+        }
+        for (BlockPos linePos : turbineLine(level, origin, originState)) {
+            setCasing(level, linePos, casingFor(level, linePos, level.getBlockState(linePos)));
+        }
+    }
+
     public static void stripLine(Level level, BlockPos origin, BlockState originState, @Nullable Player player) {
         int removed = 0;
         for (BlockPos linePos : turbineLine(level, origin, originState)) {
@@ -298,6 +308,11 @@ public class SmallTurbineBlock extends RotatedPillarKineticBlock implements IBE<
             return InteractionResult.PASS;
         }
         if (level.getBlockEntity(pos) instanceof SmallTurbineBlockEntity turbine && !level.isClientSide) {
+            TurbineCasingCapBlockEntity inlet = turbine.lineInletCap();
+            if (inlet != null) {
+                inlet.cycleValve(player);
+                return InteractionResult.SUCCESS;
+            }
             turbine.cycleGovernor();
             level.playSound(player, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F,
                     turbine.getGovernor() >= 1.0D ? 1.4F : 1.0F);

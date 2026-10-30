@@ -22,6 +22,12 @@
         },
         {
             "name": "Sampler6"
+        },
+        {
+            "name": "Sampler7"
+        },
+        {
+            "name": "Sampler8"
         }
     ],
     "uniforms": [
@@ -326,14 +332,6 @@
             ]
         },
         {
-            "name": "DustSteps",
-            "type": "float",
-            "count": 1,
-            "values": [
-                192.0
-            ]
-        },
-        {
             "name": "ShadowTaps",
             "type": "float",
             "count": 1,
@@ -350,6 +348,16 @@
             ]
         },
         {
+            "name": "CamForward",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                -1.0
+            ]
+        },
+        {
             "name": "ToonPixel",
             "type": "float",
             "count": 1,
@@ -358,13 +366,29 @@
             ]
         },
         {
-            "name": "CamForward",
+            "name": "Grade",
             "type": "float",
-            "count": 3,
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "VolumeTexel",
+            "type": "float",
+            "count": 2,
             "values": [
                 0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "DustTexel",
+            "type": "float",
+            "count": 2,
+            "values": [
                 0.0,
-                -1.0
+                0.0
             ]
         }
     ]

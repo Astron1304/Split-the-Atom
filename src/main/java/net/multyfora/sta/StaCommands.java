@@ -1,6 +1,7 @@
 package net.multyfora.sta;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.CommandContext;
 
 import net.multyfora.sta.cherenkov.CherenkovCommands;
 import net.multyfora.sta.heat.HeatCommands;
@@ -10,11 +11,23 @@ import net.multyfora.sta.tank.TankCommands;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public final class StaCommands {
 
     private StaCommands() {
+    }
+
+    private static int reactorPlant(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.plant.players_only"));
+            return 0;
+        }
+        ReactorPlantDemo.build(player.serverLevel(), player);
+        return 1;
     }
 
     public static void onRegisterCommands(RegisterCommandsEvent event) {
@@ -31,6 +44,7 @@ public final class StaCommands {
                 .then(BurstDemoCommands.burstdemoNode())
                 .then(SteamDemoCommands.steamdemoNode())
                 .then(TurbinePlantCommands.plantNode())
+                .then(Commands.literal("reactorplant").executes(StaCommands::reactorPlant))
                 .then(UraniumFactoryCommands.factoryNode())
                 .then(CherenkovCommands.cherenkovNode())
                 .then(NukeCommands.nukeNode()));

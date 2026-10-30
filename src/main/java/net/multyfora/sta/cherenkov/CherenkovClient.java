@@ -6,10 +6,17 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import net.multyfora.sta.reactor.ReactorCore;
+import net.multyfora.sta.reactor.ReactorTuning;
+import net.multyfora.sta.vat.SteelVatBlockEntity;
+import net.multyfora.sta.vat.SteelVatStructure;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.api.distmarker.Dist;
@@ -89,7 +96,52 @@ public final class CherenkovClient {
         }
     }
 
+    static final float REACTOR_EASE_SECONDS = 1.5F;
+    static final long IGNITION_FRESH_TICKS = 40L;
+
+    static final class Reactor {
+        final BlockPos pos;
+        final float seed;
+        SteelVatStructure.Shape shape;
+        ReactorCore.Snapshot core;
+        boolean idle;
+        float shown;
+        long ignitedAt = Long.MIN_VALUE;
+        double lastFrame = Double.NaN;
+        boolean textureStale = true;
+        int texture;
+        int lightTexture;
+        long lightTick = Long.MIN_VALUE;
+        @Nullable
+        ReactorLightField light;
+
+        Reactor(BlockPos pos, SteelVatStructure.Shape shape, ReactorCore.Snapshot core) {
+            this.pos = pos.immutable();
+            this.shape = shape;
+            this.core = core;
+            this.seed = (float) (Math.floorMod(pos.asLong() * 0x9E3779B97F4A7C15L >>> 40, 65536L) / 65535.0D * 97.0D);
+            this.shown = brightness(core);
+        }
+
+        static float brightness(ReactorCore.Snapshot core) {
+            double rods = core.power() / ReactorTuning.ROD_POWER;
+            return (float) Math.min(1.5D, 0.6D + 0.15D * Math.sqrt(rods));
+        }
+
+        float advance(double now) {
+            float elapsed = Double.isNaN(lastFrame) ? 0.0F : (float) Math.max(0.0D, (now - lastFrame) / 20.0D);
+            lastFrame = now;
+            float target = idle ? 0.0F : brightness(core);
+            shown += (target - shown) * (1.0F - (float) Math.exp(-elapsed / (REACTOR_EASE_SECONDS / 3.0F)));
+            if (idle && shown < 0.002F) {
+                shown = 0.0F;
+            }
+            return shown;
+        }
+    }
+
     private static final Map<Integer, Glow> GLOWS = new HashMap<>();
+    private static final Map<BlockPos, Reactor> REACTORS = new HashMap<>();
     private static double lastNow = Double.NEGATIVE_INFINITY;
 
     private CherenkovClient() {
@@ -99,6 +151,59 @@ public final class CherenkovClient {
         modEventBus.addListener(CherenkovRenderer::onRegisterShaders);
         NeoForge.EVENT_BUS.addListener(CherenkovRenderer::onRenderStage);
         NeoForge.EVENT_BUS.addListener(CherenkovClient::onLoggingOut);
+    }
+
+    public static void trackReactor(BlockPos pos, SteelVatStructure.Shape shape, ReactorCore.Snapshot core,
+            long ignitedAt) {
+        Reactor reactor = REACTORS.get(pos);
+        if (reactor == null || !reactor.shape.equals(shape)) {
+            if (reactor != null) {
+                CherenkovRenderer.releaseReactor(reactor);
+            }
+            reactor = new Reactor(pos, shape, core);
+            REACTORS.put(pos.immutable(), reactor);
+        }
+        reactor.idle = false;
+        ignite(reactor, ignitedAt);
+        if (!reactor.core.equals(core)) {
+            reactor.core = core;
+            reactor.textureStale = true;
+        }
+    }
+
+    private static void ignite(Reactor reactor, long ignitedAt) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || ignitedAt == Long.MIN_VALUE || ignitedAt == reactor.ignitedAt
+                || level.getGameTime() - ignitedAt > IGNITION_FRESH_TICKS) {
+            return;
+        }
+        reactor.ignitedAt = ignitedAt;
+        reactor.shown = Reactor.brightness(reactor.core);
+        BlockPos floor = reactor.shape.center();
+        double x = floor.getX() + 0.5D;
+        double y = floor.getY() + 1.0D + reactor.shape.height() * 0.5D;
+        double z = floor.getZ() + 0.5D;
+        level.playLocalSound(x, y, z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.5F, 0.55F, false);
+        level.playLocalSound(x, y, z, SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 2.0F, 0.75F, false);
+        level.playLocalSound(x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.45F, 0.5F, false);
+    }
+
+    public static void idleReactor(BlockPos pos) {
+        Reactor reactor = REACTORS.get(pos);
+        if (reactor != null) {
+            reactor.idle = true;
+        }
+    }
+
+    public static void dropReactor(BlockPos pos) {
+        Reactor reactor = REACTORS.remove(pos);
+        if (reactor != null) {
+            CherenkovRenderer.releaseReactor(reactor);
+        }
+    }
+
+    static Collection<Reactor> reactors() {
+        return REACTORS.values();
     }
 
     public static void handleStart(CherenkovStartPayload payload) {
@@ -131,7 +236,7 @@ public final class CherenkovClient {
     }
 
     static boolean isEmpty() {
-        return GLOWS.isEmpty();
+        return GLOWS.isEmpty() && REACTORS.isEmpty();
     }
 
     static Collection<Glow> glows() {
@@ -150,10 +255,23 @@ public final class CherenkovClient {
     static void prune(ClientLevel level, double now) {
         ResourceKey<Level> dimension = level.dimension();
         GLOWS.values().removeIf(glow -> !glow.dimension.equals(dimension) || glow.finished(now));
+        REACTORS.values().removeIf(reactor -> {
+            float shown = reactor.advance(now);
+            boolean faded = (reactor.idle && shown <= 0.0F) || !level.isLoaded(reactor.pos)
+                    || !(level.getBlockEntity(reactor.pos) instanceof SteelVatBlockEntity);
+            if (faded) {
+                CherenkovRenderer.releaseReactor(reactor);
+            }
+            return faded;
+        });
     }
 
     static void clear() {
         GLOWS.clear();
+        for (Reactor reactor : REACTORS.values()) {
+            CherenkovRenderer.releaseReactor(reactor);
+        }
+        REACTORS.clear();
         lastNow = Double.NEGATIVE_INFINITY;
     }
 

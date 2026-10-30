@@ -28,6 +28,7 @@ import net.multyfora.sta.particle.DropletParticleOptions;
 import net.multyfora.sta.particle.StaParticles;
 import net.multyfora.sta.particle.SteamJetOptions;
 import net.multyfora.sta.pipe.PipePressure;
+import net.multyfora.sta.reactor.HeatPipeNetwork;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -61,6 +62,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     private static final String KEY_TEMPERATURE = "Temperature";
     private static final String KEY_HEATER = "Heater";
     private static final String KEY_HEATER_COLUMNS = "HeaterColumns";
+    private static final String KEY_STEAM_GENERATOR = "SteamGenerator";
     private static final String KEY_BOIL_TICKS = "BoilTicks";
 
 
@@ -73,6 +75,9 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
     private int heaterColumns;
     private int boilTicks;
     private int boilDrainCooldown;
+    private int exchangerFedTicks;
+    private boolean steamGenerator;
+    private double boilFraction;
     private int condenseOnsetTicks;
     private double condenseRemainder;
     private int ventCooldown;
@@ -105,6 +110,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         ReinforcedFluidTank tank = new ReinforcedFluidTank(getCapacityMultiplier(), this::onFluidStackChanged);
         tank.setSteamDrainListener(this::onSteamDrained);
         tank.setSteamFillListener(this::onSteamAdded);
+        tank.setSteamSqueezeListener(this::onSteamSqueezed);
         return tank;
     }
 
@@ -117,6 +123,13 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             return;
         }
         addPressure(amount * HeatTuning.TANK_STEAM_FILL_PRESSURE_GAIN);
+    }
+
+    private void onSteamSqueezed(int amount) {
+        if (amount <= 0 || !hasLevel() || !isController()) {
+            return;
+        }
+        addPressure(amount * HeatTuning.TANK_STEAM_PRESSURE_GAIN);
     }
 
     private void relieveSteamPressure(int amount, double floor) {
@@ -249,11 +262,27 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             }
         }
         ReinforcedTankBlockEntity vessel = vessel();
-        if (best != vessel.heaterStrength || columns != vessel.heaterColumns) {
+        boolean tubed = getLevel() instanceof ServerLevel server ? hasHeatPipe(server) : vessel.steamGenerator;
+        if (best != vessel.heaterStrength || columns != vessel.heaterColumns || tubed != vessel.steamGenerator) {
             vessel.heaterStrength = best;
             vessel.heaterColumns = columns;
+            vessel.steamGenerator = tubed;
             vessel.touch();
         }
+    }
+
+    private boolean hasHeatPipe(ServerLevel level) {
+        boolean[] found = { false };
+        forEachAssemblyNeighbour(level, (neighbour, towardsAssembly) -> {
+            if (!found[0] && HeatPipeNetwork.isHeatPipe(level, neighbour)) {
+                found[0] = true;
+            }
+        });
+        return found[0];
+    }
+
+    public boolean isSteamGenerator() {
+        return vessel().steamGenerator;
     }
 
     public double getHeaterTarget() {
@@ -271,6 +300,13 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             return HeatTuning.TANK_PASSIVE_TEMPERATURE;
         }
         return 0.0D;
+    }
+
+    public static double boilWeightFor(int strength) {
+        if (strength >= 2) {
+            return HeatTuning.TANK_BOIL_WEIGHT_SUPERHEATED;
+        }
+        return strength == 1 ? HeatTuning.TANK_BOIL_WEIGHT_HEATED : 1.0D;
     }
 
     public boolean isHeated() {
@@ -302,29 +338,49 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
 
         boilTicks++;
 
-        if (boilTicks <= HeatTuning.TANK_BOIL_ONSET_TICKS) {
+        if (boilTicks <= HeatTuning.TANK_BOIL_ONSET_TICKS && exchangerFedTicks <= 0) {
             return;
         }
 
         if (++boilDrainCooldown >= HeatTuning.TANK_BOIL_DRAIN_INTERVAL) {
             boilDrainCooldown = 0;
             double capacity = heatCapacity(tank);
-            int columns = Math.max(1, vessel().heaterColumns);
-            int budget = Math.min(boilChunk(superheat) * columns,
-                    TankHeat.affordableVaporisation(temperature, capacity,
-                            HeatTuning.TANK_LATENT_HEAT, HeatTuning.AMBIENT_TEMPERATURE));
-
-            int expanded = tank.vaporiseExpanding(budget, HeatTuning.TANK_STEAM_EXPANSION);
-            int squeezed = expanded < budget ? tank.vaporise(budget - expanded) : 0;
-            int moved = expanded + squeezed;
-            if (moved > 0) {
-                temperature = TankHeat.spendLatent(temperature, capacity, moved,
-                        HeatTuning.TANK_LATENT_HEAT, HeatTuning.AMBIENT_TEMPERATURE);
-                if (squeezed > 0) {
-                    addPressure(HeatTuning.TANK_STEAM_PRESSURE_GAIN * squeezed);
-                    if (isRemoved()) {
-                        return;
-                    }
+            int moved;
+            int squeezed;
+            if (exchangerFedTicks > 0) {
+                double boilingPoint = getBoilingPoint();
+                double paidFor = flashAmount(tank, capacity,
+                        Math.max(0.0D, temperature - boilingPoint) * capacity / HeatTuning.TANK_LATENT_HEAT);
+                boilFraction += paidFor;
+                int budget = (int) boilFraction;
+                int expanded = tank.vaporiseExpanding(budget, HeatTuning.TANK_STEAM_EXPANSION);
+                squeezed = expanded < budget ? tank.vaporise(budget - expanded) : 0;
+                moved = expanded + squeezed;
+                boilFraction -= moved;
+                if (moved < budget) {
+                    paidFor = Math.max(0.0D, paidFor - (budget - moved));
+                    boilFraction = 0.0D;
+                }
+                temperature = Math.max(boilingPoint,
+                        temperature - paidFor * HeatTuning.TANK_LATENT_HEAT / capacity);
+            } else {
+                int columns = Math.max(1, vessel().heaterColumns);
+                int chunk = (int) Math.round(boilChunk(superheat) * columns * boilWeightFor(vessel().heaterStrength));
+                int budget = Math.min(chunk,
+                        TankHeat.affordableVaporisation(temperature, capacity,
+                                HeatTuning.TANK_LATENT_HEAT, HeatTuning.AMBIENT_TEMPERATURE));
+                int expanded = tank.vaporiseExpanding(budget, HeatTuning.TANK_STEAM_EXPANSION);
+                squeezed = expanded < budget ? tank.vaporise(budget - expanded) : 0;
+                moved = expanded + squeezed;
+                if (moved > 0) {
+                    temperature = TankHeat.spendLatent(temperature, capacity, moved,
+                            HeatTuning.TANK_LATENT_HEAT, HeatTuning.AMBIENT_TEMPERATURE);
+                }
+            }
+            if (squeezed > 0) {
+                addPressure(HeatTuning.TANK_STEAM_PRESSURE_GAIN * squeezed);
+                if (isRemoved()) {
+                    return;
                 }
             }
         }
@@ -332,6 +388,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         if (!tank.hasLiquid()) {
             boilTicks = 0;
             boilDrainCooldown = 0;
+            boilFraction = 0.0D;
         }
 
         if (++steamCooldown < HeatTuning.TANK_STEAM_INTERVAL) {
@@ -339,6 +396,29 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         }
         steamCooldown = 0;
         puffSteam(level);
+    }
+
+    private double flashAmount(ReinforcedFluidTank tank, double capacity, double affordable) {
+        double headspace = tank.getSpace() / (double) (HeatTuning.TANK_STEAM_EXPANSION - 1);
+        double low = 0.0D;
+        double high = affordable;
+        for (int i = 0; i < 24; i++) {
+            double mid = (low + high) * 0.5D;
+            double kelvin = temperature - mid * HeatTuning.TANK_LATENT_HEAT / capacity;
+            double pressure = getPressure()
+                    + Math.max(0.0D, mid - headspace) * HeatTuning.TANK_STEAM_PRESSURE_GAIN;
+            if (WaterPhysics.saturationPressureKPa(kelvin) > pressure) {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        return low;
+    }
+
+    public double exchangeHeatFrom(double conductance, double sourceKelvin) {
+        vessel().exchangerFedTicks = HeatTuning.PIPE_EXCHANGE_INTERVAL * 2;
+        return drawHeatFrom(conductance, sourceKelvin);
     }
 
     public double drawHeatFrom(double sourceCapacity, double sourceKelvin) {
@@ -353,7 +433,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             return 0.0D;
         }
 
-        double available = sourceKelvin - Math.max(vessel.temperature, getBoilingPoint());
+        double available = sourceKelvin - vessel.temperature;
         if (available <= 0.0D) {
             return 0.0D;
         }
@@ -392,6 +472,11 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             condenseRemainder = 0.0D;
             condenseOnsetTicks = 0;
         }
+    }
+
+    public double getHeatCapacity() {
+        ReinforcedFluidTank tank = vessel().vesselInventory();
+        return tank == null ? 0.0D : heatCapacity(tank);
     }
 
     public double condenseRate(double supercool) {
@@ -922,6 +1007,9 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
             scanHeaters();
         }
         updateTemperature();
+        if (exchangerFedTicks > 0) {
+            exchangerFedTicks--;
+        }
         tickBoiling(level);
         if (isRemoved()) {
             return;
@@ -1014,6 +1102,9 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
                 "pressure_of", StaGoggles.whole(pressure), StaGoggles.whole(HeatTuning.TANK_MAX_PRESSURE));
         StaGoggles.stat(tooltip, "temperature", ChatFormatting.AQUA, "temperature_boils_at",
                 StaGoggles.celsius(temperature), StaGoggles.celsius(boilingPoint));
+        if (isSteamGenerator()) {
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "steam_generator");
+        }
         if (getHeaterColumns() > 0) {
             StaGoggles.stat(tooltip, "heat_sources", ChatFormatting.GOLD, "count", getHeaterColumns());
         }
@@ -1034,6 +1125,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         compound.putDouble(KEY_TEMPERATURE, vessel.temperature);
         compound.putInt(KEY_HEATER, vessel.heaterStrength);
         compound.putInt(KEY_HEATER_COLUMNS, vessel.heaterColumns);
+        compound.putBoolean(KEY_STEAM_GENERATOR, vessel.steamGenerator);
         if (isController()) {
             compound.putInt(KEY_BOIL_TICKS, boilTicks);
         }
@@ -1055,6 +1147,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity {
         heaterColumns = compound.contains(KEY_HEATER_COLUMNS, Tag.TAG_INT)
                 ? Math.max(0, compound.getInt(KEY_HEATER_COLUMNS))
                 : 0;
+        steamGenerator = compound.getBoolean(KEY_STEAM_GENERATOR);
         if (isController()) {
             boilTicks = compound.getInt(KEY_BOIL_TICKS);
         }

@@ -43,7 +43,7 @@ public final class StaClientConfig {
                 .defineEnum("quality", Quality.CINEMATIC);
 
         NUKE_QUALITY = builder
-                .comment("Visual quality preset for nuclear detonations (LOW, MEDIUM, HIGH, CINEMATIC). CINEMATIC is the full volumetric cloud; HIGH and MEDIUM march the same cloud with coarser lighting and less detail; LOW draws a blocky, Minecraft-style voxel cloud with no volumetric rendering at all.")
+                .comment("Visual quality preset for nuclear detonations (LOW, MEDIUM, HIGH, CINEMATIC). CINEMATIC is the full volumetric cloud at full rate; HIGH and MEDIUM march the same cloud at reduced resolution with coarser lighting and less detail; LOW draws a blocky, Minecraft-style voxel cloud with no volumetric rendering at all.")
                 .defineEnum("nukeQuality", Quality.CINEMATIC);
 
         CAMERA_SHAKE = builder

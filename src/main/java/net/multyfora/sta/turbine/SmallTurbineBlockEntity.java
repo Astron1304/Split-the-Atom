@@ -25,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -63,6 +64,11 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
     private static final String KEY_TRIPPED = "Tripped";
     private static final String KEY_TRIP_CAUSE = "TripCause";
     private static final String KEY_TRIP_TICKS = "TripTicks";
+    private static final String KEY_LINE_INLET = "LineInlet";
+    private static final String KEY_LINE_SECTION = "LineSection";
+    private static final String KEY_LINE_SECTIONS = "LineSections";
+    private static final String KEY_LINE_STRESS = "LineStress";
+    private static final String KEY_LINE_TRIPPED = "LineTripped";
 
     private static final int INLET_TANK = 0;
     private static final int EXHAUST_TANK = 1;
@@ -101,6 +107,17 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
     private int ventCooldown;
     private double lastSyncedPower = -1.0D;
 
+    @Nullable
+    private BlockPos lineInlet;
+    private int lineTicks;
+    private int lineSection;
+    private int lineSections;
+    private double lineStressPerRpm;
+    private boolean lineTripped;
+
+    public record LineStage(double powerKw, double exitKPa, double exitKelvin, double quality) {
+    }
+
     public SmallTurbineBlockEntity(BlockPos pos, BlockState state) {
         this(SplittheAtom.SMALL_TURBINE_ENTITY.get(), pos, state);
     }
@@ -108,6 +125,11 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
     public SmallTurbineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         knownStages = state.getValue(SmallTurbineBlock.STAGES);
+    }
+
+    public void staggerScan() {
+        scanCooldown = 1 + Math.floorMod(worldPosition.getX() * 7 + worldPosition.getY() * 3
+                + worldPosition.getZ() * 5, HeatTuning.TURBINE_SCAN_INTERVAL);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -129,6 +151,12 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
         if (stages != knownStages) {
             knownStages = stages;
             updateGeneratedRotation();
+        }
+        if (lineInlet != null) {
+            if (--lineTicks <= 0) {
+                releaseFromLine();
+            }
+            return;
         }
         tickTrip();
         tickExhaust();
@@ -268,7 +296,7 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
             exhaustOutTemperature = expansion.exitKelvin();
             exhaustQuality = expansion.exitQuality();
             double qualityFactor = qualityFactor(expansion.exitQuality());
-            double backpressureFactor = backpressureFactor();
+            double backpressureFactor = backpressureFactor(exhaustPressure);
             double actualWork = expansion.workKjPerKg() * HeatTuning.TURBINE_ISENTROPIC_EFFICIENCY;
             powerKw = SteamCycle.shaftPowerKw(SteamCycle.massFlowKgPerSecond(steamRate), actualWork,
                     HeatTuning.TURBINE_MECHANICAL_EFFICIENCY * HeatTuning.TURBINE_GENERATOR_EFFICIENCY)
@@ -307,7 +335,11 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     private double ratedFlowMbtPerTick() {
-        return ratedRpm() / HeatTuning.TURBINE_RPM_PER_MBT * flowBoost(inletPressure);
+        return ratedFlowAt(inletPressure);
+    }
+
+    public double ratedFlowAt(double pressure) {
+        return ratedRpm() / HeatTuning.TURBINE_RPM_PER_MBT * flowBoost(pressure);
     }
 
     private static double flowBoost(double pressure) {
@@ -315,8 +347,111 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
                 Math.sqrt(Math.max(pressure, HeatTuning.AMBIENT_PRESSURE) / HeatTuning.AMBIENT_PRESSURE));
     }
 
-    private double ratedRpm() {
+    double ratedRpm() {
         return isBigTurbine() ? HeatTuning.TURBINE_RATED_RPM_BIG : HeatTuning.TURBINE_RATED_RPM_SMALL;
+    }
+
+    public LineStage runLineStage(BlockPos inlet, int section, int sections, double vapourRate, double inKPa,
+            double inKelvin, double backKPa, boolean last, boolean tripped) {
+        lineInlet = inlet.immutable();
+        lineTicks = HeatTuning.TURBINE_LINE_LINK_TICKS;
+        lineSection = section;
+        lineSections = sections;
+        lineTripped = tripped;
+        this.tripped = false;
+        tripCause = TRIP_NONE;
+        steamInWindow = 0;
+        fedAmount = 0;
+        exhaustSteam = 0;
+        bypassRate = 0.0F;
+        inletPressure = Math.max(HeatTuning.TANK_MIN_PRESSURE, inKPa);
+        inletTemperature = Math.max(inKelvin, WaterPhysics.boilingPointKelvin(inletPressure));
+        condenserFound = last;
+        condenserPressure = backKPa;
+        condenserTemperature = WaterPhysics.boilingPointKelvin(backKPa);
+        steamRate = tripped ? 0.0F : (float) vapourRate;
+
+        if (steamRate <= 0.0F) {
+            powerKw = 0.0D;
+            efficiency = 0.0D;
+            exhaustQuality = 1.0D;
+            exhaustPressure = inletPressure;
+            return new LineStage(0.0D, inletPressure, inletTemperature, 1.0D);
+        }
+
+        double natural = inletPressure / Math.pow(HeatTuning.TURBINE_STAGE_PRESSURE_RATIO, effectiveStages());
+        double floor = isBigTurbine() ? backKPa : Math.max(backKPa, HeatTuning.TURBINE_SMALL_EXIT_FLOOR);
+        SteamCycle.Expansion expansion = SteamCycle.expand(inletTemperature, inletPressure,
+                Math.max(natural, floor));
+        exhaustPressure = expansion.exitKPa();
+        exhaustOutPressure = expansion.exitKPa();
+        exhaustOutTemperature = expansion.exitKelvin();
+        exhaustQuality = expansion.exitQuality();
+        double qualityFactor = qualityFactor(expansion.exitQuality());
+        double backpressureFactor = last ? backpressureFactor(backKPa) : 1.0D;
+        double actualWork = expansion.workKjPerKg() * HeatTuning.TURBINE_ISENTROPIC_EFFICIENCY;
+        powerKw = SteamCycle.shaftPowerKw(SteamCycle.massFlowKgPerSecond(steamRate), actualWork,
+                HeatTuning.TURBINE_MECHANICAL_EFFICIENCY * HeatTuning.TURBINE_GENERATOR_EFFICIENCY)
+                * qualityFactor * backpressureFactor;
+        double feedwaterEnthalpy = SteamCycle.saturatedLiquidEnthalpy(condenserTemperature);
+        efficiency = Math.min(HeatTuning.TURBINE_EFFICIENCY_MAX,
+                SteamCycle.cycleEfficiency(expansion, feedwaterEnthalpy)
+                        * HeatTuning.TURBINE_ISENTROPIC_EFFICIENCY
+                        * HeatTuning.TURBINE_MECHANICAL_EFFICIENCY
+                        * HeatTuning.TURBINE_GENERATOR_EFFICIENCY * qualityFactor * backpressureFactor);
+        return new LineStage(powerKw, expansion.exitKPa(), expansion.exitKelvin(), expansion.exitQuality());
+    }
+
+    public void driveFromLine(float speed, double stressPerRpm) {
+        lineStressPerRpm = stressPerRpm;
+        if (speed != generatedSpeed) {
+            generatedSpeed = speed;
+            updateGeneratedRotation();
+        } else if (hasNetwork() && Math.abs(generatedSpeed) > 0.0F) {
+            float capacity = calculateAddedStressCapacity();
+            if (Math.abs(capacity - lastCapacityProvided) > 0.5F) {
+                notifyStressCapacityChange(capacity);
+            }
+        }
+        if (Math.abs(powerKw - lastSyncedPower) > 1.0D || speed != 0.0F) {
+            lastSyncedPower = powerKw;
+            sendData();
+        }
+    }
+
+    public void releaseFromLine() {
+        if (lineInlet == null) {
+            return;
+        }
+        lineInlet = null;
+        lineTicks = 0;
+        lineStressPerRpm = 0.0D;
+        lineTripped = false;
+        powerKw = 0.0D;
+        efficiency = 0.0D;
+        steamRate = 0.0F;
+        generatedSpeed = 0.0F;
+        updateGeneratedRotation();
+        staggerScan();
+        sendData();
+    }
+
+    public boolean isDrivenBy(BlockPos inlet) {
+        return inlet.equals(lineInlet);
+    }
+
+    public boolean isInLine() {
+        return lineInlet != null;
+    }
+
+    @Nullable
+    public TurbineCasingCapBlockEntity lineInletCap() {
+        return lineInlet != null && level != null
+                && level.getBlockEntity(lineInlet) instanceof TurbineCasingCapBlockEntity cap ? cap : null;
+    }
+
+    double idleStressPerRpm() {
+        return HeatTuning.TURBINE_STRESS_PER_STAGE * effectiveStages() * HeatTuning.TURBINE_POWER_FACTOR_MIN;
     }
 
     private static double qualityFactor(double quality) {
@@ -327,9 +462,9 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
                 / (HeatTuning.TURBINE_QUALITY_FULL - HeatTuning.TURBINE_MIN_QUALITY), 0.5D, 1.0D);
     }
 
-    private double backpressureFactor() {
+    private static double backpressureFactor(double backKPa) {
         double span = HeatTuning.TURBINE_EXHAUST_PRESSURE_LIMIT - HeatTuning.AMBIENT_PRESSURE;
-        return Mth.clamp((HeatTuning.TURBINE_EXHAUST_PRESSURE_LIMIT - exhaustPressure) / span, 0.15D, 1.0D);
+        return Mth.clamp((HeatTuning.TURBINE_EXHAUST_PRESSURE_LIMIT - backKPa) / span, 0.15D, 1.0D);
     }
 
     private boolean checkTrips() {
@@ -519,6 +654,10 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     public double effectiveGovernor() {
+        TurbineCasingCapBlockEntity inlet = lineInletCap();
+        if (inlet != null) {
+            return inlet.effectiveValve();
+        }
         if (level != null && level.hasNeighborSignal(worldPosition)) {
             return Mth.clamp(level.getBestNeighborSignal(worldPosition) / 15.0D, 0.0D, 1.0D);
         }
@@ -549,7 +688,7 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     private int acceptance(FluidStack stack, Direction side) {
-        if (tripped || stack.isEmpty() || !stack.is(StaFluids.STEAM.get())) {
+        if (tripped || lineInlet != null || stack.isEmpty() || !stack.is(StaFluids.STEAM.get())) {
             return 0;
         }
         if (side != null && side.getAxis() != rotationAxis()) {
@@ -708,19 +847,20 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
 
     @Override
     public float calculateAddedStressCapacity() {
-        float capacity = Math.abs(generatedSpeed) > 0.0F && !tripped
-                ? (float) (HeatTuning.TURBINE_STRESS_PER_STAGE * effectiveStages() * powerFactor())
-                : 0.0F;
+        float capacity;
+        if (lineInlet != null) {
+            capacity = Math.abs(generatedSpeed) > 0.0F ? (float) lineStressPerRpm : 0.0F;
+        } else {
+            capacity = Math.abs(generatedSpeed) > 0.0F && !tripped ? (float) stressPerRpm() : 0.0F;
+        }
         lastCapacityProvided = capacity;
         return capacity;
     }
 
-    private double powerFactor() {
-        if (powerKw <= 0.0D) {
-            return HeatTuning.TURBINE_POWER_FACTOR_MIN;
-        }
-        return Mth.clamp(powerKw / HeatTuning.TURBINE_REFERENCE_POWER_KW,
-                HeatTuning.TURBINE_POWER_FACTOR_MIN, HeatTuning.TURBINE_POWER_FACTOR_MAX);
+    private double stressPerRpm() {
+        double idle = idleStressPerRpm();
+        double rpm = Math.abs(generatedSpeed);
+        return rpm <= 0.0D ? idle : Math.max(idle, powerKw * HeatTuning.TURBINE_SU_PER_KW / rpm);
     }
 
     public float getSteamRate() {
@@ -779,6 +919,10 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
         } else {
             StaGoggles.header(tooltip, "turbine", stageCount());
         }
+        if (lineInlet != null) {
+            addLineTooltip(tooltip, isPlayerSneaking);
+            return true;
+        }
 
         if (tripped) {
             String cause = tripCause == TRIP_INLET ? "turbine_tripped_inlet"
@@ -826,6 +970,34 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
         return true;
     }
 
+    private void addLineTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        StaGoggles.note(tooltip, ChatFormatting.GRAY, "turbine_line_section", lineSection + 1, lineSections);
+        if (lineTripped) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "turbine_line_tripped");
+        } else if (steamRate <= 0.0F) {
+            StaGoggles.note(tooltip, ChatFormatting.GRAY, "turbine_line_idle");
+        } else {
+            StaGoggles.stat(tooltip, "steam", ChatFormatting.AQUA, "rate", StaGoggles.number(steamRate));
+            StaGoggles.stat(tooltip, "output", ChatFormatting.GOLD, "turbine_output",
+                    StaGoggles.number(powerKw), StaGoggles.percent(efficiency));
+        }
+        if (steamRate > 0.0F && exhaustQuality < HeatTuning.TURBINE_MIN_QUALITY) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "turbine_wet", StaGoggles.percent(exhaustQuality));
+        }
+        if (!isPlayerSneaking) {
+            StaGoggles.note(tooltip, ChatFormatting.DARK_GRAY, "sneak_for_details");
+            return;
+        }
+        StaGoggles.stat(tooltip, "inlet", ChatFormatting.AQUA, "pressure_at",
+                StaGoggles.whole(inletPressure), StaGoggles.celsius(inletTemperature));
+        StaGoggles.stat(tooltip, "exhaust", ChatFormatting.AQUA, "turbine_exhaust",
+                StaGoggles.number(exhaustPressure), StaGoggles.percent(exhaustQuality));
+        if (isBigTurbine()) {
+            StaGoggles.stat(tooltip, "expansion", ChatFormatting.AQUA, "turbine_expansion",
+                    StaGoggles.number(effectiveStages()));
+        }
+    }
+
     @Override
     protected AABB createRenderBoundingBox() {
         double inflate = isBigTurbine() ? 4.0D : 2.0D;
@@ -852,6 +1024,13 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
         compound.putBoolean(KEY_TRIPPED, tripped);
         compound.putInt(KEY_TRIP_CAUSE, tripCause);
         compound.putInt(KEY_TRIP_TICKS, tripTicks);
+        if (lineInlet != null) {
+            compound.put(KEY_LINE_INLET, NbtUtils.writeBlockPos(lineInlet));
+            compound.putInt(KEY_LINE_SECTION, lineSection);
+            compound.putInt(KEY_LINE_SECTIONS, lineSections);
+            compound.putDouble(KEY_LINE_STRESS, lineStressPerRpm);
+            compound.putBoolean(KEY_LINE_TRIPPED, lineTripped);
+        }
     }
 
     @Override
@@ -894,8 +1073,18 @@ public class SmallTurbineBlockEntity extends GeneratingKineticBlockEntity {
         tripCause = compound.contains(KEY_TRIP_CAUSE, Tag.TAG_INT) ? compound.getInt(KEY_TRIP_CAUSE) : TRIP_NONE;
         tripTicks = compound.contains(KEY_TRIP_TICKS, Tag.TAG_INT) ? compound.getInt(KEY_TRIP_TICKS) : 0;
         steamInWindow = 0;
-        scanCooldown = 0;
+        staggerScan();
         lastSyncedPower = -1.0D;
+        lineInlet = compound.contains(KEY_LINE_INLET)
+                ? NbtUtils.readBlockPos(compound, KEY_LINE_INLET).orElse(null)
+                : null;
+        lineSection = compound.getInt(KEY_LINE_SECTION);
+        lineSections = compound.getInt(KEY_LINE_SECTIONS);
+        lineStressPerRpm = compound.getDouble(KEY_LINE_STRESS);
+        lineTripped = compound.getBoolean(KEY_LINE_TRIPPED);
+        if (!clientPacket) {
+            lineTicks = lineInlet != null ? HeatTuning.TURBINE_LINE_LINK_TICKS : 0;
+        }
     }
 
     private static final class TurbineSteamHandler implements IFluidHandler {

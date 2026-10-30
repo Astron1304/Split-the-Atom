@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sta:block/reactor_heat_pipe"
+    }
+  }
+}

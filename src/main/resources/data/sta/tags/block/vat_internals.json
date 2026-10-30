@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "sta:fuel_rod",
+    "sta:control_rod"
+  ]
+}

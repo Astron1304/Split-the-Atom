@@ -3,7 +3,6 @@ package net.multyfora.sta;
 
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -24,9 +23,8 @@ import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.fuel.EnrichmentShapedRecipe;
 import net.multyfora.sta.fuel.FuelRodBlock;
 import net.multyfora.sta.fuel.FuelRodBlockEntity;
+import net.multyfora.sta.fuel.FuelRodRenderer;
 import net.multyfora.sta.centrifuge.BasicCentrifugeRenderer;
-import net.multyfora.sta.condenser.CondenserBlock;
-import net.multyfora.sta.condenser.CondenserBlockEntity;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.WaterHeat;
 import net.multyfora.sta.particle.StaParticleRegistration;
@@ -39,6 +37,8 @@ import net.multyfora.sta.pipe.ReinforcedPipeModel;
 import net.multyfora.sta.pump.IndustrialPumpBlock;
 import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
 import net.multyfora.sta.pump.IndustrialPumpRenderer;
+import net.multyfora.sta.reactor.ControlRodBlock;
+import net.multyfora.sta.reactor.ReactorHeatPipeBlock;
 import net.multyfora.sta.tank.ReinforcedTankBlock;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankItem;
@@ -50,6 +50,10 @@ import net.multyfora.sta.turbine.SmallTurbineBlock;
 import net.multyfora.sta.turbine.SmallTurbineBlockEntity;
 import net.multyfora.sta.turbine.SmallTurbineModel;
 import net.multyfora.sta.turbine.SmallTurbineVisual;
+import net.multyfora.sta.turbine.TurbineCapItem;
+import net.multyfora.sta.turbine.TurbineCapVisual;
+import net.multyfora.sta.turbine.TurbineCasingCapBlock;
+import net.multyfora.sta.turbine.TurbineCasingCapBlockEntity;
 import net.multyfora.sta.turbine.TurbineCasingStructuralBlock;
 import net.multyfora.sta.turbine.TurbineCasingStructuralBlockEntity;
 import net.multyfora.sta.vat.ReactorGlassCasingBlock;
@@ -57,6 +61,7 @@ import net.multyfora.sta.vat.SteelVatBlock;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
 import net.multyfora.sta.vat.SteelVatItem;
 import net.multyfora.sta.vat.SteelVatRenderer;
+import net.multyfora.sta.worldgen.StaFeatures;
 
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
@@ -137,7 +142,7 @@ public class SplittheAtom {
                     .build(null));
 
     public static final DeferredBlock<FuelRodBlock> FUEL_ROD = BLOCKS.register("fuel_rod",
-            () -> new FuelRodBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
+            () -> new FuelRodBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()));
 
     public static final DeferredItem<BlockItem> FUEL_ROD_ITEM = ITEMS.registerItem(
             "fuel_rod", properties -> new BlockItem(FUEL_ROD.get(), properties));
@@ -147,12 +152,24 @@ public class SplittheAtom {
                     .of(FuelRodBlockEntity::new, FUEL_ROD.get())
                     .build(null));
 
+    public static final DeferredBlock<ControlRodBlock> CONTROL_ROD = BLOCKS.register("control_rod",
+            () -> new ControlRodBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()));
+
+    public static final DeferredItem<BlockItem> CONTROL_ROD_ITEM = ITEMS.registerItem(
+            "control_rod", properties -> new BlockItem(CONTROL_ROD.get(), properties));
+
+    public static final DeferredBlock<ReactorHeatPipeBlock> REACTOR_HEAT_PIPE = BLOCKS.register("reactor_heat_pipe",
+            () -> new ReactorHeatPipeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK)));
+
+    public static final DeferredItem<BlockItem> REACTOR_HEAT_PIPE_ITEM = ITEMS.registerItem(
+            "reactor_heat_pipe", properties -> new BlockItem(REACTOR_HEAT_PIPE.get(), properties));
+
     public static final DeferredItem<Item> FUEL_PELLET = ITEMS.registerSimpleItem("fuel_pellet");
 
     public static final DeferredItem<Item> ZIRCONIUM_INGOT = ITEMS.registerSimpleItem("zirconium_ingot");
 
     public static final DeferredBlock<Block> URANIUM_ORE = BLOCKS.register("uranium_ore",
-            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
+            () -> new DropExperienceBlock(UniformInt.of(2, 4), BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
 
     public static final DeferredItem<BlockItem> URANIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(URANIUM_ORE);
 
@@ -228,17 +245,6 @@ public class SplittheAtom {
                     .of(BasicCentrifugeBlockEntity::new, BASIC_CENTRIFUGE.get())
                     .build(null));
 
-    public static final DeferredBlock<CondenserBlock> CONDENSER = BLOCKS.register(
-            "condenser", CondenserBlock::create);
-
-    public static final DeferredItem<BlockItem> CONDENSER_ITEM = ITEMS.registerItem(
-            "condenser", properties -> new BlockItem(CONDENSER.get(), properties));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CondenserBlockEntity>> CONDENSER_ENTITY =
-            BLOCK_ENTITIES.register("condenser", () -> BlockEntityType.Builder
-                    .of(CondenserBlockEntity::new, CONDENSER.get())
-                    .build(null));
-
     public static final DeferredBlock<IndustrialPumpBlock> INDUSTRIAL_PUMP = BLOCKS.register(
             "industrial_pump", () -> new IndustrialPumpBlock());
 
@@ -275,6 +281,17 @@ public class SplittheAtom {
                     .of(TurbineCasingStructuralBlockEntity::new, TURBINE_CASING_STRUCTURE.get())
                     .build(null));
 
+    public static final DeferredBlock<TurbineCasingCapBlock> TURBINE_CASING_CAP = BLOCKS.register(
+            "turbine_casing_cap", () -> new TurbineCasingCapBlock());
+
+    public static final DeferredItem<TurbineCapItem> TURBINE_CASING_CAP_ITEM = ITEMS.registerItem(
+            "turbine_casing_cap", properties -> new TurbineCapItem(TURBINE_CASING_CAP.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TurbineCasingCapBlockEntity>> TURBINE_CASING_CAP_ENTITY =
+            BLOCK_ENTITIES.register("turbine_casing_cap", () -> BlockEntityType.Builder
+                    .of(TurbineCasingCapBlockEntity::new, TURBINE_CASING_CAP.get())
+                    .build(null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB =
             CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.sta.main"))
@@ -283,12 +300,12 @@ public class SplittheAtom {
                         output.accept(REINFORCED_TANK_ITEM.get());
                         output.accept(REINFORCED_FLUID_PIPE_ITEM.get());
                         output.accept(PRESSURISER_ITEM.get());
-                        output.accept(CONDENSER_ITEM.get());
                         output.accept(BASIC_CENTRIFUGE_ITEM.get());
                         output.accept(INDUSTRIAL_PUMP_ITEM.get());
                         output.accept(SMALL_TURBINE_ITEM.get());
                         output.accept(BIG_TURBINE_ITEM.get());
                         output.accept(STEEL_CASING_ITEM.get());
+                        output.accept(TURBINE_CASING_CAP_ITEM.get());
                         output.accept(DEEPSLATE_URANIUM_ORE_ITEM.get());
                         output.accept(RAW_URANIUM_ITEM.get());
                         output.accept(STEEL_VAT_ITEM.get());
@@ -305,6 +322,8 @@ public class SplittheAtom {
                         output.accept(FUEL_PELLET.get());
                         output.accept(ZIRCONIUM_INGOT.get());
                         output.accept(FUEL_ROD_ITEM.get());
+                        output.accept(CONTROL_ROD_ITEM.get());
+                        output.accept(REACTOR_HEAT_PIPE_ITEM.get());
                         output.accept(NUCLEAR_WASTE.get());
                     })
                     .build());
@@ -321,6 +340,7 @@ public class SplittheAtom {
             CherenkovClient.registerClientHooks(modEventBus);
             NukeClient.registerClientHooks(modEventBus);
             modEventBus.addListener(SmallTurbineVisual::onClientSetup);
+            modEventBus.addListener(TurbineCapVisual::onClientSetup);
             modEventBus.addListener(SteelCasingClient::onClientSetup);
         }
 
@@ -328,6 +348,7 @@ public class SplittheAtom {
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        StaFeatures.FEATURES.register(modEventBus);
         StaFluids.FLUIDS.register(modEventBus);
         StaFluids.FLUID_TYPES.register(modEventBus);
         StaParticles.PARTICLES.register(modEventBus);
@@ -337,7 +358,8 @@ public class SplittheAtom {
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
         modEventBus.addListener(SmallTurbineBlockEntity::registerCapabilities);
-        modEventBus.addListener(CondenserBlockEntity::registerCapabilities);
+        modEventBus.addListener(TurbineCasingCapBlockEntity::registerCapabilities);
+        modEventBus.addListener(TurbineCasingStructuralBlockEntity::registerCapabilities);
         modEventBus.addListener(BasicCentrifugeBlockEntity::registerCapabilities);
         modEventBus.addListener(SteelVatBlockEntity::registerCapabilities);
 
@@ -352,6 +374,8 @@ public class SplittheAtom {
         event.registerBlockEntityRenderer(BASIC_CENTRIFUGE_ENTITY.get(), BasicCentrifugeRenderer::new);
         event.registerBlockEntityRenderer(INDUSTRIAL_PUMP_ENTITY.get(), IndustrialPumpRenderer::new);
         event.registerBlockEntityRenderer(STEEL_VAT_ENTITY.get(), SteelVatRenderer::new);
+        event.registerBlockEntityRenderer(FUEL_ROD_ENTITY.get(), FuelRodRenderer::new);
+        event.registerBlockEntityRenderer(TURBINE_CASING_CAP_ENTITY.get(), TurbineCapVisual.Renderer::new);
     }
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
@@ -359,6 +383,7 @@ public class SplittheAtom {
         event.register(BasicCentrifugeRenderer.COG_MODEL);
         event.register(BasicCentrifugeRenderer.LID_MODEL);
         IndustrialPumpRenderer.registerAdditionalModels(event);
+        FuelRodRenderer.registerAdditionalModels(event);
         ReinforcedPipeModel.registerAdditionalModels(event);
         SmallTurbineVisual.registerAdditionalModels(event);
         BigTurbineVisual.registerAdditionalModels(event);
@@ -444,6 +469,7 @@ public class SplittheAtom {
         if (event.getLevel() instanceof ServerLevel level) {
             WaterHeat.tick(level);
             TurbinePlantDemo.tick(level);
+            ReactorPlantDemo.tick(level);
             if (level.dimension() == Level.OVERWORLD) {
                 BurstDemo.tick(level);
                 SteamDemo.tick(level);
@@ -455,9 +481,14 @@ public class SplittheAtom {
         if (event.getLevel() instanceof ServerLevel level) {
             WaterHeat.clearPending(level);
             TurbinePlantDemo.clear(level);
+            ReactorPlantDemo.clear(level);
         }
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            SteelVatBlock.registerMovementChecks();
+            ControlRodBlock.registerMovementChecks();
+        });
     }
 }

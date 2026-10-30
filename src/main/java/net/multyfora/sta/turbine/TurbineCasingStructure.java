@@ -1,5 +1,8 @@
 package net.multyfora.sta.turbine;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.multyfora.sta.SplittheAtom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +46,37 @@ public final class TurbineCasingStructure {
         }
     }
 
+    static List<BlockPos> footprint(BlockPos master, Direction.Axis axis, TurbineCasing casing) {
+        List<BlockPos> cells = new ArrayList<>();
+        if (casing == TurbineCasing.NONE) {
+            return cells;
+        }
+        int radius = radius(casing);
+        for (int first = -radius; first <= radius; first++) {
+            for (int second = -radius; second <= radius; second++) {
+                BlockPos cell = cellAt(master, axis, first, second);
+                if (!cell.equals(master)) {
+                    cells.add(cell);
+                }
+            }
+        }
+        return cells;
+    }
+
+    static boolean canOccupy(Level level, BlockPos master, Direction.Axis axis, TurbineCasing casing) {
+        for (BlockPos cell : footprint(master, axis, casing)) {
+            BlockState existing = level.getBlockState(cell);
+            if (level.getBlockEntity(cell) instanceof TurbineCasingStructuralBlockEntity structure) {
+                if (!master.equals(structure.getMaster())) {
+                    return false;
+                }
+            } else if (!existing.canBeReplaced()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static void occupy(Level level, BlockPos master, BlockPos cell) {
         if (cell.equals(master)) {
             return;
@@ -56,7 +90,15 @@ public final class TurbineCasingStructure {
         if (level.getBlockEntity(cell) instanceof TurbineCasingStructuralBlockEntity structure) {
             structure.setMaster(master);
             level.sendBlockUpdated(cell, placed, placed, Block.UPDATE_CLIENTS);
+            refreshConnections(level, cell);
         }
+    }
+
+    static void refreshConnections(Level level, BlockPos cell) {
+        BlockState state = level.getBlockState(cell);
+        level.invalidateCapabilities(cell);
+        state.updateNeighbourShapes(level, cell, Block.UPDATE_ALL);
+        level.updateNeighborsAt(cell, state.getBlock());
     }
 
     private static void removeOwned(Level level, BlockPos master, BlockPos cell) {
@@ -74,7 +116,7 @@ public final class TurbineCasingStructure {
         };
     }
 
-    private static int radius(TurbineCasing casing) {
+    static int radius(TurbineCasing casing) {
         return switch (casing) {
             case SMALL -> 2;
             case MEDIUM, BIG -> 3;

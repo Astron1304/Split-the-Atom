@@ -17,23 +17,30 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class BasicCentrifugeBlock extends KineticBlock implements IBE<BasicCentrifugeBlockEntity>, ICogWheel {
 
     public static final MapCodec<BasicCentrifugeBlock> CODEC = simpleCodec(BasicCentrifugeBlock::new);
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public BasicCentrifugeBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(OPEN, false));
+        registerDefaultState(stateDefinition.any().setValue(OPEN, false).setValue(FACING, Direction.NORTH));
     }
 
     @Override
@@ -43,7 +50,36 @@ public class BasicCentrifugeBlock extends KineticBlock implements IBE<BasicCentr
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(OPEN);
+        builder.add(OPEN, FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    public static Vec3 orient(Vec3 local, Direction facing) {
+        return switch (facing) {
+            case EAST -> new Vec3(-local.z, local.y, local.x);
+            case SOUTH -> new Vec3(-local.x, local.y, -local.z);
+            case WEST -> new Vec3(local.z, local.y, -local.x);
+            default -> local;
+        };
+    }
+
+    public static Vec3 orientPoint(Vec3 local, Direction facing) {
+        Vec3 centre = new Vec3(0.5D, 0.0D, 0.5D);
+        return orient(local.subtract(centre), facing).add(centre);
     }
 
     @Override

@@ -20,12 +20,14 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.centrifuge.BasicCentrifugeBlock;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,7 +52,7 @@ public final class AirSealRenderer {
     private record Seam(Vec3 origin, Vec3 u, Vec3 n, double half, float taper, float strength) {
     }
 
-    private record Breath(BlockPos pos, boolean inhale, long startTick) {
+    private record Breath(BlockPos pos, Direction facing, boolean inhale, long startTick) {
     }
 
     private static final double SIDE_HALF = (HINGE_Z - FRONT_Z) / 2.0D;
@@ -88,8 +90,8 @@ public final class AirSealRenderer {
         return shader != null && BurstRenderTypes.useCustomShader();
     }
 
-    public static void breathe(BlockPos pos, boolean inhale, long gameTime) {
-        ACTIVE.add(new Breath(pos.immutable(), inhale, gameTime));
+    public static void breathe(BlockPos pos, Direction facing, boolean inhale, long gameTime) {
+        ACTIVE.add(new Breath(pos.immutable(), facing, inhale, gameTime));
     }
 
     public static void onRenderStage(RenderLevelStageEvent event) {
@@ -176,6 +178,9 @@ public final class AirSealRenderer {
 
     private static void drawSeam(Breath breath, Seam seam, Vec3 cam, float age) {
         Vec3 up = new Vec3(0, 1, 0);
+        seam = new Seam(BasicCentrifugeBlock.orientPoint(seam.origin(), breath.facing()),
+                BasicCentrifugeBlock.orient(seam.u(), breath.facing()),
+                BasicCentrifugeBlock.orient(seam.n(), breath.facing()), seam.half(), seam.taper(), seam.strength());
         Vec3 origin = Vec3.atLowerCornerOf(breath.pos()).add(seam.origin()).subtract(cam);
         Vec3 min;
         Vec3 max;

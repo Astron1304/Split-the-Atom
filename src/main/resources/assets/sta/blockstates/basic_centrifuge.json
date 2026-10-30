@@ -1,10 +1,19 @@
 {
   "variants": {
-    "open=false": {
+    "facing=north": {
       "model": "sta:block/basic_centrifuge_casing"
     },
-    "open=true": {
-      "model": "sta:block/basic_centrifuge_casing"
+    "facing=east": {
+      "model": "sta:block/basic_centrifuge_casing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sta:block/basic_centrifuge_casing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sta:block/basic_centrifuge_casing",
+      "y": 270
     }
   }
 }

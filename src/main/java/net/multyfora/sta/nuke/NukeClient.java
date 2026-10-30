@@ -128,7 +128,7 @@ public final class NukeClient {
 
     static double coreTemperature(double tau) {
         return 300.0D + 12000.0D * Math.exp(-tau / 0.07D) + 5200.0D * Math.exp(-tau / 0.9D)
-                + 2400.0D * Math.exp(-tau / 13.0D) + 900.0D * Math.exp(-tau / 40.0D) + 500.0D * Math.exp(-tau / 16.0D);
+                + 3000.0D * Math.exp(-tau / 14.0D) + 900.0D * Math.exp(-tau / 40.0D) + 500.0D * Math.exp(-tau / 16.0D);
     }
 
     static double cloudRise(double tau) {

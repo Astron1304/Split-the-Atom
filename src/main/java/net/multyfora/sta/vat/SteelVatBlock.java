@@ -1,11 +1,15 @@
 package net.multyfora.sta.vat;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.api.contraption.BlockMovementChecks;
+import com.simibubi.create.api.contraption.BlockMovementChecks.CheckResult;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import com.simibubi.create.content.fluids.transfer.GenericItemFilling;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.fluid.FluidHelper;
+import com.simibubi.create.foundation.fluid.SmartFluidTank;
+import net.createmod.catnip.data.Pair;
 
 import net.multyfora.sta.SplittheAtom;
 
@@ -23,16 +27,36 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IWrenchable {
 
     public static final MapCodec<SteelVatBlock> CODEC = simpleCodec(SteelVatBlock::new);
+    public static final EnumProperty<SteelVatStructure.Port> PORT = EnumProperty.create("port",
+            SteelVatStructure.Port.class);
+    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
     public SteelVatBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(PORT, SteelVatStructure.Port.NONE)
+                .setValue(AXIS, Direction.Axis.X));
+    }
+
+    public static void registerMovementChecks() {
+        BlockMovementChecks.registerMovementAllowedCheck((state, level, pos) -> state.getBlock() instanceof SteelVatBlock
+                && level.getBlockEntity(pos) instanceof SteelVatBlockEntity vat && vat.isFormed()
+                        ? CheckResult.FAIL : CheckResult.PASS);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(PORT, AXIS);
     }
 
     @Override
@@ -91,9 +115,9 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
 
         FluidStack before = vat.getTank().getFluid().copy();
         SoundEvent sound = null;
-        if (FluidHelper.tryEmptyItemIntoBE(level, player, hand, stack, vat)) {
+        if (emptyItemInto(level, player, hand, stack, vat)) {
             sound = FluidHelper.getEmptySound(vat.getTank().getFluid());
-        } else if (FluidHelper.tryFillItemFromBE(level, player, hand, stack, vat)) {
+        } else if (fillItemFrom(level, player, hand, stack, vat)) {
             sound = FluidHelper.getFillSound(before);
         } else if (GenericItemEmptying.canItemBeEmptied(level, stack)
                 || GenericItemFilling.canItemBeFilled(level, stack)) {
@@ -106,5 +130,57 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
             level.playSound(null, pos, sound, SoundSource.BLOCKS, .5f, 1f);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static boolean emptyItemInto(Level level, Player player, InteractionHand hand, ItemStack stack,
+            SteelVatBlockEntity vat) {
+        if (!GenericItemEmptying.canItemBeEmptied(level, stack)) {
+            return false;
+        }
+        SmartFluidTank tank = vat.getTank();
+        FluidStack fluid = GenericItemEmptying.emptyItem(level, stack, true).getFirst();
+        if (fluid.isEmpty() || tank.fill(fluid, FluidAction.SIMULATE) != fluid.getAmount()) {
+            return false;
+        }
+        if (level.isClientSide) {
+            return true;
+        }
+        ItemStack held = stack.copy();
+        Pair<FluidStack, ItemStack> emptied = GenericItemEmptying.emptyItem(level, held, false);
+        tank.fill(emptied.getFirst(), FluidAction.EXECUTE);
+        if (!player.isCreative()) {
+            if (held.isEmpty()) {
+                player.setItemInHand(hand, emptied.getSecond());
+            } else {
+                player.setItemInHand(hand, held);
+                player.getInventory().placeItemBackInInventory(emptied.getSecond());
+            }
+        }
+        return true;
+    }
+
+    private static boolean fillItemFrom(Level level, Player player, InteractionHand hand, ItemStack stack,
+            SteelVatBlockEntity vat) {
+        if (!GenericItemFilling.canItemBeFilled(level, stack)) {
+            return false;
+        }
+        FluidStack fluid = vat.getTank().getFluid();
+        if (fluid.isEmpty()) {
+            return false;
+        }
+        int required = GenericItemFilling.getRequiredAmountForItem(level, stack, fluid.copy());
+        if (required == -1 || required > fluid.getAmount()) {
+            return false;
+        }
+        if (level.isClientSide) {
+            return true;
+        }
+        ItemStack held = player.isCreative() ? stack.copy() : stack;
+        ItemStack filled = GenericItemFilling.fillItem(level, required, held, fluid.copy());
+        vat.getTank().drain(fluid.copyWithAmount(required), FluidAction.EXECUTE);
+        if (!player.isCreative()) {
+            player.getInventory().placeItemBackInInventory(filled);
+        }
+        return true;
     }
 }

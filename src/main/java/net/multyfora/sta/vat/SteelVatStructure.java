@@ -3,11 +3,24 @@ package net.multyfora.sta.vat;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+
+import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.reactor.ControlRodBlock;
+import net.multyfora.sta.reactor.MovingControlRods;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 public final class SteelVatStructure {
 
@@ -15,16 +28,41 @@ public final class SteelVatStructure {
     public static final int MAX_RADIUS = 5;
     public static final int MIN_HEIGHT = 4;
     public static final int MAX_HEIGHT = 32;
-    private static final int MAX_MEMBERS = footprintCount(MAX_RADIUS) + (MAX_HEIGHT - 1) * wallCount(MAX_RADIUS);
+    public static final TagKey<Block> INTERNALS = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "vat_internals"));
+    private static final int MAX_MEMBERS = 2 * footprintCount(MAX_RADIUS) + (MAX_HEIGHT - 1) * wallCount(MAX_RADIUS);
 
     private SteelVatStructure() {
     }
 
-    public enum Port {
-        NONE, INPUT, OUTPUT
+    public enum Port implements StringRepresentable {
+        NONE, INPUT, OUTPUT;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
     }
 
-    public record Shape(BlockPos center, int radius, int height) {
+    public record Shape(BlockPos center, int radius, int height, boolean closed) {
+
+        public Shape(BlockPos center, int radius, int height) {
+            this(center, radius, height, false);
+        }
+
+        public int layers() {
+            return closed ? height + 1 : height;
+        }
+
+        public boolean contains(BlockPos pos) {
+            int dx = pos.getX() - center.getX();
+            int dz = pos.getZ() - center.getZ();
+            int layer = pos.getY() - center.getY();
+            if (layer < 0 || layer >= layers() || !inFootprint(dx, dz, radius)) {
+                return false;
+            }
+            return layer == 0 || layer == height || isWall(dx, dz, radius);
+        }
 
         public int width() {
             return 2 * radius + 3;
@@ -49,6 +87,28 @@ public final class SteelVatStructure {
                 return Port.OUTPUT;
             }
             return layer == outputLayer() + 1 ? Port.INPUT : Port.NONE;
+        }
+
+        public List<BlockPos> ports(Port port) {
+            int layer = port == Port.OUTPUT ? outputLayer() : outputLayer() + 1;
+            int reach = radius + 1;
+            BlockPos level = center.above(layer);
+            return port == Port.NONE ? List.of() : List.of(level.east(reach), level.west(reach),
+                    level.south(reach), level.north(reach));
+        }
+
+        public Direction.Axis portAxis(BlockPos pos) {
+            return pos.getX() == center.getX() ? Direction.Axis.Z : Direction.Axis.X;
+        }
+
+        public AABB bounds() {
+            int reach = radius + 1;
+            return new AABB(center.getX() - reach, center.getY(), center.getZ() - reach,
+                    center.getX() + reach + 1, center.getY() + layers(), center.getZ() + reach + 1);
+        }
+
+        public double surfaceY(float fill) {
+            return center.getY() + 1.0D + fill * (height - 1);
         }
     }
 
@@ -133,7 +193,7 @@ public final class SteelVatStructure {
         for (BlockPos pos : members) {
             SteelVatBlockEntity part = vatAt(level, pos);
             if (part != null) {
-                part.assign(shape);
+                part.assign(shape != null && shape.contains(pos) ? shape : null);
             }
         }
     }
@@ -151,38 +211,60 @@ public final class SteelVatStructure {
         }
 
         int width = maxX - minX + 1;
-        int height = maxY - minY + 1;
         int radius = (width - 3) / 2;
-        if (maxZ - minZ + 1 != width || width % 2 == 0 || radius < MIN_RADIUS || radius > MAX_RADIUS
-                || height < MIN_HEIGHT || height > MAX_HEIGHT) {
+        if (maxZ - minZ + 1 != width || width % 2 == 0 || radius < MIN_RADIUS || radius > MAX_RADIUS) {
             return null;
         }
-        if (members.size() != footprintCount(radius) + (height - 1) * wallCount(radius)) {
-            return null;
-        }
-
         BlockPos center = new BlockPos(minX + radius + 1, minY, minZ + radius + 1);
-        for (BlockPos pos : members) {
-            int dx = pos.getX() - center.getX();
-            int dz = pos.getZ() - center.getZ();
-            boolean fits = pos.getY() == minY ? inFootprint(dx, dz, radius) : isWall(dx, dz, radius);
-            if (!fits) {
-                return null;
+        MovingControlRods moving = MovingControlRods.within(level,
+                new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1));
+        for (int top = Math.min(maxY, minY + MAX_HEIGHT); top >= minY + MIN_HEIGHT - 1; top--) {
+            Shape sealed = new Shape(center, radius, top - minY, true);
+            if (sealed.height() >= MIN_HEIGHT && fits(level, members, sealed, moving)) {
+                return sealed;
+            }
+            Shape open = new Shape(center, radius, top - minY + 1, false);
+            if (open.height() <= MAX_HEIGHT && fits(level, members, open, moving)) {
+                return open;
             }
         }
+        return null;
+    }
 
+    private static boolean fits(Level level, Set<BlockPos> members, Shape shape, MovingControlRods moving) {
+        BlockPos center = shape.center();
+        int radius = shape.radius();
+        int lid = center.getY() + shape.height();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int y = minY + 1; y <= maxY; y++) {
-            for (int dx = -radius; dx <= radius; dx++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    if (isInterior(dx, dz, radius)
-                            && !level.getBlockState(cursor.set(center.getX() + dx, y, center.getZ() + dz)).isAir()) {
-                        return null;
+        for (int y = center.getY(); y < center.getY() + shape.layers(); y++) {
+            boolean solid = y == center.getY() || y == lid;
+            for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+                for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                    if (!inFootprint(dx, dz, radius)) {
+                        continue;
+                    }
+                    cursor.set(center.getX() + dx, y, center.getZ() + dz);
+                    boolean member = members.contains(cursor);
+                    if (!isInterior(dx, dz, radius) || (solid && y == center.getY())) {
+                        if (!member) {
+                            return false;
+                        }
+                    } else if (!solid) {
+                        if (member || !isOpen(level.getBlockState(cursor))) {
+                            return false;
+                        }
+                    } else if (!member && !(level.getBlockState(cursor).getBlock() instanceof ControlRodBlock)
+                            && !moving.plugs(cursor)) {
+                        return false;
                     }
                 }
             }
         }
-        return new Shape(center, radius, height);
+        return true;
+    }
+
+    public static boolean isOpen(BlockState state) {
+        return state.isAir() || state.is(INTERNALS);
     }
 
     static Layer layerAt(Level level, BlockPos pos) {

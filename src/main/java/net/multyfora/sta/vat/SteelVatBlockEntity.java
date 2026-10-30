@@ -10,13 +10,28 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaGoggles;
+import net.multyfora.sta.cherenkov.CherenkovClient;
+import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.TankHeat;
+import net.multyfora.sta.heat.WaterPhysics;
+import net.multyfora.sta.particle.StaParticles;
+import net.multyfora.sta.reactor.HeatPipeNetwork;
+import net.multyfora.sta.reactor.ReactorCore;
+import net.multyfora.sta.reactor.ReactorTuning;
+import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -33,6 +48,10 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private static final String KEY_RADIUS = "Radius";
     private static final String KEY_HEIGHT = "Height";
     private static final String KEY_TANK = "Tank";
+    private static final String KEY_TEMPERATURE = "Temperature";
+    private static final String KEY_IGNITED = "Ignited";
+    private static final String KEY_PRESSURE = "Pressure";
+    private static final String KEY_CLOSED = "Closed";
 
     private final SmartFluidTank tank;
     private final IFluidHandler inputPort;
@@ -40,6 +59,19 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private BlockPos controller;
     private int radius;
     private int height;
+    private boolean closed;
+
+    private double temperature = HeatTuning.AMBIENT_TEMPERATURE;
+    private double syncedTemperature = HeatTuning.AMBIENT_TEMPERATURE;
+    private double pressure = HeatTuning.AMBIENT_PRESSURE;
+    private double syncedPressure = HeatTuning.AMBIENT_PRESSURE;
+    private long chargedAt = Long.MIN_VALUE;
+    private List<BlockPos> steamGenerators = List.of();
+    private int knownAmount;
+    private ReactorCore.Snapshot core = ReactorCore.Snapshot.IDLE;
+    private long ignitedAt = Long.MIN_VALUE;
+    private int scanCooldown;
+    private int boilCooldown;
 
     public SteelVatBlockEntity(BlockPos pos, BlockState state) {
         this(SplittheAtom.STEEL_VAT_ENTITY.get(), pos, state);
@@ -63,6 +95,14 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (level instanceof ServerLevel server && isController()) {
+            tickReactor(server);
+        }
+    }
+
+    @Override
     public void lazyTick() {
         super.lazyTick();
         if (level == null || level.isClientSide) {
@@ -70,6 +110,10 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         }
         if (isController() || (controller == null && isFloorCorner())) {
             SteelVatStructure.rebuild(level, worldPosition);
+        }
+        if (isController() && (Math.abs(temperature - syncedTemperature) >= HeatTuning.TANK_SYNC_EPSILON
+                || Math.abs(pressure - syncedPressure) >= 1.0D)) {
+            notifyUpdate();
         }
     }
 
@@ -88,10 +132,13 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         boolean leading = worldPosition.equals(nextController);
         int nextRadius = shape == null ? 0 : shape.radius();
         int nextHeight = shape == null ? 0 : shape.height();
+        boolean nextClosed = shape != null && shape.closed();
+        showPort(shape);
 
         int capacity = leading ? shape.interiorBlocks() * FluidTankBlockEntity.getCapacityMultiplier() : 0;
         boolean changed = !Objects.equals(controller, nextController) || radius != nextRadius
-                || height != nextHeight || tank.getCapacity() != capacity || (!leading && !tank.isEmpty());
+                || height != nextHeight || closed != nextClosed || tank.getCapacity() != capacity
+                || (!leading && !tank.isEmpty());
         if (!changed) {
             return;
         }
@@ -99,9 +146,13 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         controller = nextController;
         radius = nextRadius;
         height = nextHeight;
+        closed = nextClosed;
         tank.setCapacity(capacity);
         if (!leading) {
             tank.setFluid(FluidStack.EMPTY);
+            temperature = HeatTuning.AMBIENT_TEMPERATURE;
+            core = ReactorCore.Snapshot.IDLE;
+            pressure = HeatTuning.AMBIENT_PRESSURE;
         }
         int overflow = tank.getFluidAmount() - capacity;
         if (overflow > 0) {
@@ -114,10 +165,182 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         notifyUpdate();
     }
 
+    private void showPort(SteelVatStructure.Shape shape) {
+        if (level == null) {
+            return;
+        }
+        SteelVatStructure.Port port = shape == null ? SteelVatStructure.Port.NONE : shape.portAt(worldPosition);
+        BlockState state = getBlockState();
+        if (!state.hasProperty(SteelVatBlock.PORT)) {
+            return;
+        }
+        BlockState shown = state.setValue(SteelVatBlock.PORT, port);
+        if (port != SteelVatStructure.Port.NONE) {
+            shown = shown.setValue(SteelVatBlock.AXIS, shape.portAxis(worldPosition));
+        }
+        if (shown != state) {
+            level.setBlock(worldPosition, shown, Block.UPDATE_ALL);
+        }
+    }
+
     private void onFluidStackChanged(FluidStack stack) {
+        int amount = tank.getFluidAmount();
+        int added = amount - knownAmount;
+        knownAmount = amount;
+        if (amount <= 0) {
+            temperature = HeatTuning.AMBIENT_TEMPERATURE;
+        } else if (added > 0 && isController()) {
+            temperature = TankHeat.mix(temperature, heatCapacity(amount - added), heatCapacity(added),
+                    HeatTuning.AMBIENT_TEMPERATURE);
+        }
         if (level != null && !level.isClientSide) {
             notifyUpdate();
         }
+    }
+
+    private void tickReactor(ServerLevel level) {
+        if (--scanCooldown <= 0) {
+            scanCooldown = ReactorTuning.SCAN_INTERVAL;
+            ReactorCore.Snapshot next = ReactorCore.scan(level, getShape(), holdsWater()
+                    ? getShape().surfaceY(fill()) : Double.NEGATIVE_INFINITY);
+            steamGenerators = HeatPipeNetwork.fromVat(level, getShape()).vessels();
+            if (!next.equals(core)) {
+                if (!core.active() && next.active()) {
+                    ignitedAt = level.getGameTime();
+                }
+                core = next;
+                notifyUpdate();
+            }
+        }
+
+        holdPressure(level);
+        double capacity = heatCapacity(tank.getFluidAmount());
+        if (capacity <= 0.0D) {
+            return;
+        }
+        temperature += heatOutput() / capacity;
+        temperature -= (temperature - HeatTuning.AMBIENT_TEMPERATURE) * ReactorTuning.HEAT_LOSS_PER_TICK;
+        temperature = Mth.clamp(temperature, HeatTuning.AMBIENT_TEMPERATURE, HeatTuning.MAX_TEMPERATURE);
+        feedSteamGenerators(level, capacity);
+
+        if (++boilCooldown >= ReactorTuning.BOIL_INTERVAL) {
+            boilCooldown = 0;
+            boilOff(level, capacity);
+        }
+    }
+
+    private double heatOutput() {
+        return core.power() * ReactorTuning.reactivity(temperature);
+    }
+
+    private void feedSteamGenerators(ServerLevel level, double capacity) {
+        for (BlockPos pos : steamGenerators) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof ReinforcedTankBlockEntity tank)) {
+                continue;
+            }
+            ReinforcedTankBlockEntity vessel = tank.vessel();
+            double vesselCapacity = vessel.getHeatCapacity();
+            if (vesselCapacity <= 0.0D || vessel.getTemperature() >= temperature) {
+                continue;
+            }
+            double conductance = Math.min(ReactorTuning.STEAM_GENERATOR_CONDUCTANCE * vessel.getTotalTankSize(),
+                    capacity * vesselCapacity / (capacity + vesselCapacity));
+            double rise = vessel.exchangeHeatFrom(conductance, temperature);
+            temperature = Math.max(HeatTuning.AMBIENT_TEMPERATURE, temperature - rise * vesselCapacity / capacity);
+        }
+    }
+
+    private void holdPressure(ServerLevel level) {
+        if (pressure <= HeatTuning.AMBIENT_PRESSURE
+                || (closed && level.getGameTime() - chargedAt <= ReactorTuning.PRESSURE_HOLD_TICKS)) {
+            return;
+        }
+        pressure -= (pressure - HeatTuning.AMBIENT_PRESSURE) * ReactorTuning.PRESSURE_BLEED_PER_TICK;
+        if (pressure - HeatTuning.AMBIENT_PRESSURE < 0.5D) {
+            pressure = HeatTuning.AMBIENT_PRESSURE;
+        }
+    }
+
+    public void charge(double kPa) {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat == null || vat.level == null || !vat.closed) {
+            return;
+        }
+        vat.chargedAt = vat.level.getGameTime();
+        double next = Mth.clamp(kPa, HeatTuning.AMBIENT_PRESSURE, HeatTuning.PRESSURISER_MAX_PRESSURE);
+        if (next > vat.pressure) {
+            vat.pressure = next;
+        }
+    }
+
+    private void boilOff(ServerLevel level, double capacity) {
+        double boilingPoint = getBoilingPoint();
+        if (!holdsWater() || temperature <= boilingPoint) {
+            return;
+        }
+        int vaporised = Math.min(tank.getFluidAmount(), TankHeat.affordableVaporisation(temperature, capacity,
+                HeatTuning.TANK_LATENT_HEAT, boilingPoint));
+        if (vaporised <= 0) {
+            return;
+        }
+        double after = TankHeat.spendLatent(temperature, capacity, vaporised, HeatTuning.TANK_LATENT_HEAT,
+                boilingPoint);
+        tank.drain(vaporised, FluidAction.EXECUTE);
+        temperature = tank.isEmpty() ? HeatTuning.AMBIENT_TEMPERATURE : after;
+
+        SteelVatStructure.Shape shape = getShape();
+        double surface = shape.surfaceY(fill());
+        for (int i = 0; i < ReactorTuning.BOIL_PARTICLES; i++) {
+            int dx = level.random.nextInt(2 * radius + 1) - radius;
+            int reach = radius - Math.abs(dx);
+            int dz = level.random.nextInt(2 * reach + 1) - reach;
+            level.sendParticles(StaParticles.STEAM.get(), worldPosition.getX() + dx + level.random.nextDouble(),
+                    surface, worldPosition.getZ() + dz + level.random.nextDouble(), 1, 0.2D, 0.25D, 0.2D, 0.02D);
+        }
+    }
+
+    private static double heatCapacity(int amount) {
+        return TankHeat.capacity(amount, 0, HeatTuning.TANK_LIQUID_SPECIFIC_HEAT, HeatTuning.TANK_STEAM_SPECIFIC_HEAT);
+    }
+
+    private boolean holdsWater() {
+        return !tank.isEmpty() && tank.getFluid().is(FluidTags.WATER);
+    }
+
+    public float fill() {
+        return tank.getCapacity() <= 0 ? 0.0F : Math.min(1.0F, tank.getFluidAmount() / (float) tank.getCapacity());
+    }
+
+    public double getTemperature() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? HeatTuning.AMBIENT_TEMPERATURE : vat.temperature;
+    }
+
+    public void setTemperature(double kelvin) {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat != null) {
+            vat.temperature = Mth.clamp(kelvin, HeatTuning.AMBIENT_TEMPERATURE, HeatTuning.MAX_TEMPERATURE);
+            vat.notifyUpdate();
+        }
+    }
+
+    public double getBoilingPoint() {
+        return WaterPhysics.boilingPointKelvin(getPressure());
+    }
+
+    public double getPressure() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? HeatTuning.AMBIENT_PRESSURE : vat.pressure;
+    }
+
+    public ReactorCore.Snapshot getCore() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? ReactorCore.Snapshot.IDLE : vat.core;
+    }
+
+    public boolean isSealed() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat != null && vat.closed;
     }
 
     public boolean isFormed() {
@@ -143,7 +366,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     public SteelVatStructure.Shape getShape() {
-        return controller == null ? null : new SteelVatStructure.Shape(controller, radius, height);
+        return controller == null ? null : new SteelVatStructure.Shape(controller, radius, height, closed);
     }
 
     public SteelVatStructure.Port getPort() {
@@ -177,7 +400,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
             return super.createRenderBoundingBox();
         }
         int reach = radius + 1;
-        return super.createRenderBoundingBox().inflate(reach, 0, reach).expandTowards(0, height - 1, 0);
+        return super.createRenderBoundingBox().inflate(reach, 0, reach).expandTowards(0, getShape().layers() - 1, 0);
     }
 
     @Override
@@ -186,7 +409,37 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (vat == null) {
             return false;
         }
-        return containedFluidTooltip(tooltip, isPlayerSneaking, vat.tank);
+        StaGoggles.header(tooltip, "reactor_vat");
+        StaGoggles.stat(tooltip, "temperature", ChatFormatting.AQUA, "temperature_boils_at",
+                StaGoggles.celsius(vat.temperature), StaGoggles.celsius(getBoilingPoint()));
+        StaGoggles.stat(tooltip, "pressure", StaGoggles.pressureColor(vat.pressure, HeatTuning.TANK_MAX_PRESSURE),
+                "pressure_of", StaGoggles.whole(vat.pressure), StaGoggles.whole(HeatTuning.PRESSURISER_MAX_PRESSURE));
+        if (vat.core.active()) {
+            StaGoggles.stat(tooltip, "core", ChatFormatting.GOLD, "core_heating",
+                    StaGoggles.number(vat.heatOutput() / heatCapacity(vat.tank.getFluidAmount()) * 20.0D));
+            double reactivity = ReactorTuning.reactivity(vat.temperature);
+            if (reactivity < 1.0D) {
+                StaGoggles.note(tooltip, ChatFormatting.YELLOW, "core_throttled",
+                        StaGoggles.whole(reactivity * 100.0D));
+            }
+        } else {
+            StaGoggles.stat(tooltip, "core", ChatFormatting.GRAY, "core_idle");
+        }
+        StaGoggles.note(tooltip, vat.closed ? ChatFormatting.GREEN : ChatFormatting.GRAY,
+                vat.closed ? "vat_sealed" : "vat_open");
+        if (vat.holdsWater() && vat.temperature >= getBoilingPoint() - 0.05D) {
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "boiling");
+        }
+        containedFluidTooltip(tooltip, isPlayerSneaking, vat.tank);
+        return true;
+    }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        if (level != null && level.isClientSide) {
+            CherenkovClient.dropReactor(worldPosition);
+        }
     }
 
     @Override
@@ -194,12 +447,23 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         super.write(tag, registries, clientPacket);
         if (controller != null) {
             tag.put(KEY_CONTROLLER, NbtUtils.writeBlockPos(controller));
-        }
-        if (controller != null) {
             tag.putInt(KEY_RADIUS, radius);
             tag.putInt(KEY_HEIGHT, height);
+            tag.putBoolean(KEY_CLOSED, closed);
         }
         tag.put(KEY_TANK, tank.writeToNBT(registries, new CompoundTag()));
+        if (isController()) {
+            tag.putDouble(KEY_TEMPERATURE, temperature);
+            tag.putDouble(KEY_PRESSURE, pressure);
+            syncedPressure = pressure;
+            syncedTemperature = temperature;
+            if (clientPacket) {
+                core.write(tag);
+                if (core.active() && ignitedAt != Long.MIN_VALUE) {
+                    tag.putLong(KEY_IGNITED, ignitedAt);
+                }
+            }
+        }
     }
 
     @Override
@@ -209,11 +473,28 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         controller = NbtUtils.readBlockPos(tag, KEY_CONTROLLER).orElse(null);
         radius = controller == null ? 0 : tag.getInt(KEY_RADIUS);
         height = controller == null ? 0 : tag.getInt(KEY_HEIGHT);
+        closed = controller != null && tag.getBoolean(KEY_CLOSED);
         tank.readFromNBT(registries, tag.getCompound(KEY_TANK));
+        knownAmount = tank.getFluidAmount();
         SteelVatStructure.Shape shape = getShape();
         tank.setCapacity(isController() ? shape.interiorBlocks() * FluidTankBlockEntity.getCapacityMultiplier() : 0);
+        temperature = tag.contains(KEY_TEMPERATURE) ? tag.getDouble(KEY_TEMPERATURE) : HeatTuning.AMBIENT_TEMPERATURE;
+        syncedTemperature = temperature;
+        pressure = tag.contains(KEY_PRESSURE) ? Mth.clamp(tag.getDouble(KEY_PRESSURE), HeatTuning.AMBIENT_PRESSURE,
+                HeatTuning.PRESSURISER_MAX_PRESSURE) : HeatTuning.AMBIENT_PRESSURE;
         invalidateRenderBoundingBox();
 
+        if (clientPacket) {
+            core = ReactorCore.Snapshot.read(tag);
+            ignitedAt = tag.contains(KEY_IGNITED) ? tag.getLong(KEY_IGNITED) : Long.MIN_VALUE;
+            if (level != null && level.isClientSide) {
+                if (isController() && core.active()) {
+                    CherenkovClient.trackReactor(worldPosition, shape, core, ignitedAt);
+                } else {
+                    CherenkovClient.idleReactor(worldPosition);
+                }
+            }
+        }
         if (clientPacket && level != null && !Objects.equals(before, shape)) {
             requestModelDataUpdate();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);

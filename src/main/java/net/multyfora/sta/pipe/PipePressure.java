@@ -14,6 +14,7 @@ import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
+import com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,6 +51,15 @@ public final class PipePressure {
 
     @Nullable
     public static ReinforcedTankBlockEntity nearestVessel(Level level, BlockPos origin, int budget) {
+        return nearestVessel(level, origin, budget, true);
+    }
+
+    @Nullable
+    public static ReinforcedTankBlockEntity nearestVessel(Level level, BlockPos origin, int budget,
+            boolean throughClosedValves) {
+        if (!throughClosedValves && isClosedValve(level.getBlockState(origin))) {
+            return null;
+        }
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         frontier.add(origin.immutable());
@@ -67,12 +77,17 @@ public final class PipePressure {
                 if (level.getBlockEntity(neighbour) instanceof ReinforcedTankBlockEntity tank) {
                     return tank.vessel();
                 }
-                if (carriesFluid(level, neighbour)) {
+                if (carriesFluid(level, neighbour)
+                        && (throughClosedValves || !isClosedValve(level.getBlockState(neighbour)))) {
                     frontier.addLast(neighbour.immutable());
                 }
             }
         }
         return null;
+    }
+
+    public static boolean isClosedValve(BlockState state) {
+        return state.getBlock() instanceof FluidValveBlock && !state.getValue(FluidValveBlock.ENABLED);
     }
 
     public static Reading scan(Level level, BlockPos origin, int budget) {

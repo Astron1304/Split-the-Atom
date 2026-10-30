@@ -7,6 +7,12 @@
         },
         {
             "name": "Sampler1"
+        },
+        {
+            "name": "Sampler2"
+        },
+        {
+            "name": "Sampler3"
         }
     ],
     "uniforms": [
@@ -267,6 +273,51 @@
             "count": 1,
             "values": [
                 4
+            ]
+        },
+        {
+            "name": "Radius",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "CoreSpan",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "name": "LightOrigin",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "LightSize",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "name": "Ignition",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1000.0
             ]
         }
     ]

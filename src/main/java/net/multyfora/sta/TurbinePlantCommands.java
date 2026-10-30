@@ -23,6 +23,11 @@ public final class TurbinePlantCommands {
                         .executes(context -> build(context, TurbinePlantDemo.Settings.endgame())))
                 .then(Commands.literal("cascade")
                         .executes(context -> build(context, TurbinePlantDemo.Settings.cascadeRig())))
+                .then(Commands.literal("sealed")
+                        .executes(context -> sealed(context, 3))
+                        .then(Commands.argument("columns", IntegerArgumentType.integer(1, 9))
+                                .executes(context -> sealed(context,
+                                        IntegerArgumentType.getInteger(context, "columns")))))
                 .then(Commands.literal("custom")
                         .then(Commands.argument("columns", IntegerArgumentType.integer(1, 9))
                                 .then(Commands.argument("pump_rpm", IntegerArgumentType.integer(1, 256))
@@ -42,6 +47,16 @@ public final class TurbinePlantCommands {
             return 0;
         }
         TurbinePlantDemo.build(player.serverLevel(), player, settings);
+        return 1;
+    }
+
+    private static int sealed(CommandContext<CommandSourceStack> context, int columns) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.plant.players_only"));
+            return 0;
+        }
+        TurbinePlantDemo.buildSealed(player.serverLevel(), player, columns);
         return 1;
     }
 

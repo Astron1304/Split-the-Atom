@@ -143,7 +143,7 @@ float flames(vec2 uv) {
     return saturate((n - 0.5) * 2.6 + 0.5);
 }
 
-vec3 palette(float heat, float shade) {
+vec3 palette(float heat, float shade, bool dusty) {
     if (heat > 1.0) {
         return srgb(vec3(1.0, 0.98, 0.78)) * 1.6;
     }
@@ -160,8 +160,14 @@ vec3 palette(float heat, float shade) {
         return srgb(vec3(0.56, 0.11, 0.03));
     }
     vec3 smoke = mix(vec3(0.27, 0.23, 0.21), vec3(0.62, 0.56, 0.52), smoothstep(30.0, 90.0, Tau));
+    if (dusty) {
+        smoke = mix(vec3(0.52, 0.42, 0.31), vec3(0.64, 0.57, 0.5), smoothstep(30.0, 90.0, Tau));
+    }
+    if (shade > 0.8) {
+        return srgb(smoke * (dusty ? 1.32 : 1.3));
+    }
     if (shade > 0.66) {
-        return srgb(smoke * 1.3);
+        return srgb(smoke * (dusty ? 1.1 : 1.3));
     }
     if (shade > 0.33) {
         return srgb(smoke);
@@ -254,7 +260,11 @@ void main() {
 
     float lit = dot(n, LightDir) * 0.5 + 0.5;
     float shade = lit * (0.55 + 0.45 * facing);
-    vec3 colour = palette(heat, shade);
+    bool dusty = mat.x == PART_SURGE;
+    if (dusty) {
+        shade = shade * 0.75 + 0.3 * smoothstep(0.1, 0.8, n.y) + (flames(art * 1.7) - 0.5) * 0.35;
+    }
+    vec3 colour = palette(heat, shade, dusty);
     if (heat <= 0.38) {
         float day = saturate(dot(LightColor, vec3(0.3, 0.55, 0.15)) * 0.7 + dot(SkyColor, vec3(0.3, 0.55, 0.15)));
         colour *= mix(0.2, 1.0, day);

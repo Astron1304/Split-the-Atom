@@ -7,7 +7,9 @@ import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.pipe.PipePressure;
 import net.multyfora.sta.pipe.ReinforcedFluidPipeBlockEntity;
+import net.multyfora.sta.reactor.HeatPipeNetwork;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
+import net.multyfora.sta.vat.SteelVatBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,13 +48,19 @@ public class PressuriserBlockEntity extends BlockEntity {
         cooldown = HeatTuning.PRESSURISER_INTERVAL;
 
         List<BlockPos> runs = touchingPipes();
+        List<BlockPos> heatPipes = touchingHeatPipes();
         double before = pressure;
-        if (runs.isEmpty()) {
+        if (runs.isEmpty() && heatPipes.isEmpty()) {
             pressure = HeatTuning.AMBIENT_PRESSURE;
         } else {
             pressure = Math.min(pressure + HeatTuning.PRESSURISER_GAIN, HeatTuning.PRESSURISER_MAX_PRESSURE);
             for (BlockPos neighbour : runs) {
                 chargeRun(level, neighbour);
+            }
+            for (BlockPos vatPos : HeatPipeNetwork.trace(level, heatPipes).vats()) {
+                if (level.getBlockEntity(vatPos) instanceof SteelVatBlockEntity vat) {
+                    vat.charge(pressure);
+                }
             }
             if (pressure > HeatTuning.PIPE_MAX_PRESSURE) {
                 for (BlockPos neighbour : runs) {
@@ -70,6 +78,17 @@ public class PressuriserBlockEntity extends BlockEntity {
         for (Direction direction : Direction.values()) {
             BlockPos neighbour = worldPosition.relative(direction);
             if (PipePressure.carriesFluid(level, neighbour)) {
+                found.add(neighbour.immutable());
+            }
+        }
+        return found;
+    }
+
+    private List<BlockPos> touchingHeatPipes() {
+        List<BlockPos> found = new ArrayList<>(Direction.values().length);
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbour = worldPosition.relative(direction);
+            if (HeatPipeNetwork.isHeatPipe(level, neighbour)) {
                 found.add(neighbour.immutable());
             }
         }

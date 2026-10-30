@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sta:condenser"
+          "name": "sta:turbine_casing_cap"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "sta:blocks/condenser"
+  "random_sequence": "sta:blocks/turbine_casing_cap"
 }

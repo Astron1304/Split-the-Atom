@@ -35,6 +35,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -152,6 +153,30 @@ public class UraniumProcessingTest {
                     "an open lid should keep it from running");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 400)
+    public static void aTurnedCentrifugeStillRunsAndFacesItsSeamOutward(GameTestHelper helper) {
+        BlockPos turned = new BlockPos(2, 2, 2);
+        helper.setBlock(turned.below(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(CreativeMotorBlock.FACING, Direction.UP));
+        helper.setBlock(turned, SplittheAtom.BASIC_CENTRIFUGE.get().defaultBlockState()
+                .setValue(BasicCentrifugeBlock.FACING, Direction.EAST));
+        setSpeed(helper, turned.below(), 256);
+        IItemHandler centrifuge = handler(helper, turned);
+        insert(centrifuge, new ItemStack(SplittheAtom.YELLOWCAKE.get()));
+        insert(centrifuge, new ItemStack(SplittheAtom.FLUORIDE.get()));
+
+        Vec3 seam = BasicCentrifugeBlock.orientPoint(new Vec3(0.5D, 0.0D, 2.0D / 16.0D), Direction.EAST);
+        helper.assertTrue(Math.abs(seam.x - 14.0D / 16.0D) < 1.0E-6 && Math.abs(seam.z - 0.5D) < 1.0E-6,
+                "the front seam should move to the east edge, reading " + seam);
+        Vec3 normal = BasicCentrifugeBlock.orient(new Vec3(0.0D, 0.0D, -1.0D), Direction.WEST);
+        helper.assertTrue(normal.x == -1.0D && normal.z == 0.0D,
+                "a west-facing front should blow west, reading " + normal);
+
+        helper.succeedWhen(() -> helper.assertTrue(
+                !centrifuge.getStackInSlot(BasicCentrifugeBlockEntity.PRODUCT).isEmpty(),
+                "an east-facing centrifuge should still spin up and produce"));
     }
 
     @GameTest(template = "empty3x3x4")

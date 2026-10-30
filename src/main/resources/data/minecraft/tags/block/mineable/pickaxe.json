@@ -12,11 +12,13 @@
     "sta:big_turbine",
     "sta:deepslate_uranium_ore",
     "sta:fuel_rod",
+    "sta:control_rod",
+    "sta:reactor_heat_pipe",
     "sta:uranium_ore",
     "sta:fluorite_ore",
     "sta:zirconium_ore",
     "sta:steel_casing",
-    "sta:condenser",
-    "sta:turbine_casing_structure"
+    "sta:turbine_casing_structure",
+    "sta:turbine_casing_cap"
   ]
 }

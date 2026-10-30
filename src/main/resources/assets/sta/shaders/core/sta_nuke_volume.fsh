@@ -14,6 +14,8 @@ uniform vec3 HazeColour;
 uniform float HazeDensity;
 uniform vec3 GroundColor;
 uniform float StepScale;
+uniform float MinStep;
+uniform float SparseStep;
 uniform float MaxSteps;
 uniform float LocalSteps;
 uniform float Detail;
@@ -88,10 +90,11 @@ void main() {
     Cloud c = cloudAt(Tau);
     float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     float cosSun = dot(rd, LightDir);
-    vec3 coreColour = blackbody(c.coreT);
+    vec3 coreColour = fireColour(c.coreT);
     float coreGlow = glow(c.coreT);
     float pixel = PixelAngle;
-    bool lite = Detail < 0.5;
+    bool lite = Detail < 0.25;
+    bool liteShadow = Detail < 0.75;
     float localStep = LOCAL_SHADOW / max(LocalSteps, 1.0);
 
     vec3 L = vec3(0.0);
@@ -100,12 +103,13 @@ void main() {
     float distSum = 0.0;
     float distWeight = 0.0;
 
+    float stride = 1.0;
     for (int i = 0; i < MAX_STEPS; i++) {
         if (t >= tEnd || float(i) >= MaxSteps) {
             break;
         }
         vec3 q = ro + rd * t;
-        float dt = clamp(t * pixel * StepScale, 0.09, 0.8);
+        float dt = clamp(t * pixel * StepScale, MinStep, 0.8) * stride;
         float bound = cloudBound(q, c);
         if (bound > dt) {
             t += max(bound * 0.9, dt);
@@ -114,6 +118,7 @@ void main() {
         float step = min(dt, tEnd - t);
         vec3 s = ro + rd * (t + step * ign);
         Medium m = cloudMedium(s, c, lite, true);
+        stride = m.sigma * step < 0.05 ? SparseStep : 1.0;
         if (m.sigma > 1e-4) {
             vec3 od = bakedDepth(s);
             float odSun = bakedDepth(s + LightDir * LOCAL_SHADOW).r;
@@ -122,7 +127,7 @@ void main() {
                     break;
                 }
                 float d = (float(k) + 0.5) * localStep;
-                odSun += cloudMedium(s + LightDir * d, c, lite, false).sigma * localStep;
+                odSun += cloudMedium(s + LightDir * d, c, liteShadow, false).sigma * localStep;
             }
             float powder = 1.0 - exp(-m.sigma * 1.6);
             vec3 sun = LightColor * SUN * scattered(odSun, cosSun) * mix(1.0, mix(powder, 1.0, 0.5 + 0.5 * cosSun), 0.65);
@@ -133,9 +138,10 @@ void main() {
             float bounce = mix(1.0, 0.25 + 0.95 * (0.5 - 0.5 * nrm.y), relief);
             float toSun = mix(0.5, saturate(dot(nrm, LightDir) * 0.5 + 0.5), relief);
             vec3 skyLight = mix(HazeColour, SkyColor, 0.5 + 0.5 * nrm.y * relief);
+            skyLight = mix(vec3(dot(skyLight, vec3(0.2126, 0.7152, 0.0722))), skyLight, 0.4);
             vec3 ambient = (skyLight * (0.35 + 0.65 * exp(-od.g * 0.3)) * 0.95 * skyVis
-                    + GroundColor * 0.55 * bounce * exp(-max(s.y - c.ground, 0.0) * 0.05)
-                    + LightColor * 0.1 * toSun * toSun * relief) * mix(1.0, 0.4, m.inner);
+                    + GroundColor * 0.75 * bounce * exp(-max(s.y - c.ground, 0.0) * 0.04)
+                    + LightColor * 0.1 * toSun * toSun * relief) * mix(1.0, 0.6, m.inner);
             float through = 0.55 + 0.9 * pow(max(cosSun, 0.0), 3.0);
             float diffuse = (1.0 - exp(-odSun * 0.2)) / (1.0 + 0.11 * odSun);
             sun += LightColor * 0.9 * diffuse * through * (1.0 - 0.5 * m.inner) * (0.5 + toSun);
@@ -143,8 +149,10 @@ void main() {
             vec3 fire = vec3(0.0);
             if (coreGlow > 1e-4) {
                 float dl = max(length(coreLightPos(s, c) - s) - c.fireball * c.fireballW, 0.0);
-                float falloff = 1.0 / (1.0 + dl * dl / (c.rm * c.rm * 1.5));
-                fire = coreColour * coreGlow * FIRE_LIGHT * (0.15 + 0.85 * exp(-od.b * 0.5)) * falloff;
+                float ringShare = saturate(m.ringSigma / max(m.sigma, 1e-5));
+                float falloff = 1.0 / (1.0 + dl * dl / (c.rm * c.rm * mix(1.5, 9.0, ringShare)));
+                fire = coreColour * coreGlow * FIRE_LIGHT * mix(0.15 + 0.85 * exp(-od.b * 0.5), 0.6 + 0.4 * exp(-od.b * 0.5),
+                        ringShare) * falloff * mix(1.0, smoothstep(1300.0, 2300.0, c.coreT), ringShare);
                 fire *= saturate(1.0 - m.capSigma / max(m.sigma, 1e-5));
             }
 

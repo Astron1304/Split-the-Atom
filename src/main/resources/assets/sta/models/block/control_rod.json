@@ -1,0 +1,4 @@
+{
+	"parent": "sta:block/fuel_rod_middle",
+	"render_type": "minecraft:cutout"
+}

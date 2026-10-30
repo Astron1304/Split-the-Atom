@@ -15,6 +15,7 @@ import net.multyfora.sta.particle.StaParticles;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -363,27 +365,36 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
     }
 
     private void breathe(boolean inflow) {
-        level.playLocalSound(worldPosition.getX() + 0.5D, worldPosition.getY() + SEAM_Y,
-                worldPosition.getZ() + SEAM_FRONT_Z, inflow ? StaSounds.CENTRIFUGE_UNSEAL.get()
+        Direction facing = getBlockState().getValue(BasicCentrifugeBlock.FACING);
+        Vec3 front = Vec3.atLowerCornerOf(worldPosition)
+                .add(BasicCentrifugeBlock.orientPoint(new Vec3(0.5D, SEAM_Y, SEAM_FRONT_Z), facing));
+        level.playLocalSound(front.x, front.y, front.z, inflow ? StaSounds.CENTRIFUGE_UNSEAL.get()
                         : StaSounds.CENTRIFUGE_SEAL.get(), SoundSource.BLOCKS, inflow ? 0.35F : 0.5F,
                 0.94F + level.random.nextFloat() * 0.14F, false);
         if (AirSealRenderer.available()) {
-            AirSealRenderer.breathe(worldPosition, inflow, level.getGameTime());
+            AirSealRenderer.breathe(worldPosition, facing, inflow, level.getGameTime());
             return;
         }
         RandomSource random = level.random;
         for (int i = 0; i < (inflow ? 6 : 9); i++) {
-            seamDraft(random, inflow, random.nextDouble() * 0.76D + 0.12D, SEAM_FRONT_Z, 0.0D, -1.0D);
+            seamDraft(random, facing, inflow, random.nextDouble() * 0.76D + 0.12D, SEAM_FRONT_Z, 0.0D, -1.0D);
         }
         for (int side = 0; side < 2; side++) {
             for (int i = 0; i < (inflow ? 2 : 3); i++) {
                 double x = side == 0 ? 0.0D : 1.0D;
-                seamDraft(random, inflow, x, random.nextDouble() * 0.7D + 0.2D, side == 0 ? -1.0D : 1.0D, 0.0D);
+                seamDraft(random, facing, inflow, x, random.nextDouble() * 0.7D + 0.2D, side == 0 ? -1.0D : 1.0D, 0.0D);
             }
         }
     }
 
-    private void seamDraft(RandomSource random, boolean inflow, double x, double z, double nx, double nz) {
+    private void seamDraft(RandomSource random, Direction facing, boolean inflow, double localX, double localZ,
+            double localNx, double localNz) {
+        Vec3 seam = BasicCentrifugeBlock.orientPoint(new Vec3(localX, 0.0D, localZ), facing);
+        Vec3 normal = BasicCentrifugeBlock.orient(new Vec3(localNx, 0.0D, localNz), facing);
+        double x = seam.x;
+        double z = seam.z;
+        double nx = normal.x;
+        double nz = normal.z;
         double seamX = worldPosition.getX() + x + nx * 0.01D;
         double seamY = worldPosition.getY() + SEAM_Y + random.nextDouble() * 0.02D;
         double seamZ = worldPosition.getZ() + z + nz * 0.01D;
@@ -411,6 +422,10 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
 
     float renderAngle(float partialTick) {
         return (float) ((previousAngle + (angle - previousAngle) * partialTick) % 360.0D);
+    }
+
+    IItemHandler inventory() {
+        return inventory;
     }
 
     float lidProgress(float partialTick) {

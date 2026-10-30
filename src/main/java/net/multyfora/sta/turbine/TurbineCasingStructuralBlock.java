@@ -77,12 +77,15 @@ public class TurbineCasingStructuralBlock extends Block
 
     private static boolean stillValid(Level level, BlockPos pos) {
         BlockPos master = master(level, pos);
-        if (master == null) {
-            return false;
+        return master != null && isMaster(level.getBlockState(master));
+    }
+
+    private static boolean isMaster(BlockState state) {
+        if (state.getBlock() instanceof TurbineCasingCapBlock) {
+            return true;
         }
-        BlockState masterState = level.getBlockState(master);
-        return masterState.getBlock() instanceof SmallTurbineBlock
-                && masterState.getValue(SmallTurbineBlock.CASING) != TurbineCasing.NONE;
+        return state.getBlock() instanceof SmallTurbineBlock
+                && state.getValue(SmallTurbineBlock.CASING) != TurbineCasing.NONE;
     }
 
     private static BlockHitResult atMaster(BlockHitResult hitResult, BlockPos master) {
@@ -117,7 +120,17 @@ public class TurbineCasingStructuralBlock extends Block
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        return InteractionResult.PASS;
+        Level level = context.getLevel();
+        BlockPos master = master(level, context.getClickedPos());
+        if (master == null || !(level.getBlockState(master).getBlock() instanceof TurbineCasingCapBlock cap)) {
+            return InteractionResult.PASS;
+        }
+        return cap.onWrenched(level.getBlockState(master), atMaster(context, master));
+    }
+
+    private static UseOnContext atMaster(UseOnContext context, BlockPos master) {
+        return new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(), context.getItemInHand(),
+                new BlockHitResult(context.getClickLocation(), context.getClickedFace(), master, context.isInside()));
     }
 
     @Override
@@ -132,10 +145,7 @@ public class TurbineCasingStructuralBlock extends Block
         }
         BlockPos master = master(level, pos);
         BlockState masterState = level.getBlockState(master);
-        UseOnContext masterContext = new UseOnContext(level, context.getPlayer(), context.getHand(),
-                context.getItemInHand(),
-                new BlockHitResult(context.getClickLocation(), context.getClickedFace(), master, context.isInside()));
-        return ((IWrenchable) masterState.getBlock()).onSneakWrenched(masterState, masterContext);
+        return ((IWrenchable) masterState.getBlock()).onSneakWrenched(masterState, atMaster(context, master));
     }
 
     @Override
@@ -160,11 +170,27 @@ public class TurbineCasingStructuralBlock extends Block
             return;
         }
         BlockState masterState = level.getBlockState(master);
-        if (!(masterState.getBlock() instanceof SmallTurbineBlock)
-                || masterState.getValue(SmallTurbineBlock.CASING) == TurbineCasing.NONE) {
+        if (masterState.getBlock() instanceof TurbineCasingCapBlock) {
+            TurbineCasingCapBlock.popOff(level, master, player);
+            return;
+        }
+        if (!isMaster(masterState)) {
             return;
         }
         SmallTurbineBlock.stripLine(level, master, masterState, player);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        BlockPos master = master(level, pos);
+        return master != null && level.getBlockEntity(master) instanceof TurbineCasingCapBlockEntity cap
+                ? cap.comparatorSignal()
+                : 0;
     }
 
     @Override
@@ -177,7 +203,7 @@ public class TurbineCasingStructuralBlock extends Block
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
             Player player) {
         BlockPos master = master(level, pos);
-        if (master != null && level.getBlockState(master).getBlock() instanceof SmallTurbineBlock) {
+        if (master != null && isMaster(level.getBlockState(master))) {
             return level.getBlockState(master).getBlock().asItem().getDefaultInstance();
         }
         return ItemStack.EMPTY;

@@ -10,8 +10,11 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 public class TurbineCasingStructuralBlockEntity extends BlockEntity {
 
@@ -22,6 +25,19 @@ public class TurbineCasingStructuralBlockEntity extends BlockEntity {
 
     public TurbineCasingStructuralBlockEntity(BlockPos pos, BlockState state) {
         super(SplittheAtom.TURBINE_CASING_STRUCTURE_ENTITY.get(), pos, state);
+    }
+
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
+                SplittheAtom.TURBINE_CASING_STRUCTURE_ENTITY.get(), (be, side) -> {
+                    Level level = be.getLevel();
+                    BlockPos master = be.getMaster();
+                    if (level == null || master == null
+                            || !(level.getBlockEntity(master) instanceof TurbineCasingCapBlockEntity cap)) {
+                        return null;
+                    }
+                    return cap.portHandler(be.getBlockPos(), side);
+                });
     }
 
     @Nullable

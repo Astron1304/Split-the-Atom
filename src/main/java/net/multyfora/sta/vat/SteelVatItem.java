@@ -48,7 +48,7 @@ public class SteelVatItem extends BlockItem {
             return;
         }
         SteelVatStructure.Shape base = baseUnder(level, placedOn);
-        if (base == null || base.height() >= SteelVatStructure.MAX_HEIGHT) {
+        if (base == null || base.closed() || base.height() >= SteelVatStructure.MAX_HEIGHT) {
             return;
         }
         BlockPos ringCenter = base.center().above(base.height());

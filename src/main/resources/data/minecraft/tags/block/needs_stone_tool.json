@@ -5,14 +5,16 @@
     "sta:steel_vat",
     "sta:reactor_glass_casing",
     "sta:fuel_rod",
+    "sta:control_rod",
+    "sta:reactor_heat_pipe",
     "sta:reinforced_tank",
     "sta:reinforced_fluid_pipe",
     "sta:pressuriser",
     "sta:basic_centrifuge",
-    "sta:condenser",
     "sta:industrial_pump",
     "sta:small_turbine",
     "sta:big_turbine",
-    "sta:turbine_casing_structure"
+    "sta:turbine_casing_structure",
+    "sta:turbine_casing_cap"
   ]
 }

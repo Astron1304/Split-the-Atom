@@ -193,6 +193,39 @@ public class SteelVatTest {
     }
 
     @GameTest(template = "empty16x32x16")
+    public static void aHoleHighUpLeavesAShorterVat(GameTestHelper helper) {
+        build(helper, CENTER, 1, 6);
+        BlockPos hole = CENTER.offset(2, 4, 0);
+
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity controller = vatAt(helper, CENTER);
+            helper.assertTrue(controller.isController() && controller.getHeight() == 6, "the six high vat should form");
+            controller.getTank().fill(new FluidStack(Fluids.WATER, controller.getTank().getCapacity()),
+                    FluidAction.EXECUTE);
+
+            helper.setBlock(hole, Blocks.AIR.defaultBlockState());
+            helper.runAfterDelay(5L, () -> {
+                int shorter = 5 * 3 * FluidTankBlockEntity.getCapacityMultiplier();
+                helper.assertTrue(controller.isController() && controller.getHeight() == 4,
+                        "a hole in the fifth layer should leave a vat four high, it is " + controller.getHeight());
+                helper.assertTrue(controller.getTank().getCapacity() == shorter,
+                        "holding only what fits below the hole, " + controller.getTank().getCapacity() + " mB");
+                helper.assertTrue(controller.getTank().getFluidAmount() == shorter,
+                        "so the water drops to the new top, it holds " + controller.getTank().getFluidAmount() + " mB");
+                helper.assertTrue(!vatAt(helper, CENTER.offset(-2, 4, 0)).isFormed()
+                                && !vatAt(helper, CENTER.offset(-2, 5, 0)).isFormed(),
+                        "and the walls left standing above the hole are no longer part of it");
+
+                helper.setBlock(hole, SplittheAtom.STEEL_VAT.get().defaultBlockState());
+                helper.runAfterDelay(5L, () -> {
+                    helper.assertTrue(controller.getHeight() == 6, "patching the hole should restore the full vat");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
     public static void placingOnAFloorBuildsTheWallRing(GameTestHelper helper) {
         build(helper, CENTER, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);

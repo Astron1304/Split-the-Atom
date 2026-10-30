@@ -42,6 +42,8 @@ public final class HeatTuning {
     public static final int TANK_HEAT_SCAN_INTERVAL = 20;
     public static final int TANK_BOIL_ONSET_TICKS = 10;
     public static final double TANK_BOIL_RATE_MBT_PER_TICK = 10.0D;
+    public static final double TANK_BOIL_WEIGHT_HEATED = 1.5D;
+    public static final double TANK_BOIL_WEIGHT_SUPERHEATED = 3.0D;
     public static final int TANK_BOIL_DRAIN_INTERVAL = 1;
     public static final int TANK_CONDENSE_ONSET_TICKS = 40;
     public static final double TANK_CONDENSE_RATE_MBT_PER_TICK = 48.0D;
@@ -69,7 +71,7 @@ public final class HeatTuning {
     public static final int TANK_STEAM_EXPANSION = 64;
     public static final double TANK_STEAM_PRESSURE_GAIN = 0.25D;
     public static final int PRESSURISER_INTERVAL = 20;
-    public static final double PRESSURISER_GAIN = 40.0D;
+    public static final double PRESSURISER_GAIN = 200.0D;
     public static final double PRESSURISER_MAX_PRESSURE = TANK_MAX_PRESSURE;
     public static final int TURBINE_SCAN_INTERVAL = 10;
     public static final int TURBINE_DRIVE_RANGE = 12;
@@ -87,9 +89,8 @@ public final class HeatTuning {
     public static final double TURBINE_MECHANICAL_EFFICIENCY = 0.97D;
     public static final double TURBINE_GENERATOR_EFFICIENCY = 0.97D;
     public static final double TURBINE_STAGE_PRESSURE_RATIO = 4.0D;
-    public static final double TURBINE_REFERENCE_POWER_KW = 100.0D;
+    public static final double TURBINE_SU_PER_KW = 155.0D;
     public static final double TURBINE_POWER_FACTOR_MIN = 0.25D;
-    public static final double TURBINE_POWER_FACTOR_MAX = 4.0D;
     public static final double TURBINE_PUSHED_STEAM_SUPERHEAT = 25.0D;
     public static final int TURBINE_PRESSURE_SCAN_BUDGET = 64;
     public static final int TURBINE_EXHAUST_CAPACITY_MBT = 4000;
@@ -97,11 +98,15 @@ public final class HeatTuning {
     public static final double TURBINE_EXHAUST_PRESSURE_SPAN = 300.0D;
     public static final double TURBINE_EXHAUST_PRESSURE_LIMIT = 200.0D;
     public static final int TURBINE_EXHAUST_PARTICLE_INTERVAL = 4;
-    public static final double TURBINE_MAX_INLET_PRESSURE = 8000.0D;
+    public static final double TURBINE_MAX_INLET_PRESSURE = 12500.0D;
     public static final int TURBINE_TRIP_TICKS = 100;
     public static final double TURBINE_MIN_QUALITY = 0.80D;
     public static final double TURBINE_QUALITY_FULL = 0.90D;
     public static final double TURBINE_EFFICIENCY_MAX = 0.60D;
+    public static final int TURBINE_LINE_MAX_SECTIONS = 16;
+    public static final double TURBINE_LINE_DESIGN_PRESSURE = 7000.0D;
+    public static final double TURBINE_LINE_RPM_RAMP = 8.0D;
+    public static final int TURBINE_LINE_LINK_TICKS = 2 * TURBINE_SCAN_INTERVAL + 5;
     public static final double TANK_CONDENSER_VACUUM_PRESSURE = 5.0D;
     public static final double TANK_CONDENSER_RESET_FRACTION = 0.8D;
     public static final double TANK_CONDENSE_MAX_RATE_MBT_PER_TICK = 96.0D;
