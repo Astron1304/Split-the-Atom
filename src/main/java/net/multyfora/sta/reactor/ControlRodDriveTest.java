@@ -118,6 +118,95 @@ public class ControlRodDriveTest {
         });
     }
 
+    @GameTest(template = "empty16x32x16", timeoutTicks = 1200)
+    public static void rodsSlideThroughAGuideWithoutBreakingTheSeal(GameTestHelper helper) {
+        int stroke = 4;
+        build(helper);
+        helper.setBlock(rod(LID), SplittheAtom.CONTROL_ROD_GUIDE.get());
+        for (int y = 1; y < LID; y++) {
+            helper.setBlock(CENTER.offset(0, y, 0), SplittheAtom.FUEL_ROD.get());
+        }
+        for (int y = LID + 1; y <= LID + stroke; y++) {
+            helper.setBlock(rod(y), SplittheAtom.CONTROL_ROD.get());
+        }
+        BlockPos piston = rod(LID + stroke + 1);
+        helper.setBlock(piston, AllBlocks.STICKY_MECHANICAL_PISTON.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.DOWN)
+                .setValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, true));
+        for (int i = 1; i <= stroke; i++) {
+            helper.setBlock(piston.above(i), AllBlocks.PISTON_EXTENSION_POLE.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.DOWN));
+        }
+        BlockPos motor = piston.east();
+        helper.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(CreativeMotorBlock.FACING, Direction.WEST));
+        drive(helper, motor, 0);
+
+        double full = 3.0D * ReactorTuning.ROD_POWER;
+        double inserted = full * (1.0D - ReactorTuning.CONTROL_ABSORPTION_SIDE);
+        int[] phase = { 0 };
+        boolean[] moved = { false };
+
+        helper.runAfterDelay(5L, () -> controller(helper).getTank()
+                .fill(new FluidStack(Fluids.WATER, full()), FluidAction.EXECUTE));
+        helper.runAfterDelay(45L, () -> {
+            SteelVatBlockEntity vat = controller(helper);
+            helper.assertTrue(vat.isSealed(), "an empty guide should seal the lid");
+            helper.assertTrue(near(vat.getCore().power(), full),
+                    "with the rods above the lid the core runs free, expected " + full + " got " + power(vat));
+            phase[0] = 1;
+            drive(helper, motor, EXTEND);
+        });
+
+        helper.onEachTick(() -> {
+            SteelVatBlockEntity vat = controller(helper);
+            if (vat == null) {
+                return;
+            }
+            vat.charge(HeatTuning.PRESSURISER_MAX_PRESSURE);
+            if (phase[0] == 0 || phase[0] == 4) {
+                return;
+            }
+            helper.assertTrue(vat.isSealed(), "the vat came unsealed in phase " + phase[0]);
+            helper.assertTrue(vat.getPressure() >= HeatTuning.PRESSURISER_MAX_PRESSURE - 1.0D,
+                    "and lost its pressure in phase " + phase[0] + ", it is at " + vat.getPressure() + " kPa");
+            boolean moving = !helper.getLevel().getEntitiesOfClass(AbstractContraptionEntity.class,
+                    vat.getShape().bounds().expandTowards(0, stroke + 2, 0)).isEmpty();
+            moved[0] |= moving;
+
+            if (phase[0] == 1 && !moving && moved[0]) {
+                phase[0] = 2;
+                for (int y = 1; y < LID; y++) {
+                    helper.assertBlockPresent(SplittheAtom.CONTROL_ROD.get(), rod(y));
+                }
+                helper.assertTrue(ControlRodGuideBlock.holdsRod(helper.getBlockState(rod(LID))),
+                        "the rod passing through the lid should sit in the guide");
+                helper.assertBlockPresent(SplittheAtom.CONTROL_ROD_GUIDE.get(), rod(LID));
+                helper.runAfterDelay(ReactorTuning.SCAN_INTERVAL + 5L, () -> {
+                    helper.assertTrue(near(vat.getCore().power(), inserted), "pushed through the guide, the rods "
+                            + "should take their share, expected " + inserted + " got " + power(vat));
+                    moved[0] = false;
+                    phase[0] = 3;
+                    drive(helper, motor, -EXTEND);
+                });
+            } else if (phase[0] == 3 && !moving && moved[0]) {
+                phase[0] = 4;
+                helper.assertBlockPresent(SplittheAtom.CONTROL_ROD_GUIDE.get(), rod(LID));
+                helper.assertTrue(!ControlRodGuideBlock.holdsRod(helper.getBlockState(rod(LID))),
+                        "drawn back out, the guide should be empty again");
+                for (int y = LID + 1; y <= LID + stroke; y++) {
+                    helper.assertBlockPresent(SplittheAtom.CONTROL_ROD.get(), rod(y));
+                }
+                helper.assertTrue(vat.isSealed(), "and the lid should still be sealed");
+                helper.runAfterDelay(ReactorTuning.SCAN_INTERVAL + 5L, () -> {
+                    helper.assertTrue(near(vat.getCore().power(), full),
+                            "pulled back out, the core is back to full, expected " + full + " got " + power(vat));
+                    helper.succeed();
+                });
+            }
+        });
+    }
+
     @GameTest(template = "empty16x32x16", timeoutTicks = 200)
     public static void aFormedVatWontRideAContraption(GameTestHelper helper) {
         build(helper);

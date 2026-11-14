@@ -1,0 +1,250 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/cooling_tower",
+    "particle": "sta:block/cooling_tower"
+  },
+  "elements": [
+    {
+      "from": [
+        13,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "name": "ledge",
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            5.25,
+            2.0,
+            5.375
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            5.25,
+            4.0,
+            5.375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            11.125,
+            0.0,
+            11.5,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            5.5,
+            0.875,
+            5.625
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            5.5,
+            0.875,
+            5.625
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        3,
+        0
+      ],
+      "to": [
+        15,
+        6,
+        16
+      ],
+      "name": "panel",
+      "faces": {
+        "east": {
+          "uv": [
+            2.0,
+            3.25,
+            4.0,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            3.625,
+            4.0,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            9.5,
+            4.375,
+            9.75,
+            4.75
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            4.375,
+            9.75,
+            4.75
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        6,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "name": "rim",
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            4.75,
+            2.0,
+            5.0
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            4.75,
+            4.0,
+            5.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            0.0,
+            11.875,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.75,
+            0.0,
+            11.125,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            5.0,
+            12.875,
+            5.25
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            5.0,
+            12.875,
+            5.25
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        2,
+        0
+      ],
+      "to": [
+        13,
+        3,
+        16
+      ],
+      "name": "kerb",
+      "faces": {
+        "west": {
+          "uv": [
+            2.0,
+            5.25,
+            4.0,
+            5.375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            12.125,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            1.25,
+            5.5,
+            1.375,
+            5.625
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            1.25,
+            5.5,
+            1.375,
+            5.625
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

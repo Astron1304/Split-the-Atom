@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sta:item/geiger_counter"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "sta:needle": 0.01
+      },
+      "model": "sta:item/geiger_counter_0"
+    },
+    {
+      "predicate": {
+        "sta:needle": 0.1857
+      },
+      "model": "sta:item/geiger_counter_1"
+    },
+    {
+      "predicate": {
+        "sta:needle": 0.3214
+      },
+      "model": "sta:item/geiger_counter_2"
+    },
+    {
+      "predicate": {
+        "sta:needle": 0.4571
+      },
+      "model": "sta:item/geiger_counter_3"
+    },
+    {
+      "predicate": {
+        "sta:needle": 0.5929
+      },
+      "model": "sta:item/geiger_counter_4"
+    },
+    {
+      "predicate": {
+        "sta:needle": 0.7286
+      },
+      "model": "sta:item/geiger_counter_5"
+    },
+    {
+      "predicate": {
+        "sta:needle": 0.8643
+      },
+      "model": "sta:item/geiger_counter_6"
+    }
+  ]
+}

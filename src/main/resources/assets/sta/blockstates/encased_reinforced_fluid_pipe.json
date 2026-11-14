@@ -1,0 +1,110 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/flat_end",
+        "x": -90
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/flat_end",
+        "x": 90
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/flat_side",
+        "y": 180
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/flat_side"
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/flat_side",
+        "y": 90
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/flat_side",
+        "y": 270
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/open_end",
+        "x": -90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/open_end",
+        "x": 90
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/open_side",
+        "y": 180
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/open_side"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/open_side",
+        "y": 90
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/encased_reinforced_fluid_pipe/open_side",
+        "y": 270
+      },
+      "when": {
+        "east": "true"
+      }
+    }
+  ]
+}

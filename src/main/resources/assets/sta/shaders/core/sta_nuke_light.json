@@ -58,6 +58,14 @@
             ]
         },
         {
+            "name": "SolidQ",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
             "name": "Tau",
             "type": "float",
             "count": 1,

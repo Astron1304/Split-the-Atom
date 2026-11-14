@@ -7,14 +7,22 @@ import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.WaterPhysics;
+import net.multyfora.sta.pressuriser.PressuriserTest;
+import net.multyfora.sta.pump.IndustrialPumpBlock;
 import net.multyfora.sta.tank.ReinforcedFluidTank;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
-import net.multyfora.sta.turbine.SmallTurbineBlock;
-import net.multyfora.sta.turbine.SmallTurbineBlockEntity;
+import net.multyfora.sta.turbine.TurbineCommands;
+import net.multyfora.sta.turbine.TurbineGeneratorBlockEntity;
+import net.multyfora.sta.turbine.TurbineLayout;
+import net.multyfora.sta.turbine.TurbineSize;
+import net.multyfora.sta.turbine.TurbineSteamChestBlockEntity;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
 import net.multyfora.sta.vat.SteelVatStructure;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
@@ -25,6 +33,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -46,7 +55,7 @@ public class ReactorPlantTest {
         BlockPos hotLeg = CENTER.offset(0, 1, 3);
         BlockPos pressuriser = hotLeg.above();
         helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
-        helper.setBlock(pressuriser, SplittheAtom.PRESSURISER.get());
+        PressuriserTest.place(helper, pressuriser, Direction.EAST, 64);
         helper.runAfterDelay(5L, () -> controller(helper).getTank()
                 .fill(new FluidStack(Fluids.WATER, full()), FluidAction.EXECUTE));
 
@@ -73,7 +82,7 @@ public class ReactorPlantTest {
         build(helper, false);
         BlockPos hotLeg = CENTER.offset(0, 1, 3);
         helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
-        helper.setBlock(hotLeg.above(), SplittheAtom.PRESSURISER.get());
+        PressuriserTest.place(helper, hotLeg.above(), Direction.EAST, 64);
         helper.runAfterDelay(200L, () -> {
             SteelVatBlockEntity vat = controller(helper);
             helper.assertTrue(vat.isController() && !vat.isSealed(), "without a lid the vat forms but stays open");
@@ -126,6 +135,7 @@ public class ReactorPlantTest {
         helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
         helper.setBlock(generator, SplittheAtom.REINFORCED_TANK.get());
         helper.setBlock(generator.above(), SplittheAtom.REINFORCED_TANK.get());
+        coldLeg(helper, CENTER);
 
         double kPa = 2000.0D;
         double settled = WaterPhysics.boilingPointKelvin(kPa)
@@ -170,9 +180,163 @@ public class ReactorPlantTest {
             helper.assertTrue(rate > expected * 0.75D && rate < expected * 1.25D,
                     String.format(Locale.ROOT, "three rods should raise about %.0f mB of steam a tick, made %.1f "
                             + "with the core at %s", expected, rate, celsius(vat.getTemperature())));
-            helper.assertTrue(vat.getTank().getFluidAmount() == full(),
-                    "and the core's own water never leaves it, it holds " + vat.getTank().getFluidAmount() + " mB");
+            helper.assertTrue(vat.getTank().getFluidAmount() + vat.getLoopWater() == full(),
+                    "and the core's water only ever leaves it to fill its loop, it holds "
+                            + vat.getTank().getFluidAmount() + " mB with " + vat.getLoopWater() + " mB out in the pipes");
             helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void aHotLegWithNoWayBackCarriesNothing(GameTestHelper helper) {
+        build(helper, false);
+        BlockPos hotLeg = CENTER.offset(0, 1, 3);
+        BlockPos generator = hotLeg.south();
+        helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
+        helper.setBlock(generator, SplittheAtom.REINFORCED_TANK.get());
+        helper.setBlock(generator.above(), SplittheAtom.REINFORCED_TANK.get());
+        warmCoreColdGenerator(helper, generator);
+        helper.runAfterDelay(200L, () -> {
+            ReinforcedTankBlockEntity tank = tankAt(helper, generator);
+            helper.assertTrue(tank.getTemperature() < HeatTuning.AMBIENT_TEMPERATURE + 0.5D,
+                    "with no cold leg the reactor water has nowhere to go, so the generator stays cold, it reads "
+                            + celsius(tank.getTemperature()));
+            helper.assertTrue(tank.getPrimaryLoop() == HeatPipeNetwork.LoopStatus.NO_RETURN,
+                    "and says it has no return line, it reads " + tank.getPrimaryLoop());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void theLoopIsFilledFromTheCore(GameTestHelper helper) {
+        build(helper, false);
+        BlockPos hotLeg = CENTER.offset(0, 1, 3);
+        BlockPos generator = hotLeg.south();
+        helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
+        helper.setBlock(generator, SplittheAtom.REINFORCED_TANK.get());
+        helper.setBlock(generator.above(), SplittheAtom.REINFORCED_TANK.get());
+        coldLeg(helper, CENTER);
+        warmCoreColdGenerator(helper, generator);
+        helper.runAfterDelay(120L, () -> {
+            SteelVatBlockEntity vat = controller(helper);
+            ReinforcedTankBlockEntity tank = tankAt(helper, generator);
+            int volume = 8 * ReactorTuning.PIPE_HOLDS + 2 * ReactorTuning.BUNDLE_HOLDS;
+            helper.assertTrue(vat.getLoopVolume() == volume,
+                    "a hot leg, a seven pipe cold leg and two blocks of tubes should hold " + volume + " mB, the vat"
+                            + " counts " + vat.getLoopVolume());
+            helper.assertTrue(vat.getLoopWater() == volume && vat.getTank().getFluidAmount() == full() - volume,
+                    "and the vat should have filled it from its own water, leaving " + vat.getTank().getFluidAmount()
+                            + " mB with " + vat.getLoopWater() + " out");
+            helper.assertTrue(tank.getPrimaryLoop() == HeatPipeNetwork.LoopStatus.FLOWING,
+                    "with the loop full the generator has hot water through its tubes, it reads "
+                            + tank.getPrimaryLoop());
+            helper.assertTrue(tank.getTemperature() > HeatTuning.AMBIENT_TEMPERATURE + 5.0D,
+                    "and is being warmed, it reads " + celsius(tank.getTemperature()));
+            helper.assertTrue(vat.getLoopFlow() > 0.0D && vat.getColdLegTemperature() < vat.getTemperature() - 0.5D,
+                    "the pumped water should come back up the cold leg cooler than it left, out at "
+                            + celsius(vat.getTemperature()) + ", back at " + celsius(vat.getColdLegTemperature())
+                            + ", " + vat.getLoopFlow() + " mB/t");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void withoutAPumpTheReactorWaterStandsStill(GameTestHelper helper) {
+        build(helper, false);
+        BlockPos hotLeg = CENTER.offset(0, 1, 3);
+        BlockPos generator = hotLeg.south();
+        helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
+        helper.setBlock(generator, SplittheAtom.REINFORCED_TANK.get());
+        helper.setBlock(generator.above(), SplittheAtom.REINFORCED_TANK.get());
+        coldLeg(helper, CENTER, null);
+        warmCoreColdGenerator(helper, generator);
+        helper.runAfterDelay(200L, () -> {
+            SteelVatBlockEntity vat = controller(helper);
+            ReinforcedTankBlockEntity tank = tankAt(helper, generator);
+            helper.assertTrue(tank.getPrimaryLoop() == HeatPipeNetwork.LoopStatus.NO_PUMP,
+                    "a complete loop with no pump in it should say so, it reads " + tank.getPrimaryLoop());
+            helper.assertTrue(vat.getLoopWater() == 0, "nothing draws the reactor's water into the pipes, "
+                    + vat.getLoopWater() + " mB out");
+            helper.assertTrue(tank.getTemperature() < HeatTuning.AMBIENT_TEMPERATURE + 0.5D,
+                    "so no heat reaches the generator, it reads " + celsius(tank.getTemperature()));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void aPumpRunningBackwardsStallsTheLoop(GameTestHelper helper) {
+        build(helper, false);
+        BlockPos hotLeg = CENTER.offset(0, 1, 3);
+        BlockPos generator = hotLeg.south();
+        helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
+        helper.setBlock(generator, SplittheAtom.REINFORCED_TANK.get());
+        helper.setBlock(generator.above(), SplittheAtom.REINFORCED_TANK.get());
+        coldLeg(helper, CENTER, Direction.SOUTH);
+        warmCoreColdGenerator(helper, generator);
+        helper.runAfterDelay(200L, () -> {
+            ReinforcedTankBlockEntity tank = tankAt(helper, generator);
+            helper.assertTrue(tank.getPrimaryLoop() == HeatPipeNetwork.LoopStatus.PUMP_REVERSED,
+                    "a cold leg pump pushing away from the reactor fights the loop, it reads " + tank.getPrimaryLoop());
+            helper.assertTrue(tank.getTemperature() < HeatTuning.AMBIENT_TEMPERATURE + 0.5D,
+                    "and nothing goes round, the generator reads " + celsius(tank.getTemperature()));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void joiningTheLegsBypassesTheTubes(GameTestHelper helper) {
+        build(helper, false);
+        BlockPos hotLeg = CENTER.offset(0, 1, 3);
+        BlockPos generator = hotLeg.south();
+        helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
+        helper.setBlock(hotLeg.above(), SplittheAtom.REACTOR_HEAT_PIPE.get());
+        helper.setBlock(generator, SplittheAtom.REINFORCED_TANK.get());
+        helper.setBlock(generator.above(), SplittheAtom.REINFORCED_TANK.get());
+        coldLeg(helper, CENTER);
+        warmCoreColdGenerator(helper, generator);
+        helper.runAfterDelay(200L, () -> {
+            ReinforcedTankBlockEntity tank = tankAt(helper, generator);
+            helper.assertTrue(tank.getPrimaryLoop() == HeatPipeNetwork.LoopStatus.BYPASSED,
+                    "a run joining the output and input nozzles shorts the loop, the generator reads "
+                            + tank.getPrimaryLoop());
+            helper.assertTrue(tank.getTemperature() < HeatTuning.AMBIENT_TEMPERATURE + 0.5D,
+                    "so no hot water reaches its tubes, it reads " + celsius(tank.getTemperature()));
+            helper.succeed();
+        });
+    }
+
+    static void coldLeg(GameTestHelper helper, BlockPos center) {
+        coldLeg(helper, center, Direction.NORTH);
+    }
+
+    static void coldLeg(GameTestHelper helper, BlockPos center, Direction pumping) {
+        for (BlockPos pipe : new BlockPos[] { center.offset(3, 2, 0), center.offset(3, 2, 1), center.offset(3, 2, 2),
+                center.offset(3, 2, 3), center.offset(3, 2, 4), center.offset(2, 2, 4), center.offset(1, 2, 4) }) {
+            helper.setBlock(pipe, SplittheAtom.REACTOR_HEAT_PIPE.get());
+        }
+        if (pumping == null) {
+            return;
+        }
+        BlockPos pump = center.offset(3, 2, 2);
+        helper.setBlock(pump, SplittheAtom.INDUSTRIAL_PUMP.get().defaultBlockState()
+                .setValue(IndustrialPumpBlock.FACING, pumping));
+        helper.setBlock(pump.east(), AllBlocks.COGWHEEL.getDefaultState()
+                .setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z));
+        helper.setBlock(pump.east().south(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(CreativeMotorBlock.FACING, Direction.NORTH));
+        if (helper.getBlockEntity(pump.east().south()) instanceof CreativeMotorBlockEntity motor) {
+            motor.generatedSpeed.setValue(256);
+        }
+    }
+
+    private static void warmCoreColdGenerator(GameTestHelper helper, BlockPos generator) {
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity vat = controller(helper);
+            vat.getTank().fill(new FluidStack(Fluids.WATER, full()), FluidAction.EXECUTE);
+            vat.setTemperature(360.0D);
+            ReinforcedTankBlockEntity tank = tankAt(helper, generator);
+            tank.vesselInventory().fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
+            tank.setTemperature(HeatTuning.AMBIENT_TEMPERATURE);
         });
     }
 
@@ -200,33 +364,53 @@ public class ReactorPlantTest {
         });
     }
 
-    @GameTest(template = "empty16x32x16", timeoutTicks = 5000)
+    @GameTest(template = "empty32x20x20", timeoutTicks = 5000)
     public static void theBuiltPlantMakesATonOfStress(GameTestHelper helper) {
-        BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 7));
+        BlockPos origin = helper.absolutePos(new BlockPos(5, 2, 7));
         ReactorPlantDemo.buildAt(helper.getLevel(), origin);
         helper.runAfterDelay(4500L, () -> {
             String report = ReactorPlantDemo.describe(helper.getLevel(), origin);
-            double total = ReactorPlantDemo.totalStress(helper.getLevel(), origin);
-            for (SmallTurbineBlockEntity turbine : ReactorPlantDemo.turbines(helper.getLevel(), origin)) {
-                helper.assertTrue(!turbine.isTripped() && turbine.getGeneratedSpeed() != 0.0F,
-                        "every turbine should be running: " + report);
-            }
-            helper.assertTrue(total > 8.0E5D, "the plant should be making close to a million SU: " + report);
+            TurbineSteamChestBlockEntity inlet = ReactorPlantDemo.turbine(helper.getLevel(), origin);
+            TurbineGeneratorBlockEntity hood = ReactorPlantDemo.generatorEnd(helper.getLevel(), origin);
+            helper.assertTrue(inlet != null && inlet.isAssembled() && hood != null && hood.getSpeed() != 0.0F,
+                    "the turbine should be running: " + report);
+            helper.assertTrue(ReactorPlantDemo.totalStress(helper.getLevel(), origin) > 3.0E5D,
+                    "the plant should be making a ton of stress: " + report);
+            SteelVatBlockEntity vat = (SteelVatBlockEntity) helper.getLevel().getBlockEntity(origin);
+            helper.assertTrue(vat.getLoopFlow() > 0.0D && vat.getColdLegTemperature() < vat.getTemperature() - 5.0D,
+                    "the coolant pump should drive the reactor water round, back cooler than it left: " + report);
+            helper.assertTrue(inlet.steam().hoodPressure() < 15.0D,
+                    "the condenser should hold the turbine's exhaust at a vacuum: " + report);
+            helper.assertTrue(vat.isSealed() && ControlRodGuideBlock.acceptsRod(helper.getLevel().getBlockState(
+                    origin.above(ReactorPlantDemo.VAT_LID))), "the lid should be sealed round an empty control "
+                            + "rod guide: " + report);
+            helper.assertTrue(helper.getLevel().getBlockState(origin.above(ReactorPlantDemo.VAT_LID + 1)).getBlock()
+                    instanceof ControlRodBlock && helper.getLevel().getBlockState(origin.above(
+                            2 * ReactorPlantDemo.VAT_LID + 1)).is(AllBlocks.STICKY_MECHANICAL_PISTON.get()),
+                    "with the control rods parked above it under their piston: " + report);
+            helper.assertTrue(ReactorPlantDemo.condenser(helper.getLevel(), origin).getCoolantFlow() > 10.0D,
+                    "with cooling water pumped through its waterboxes: " + report);
+            helper.assertTrue(ReactorPlantDemo.towerEvaporation(helper.getLevel(), origin) > 0.1D,
+                    "the cooling tower should be carrying the heat off as vapour: " + report);
             helper.assertTrue(ReactorPlantDemo.generator(helper.getLevel(), origin).vesselInventory().getFluidAmount()
-                    > ReactorPlantDemo.GENERATOR_WATER / 2, "and the feedwater loop should be keeping the generator "
-                            + "topped up: " + report);
+                    > ReactorPlantDemo.GENERATOR_WATER / 2, "and the feed pump should be keeping the generator "
+                            + "topped up from the hotwell: " + report);
             helper.succeed();
         });
     }
 
-    @GameTest(template = "empty3x3x4", timeoutTicks = 400)
+    @GameTest(template = "empty16x32x16", timeoutTicks = 600)
     public static void aRodsSteamTurnsATurbineHard(GameTestHelper helper) {
-        turbineOutput(helper, STEAM_GENERATOR_KPA, (int) Math.round(ROD_STEAM));
-        helper.runAfterDelay(240L, () -> {
-            double total = suOf(helper);
-            helper.assertTrue(total > 50000.0D && total < 90000.0D,
-                    "one rod's " + Math.round(ROD_STEAM) + " mB/t of reactor steam should make roughly 65k SU, made "
-                            + Math.round(total));
+        long[] admitted = turbineOn(helper, TurbineSize.STANDARD, STEAM_GENERATOR_KPA);
+        helper.runAfterDelay(400L, () -> admitted[0] = 0L);
+        helper.runAfterDelay(500L, () -> {
+            double flow = admitted[0] / 100.0D;
+            double perMb = suPerMb(helper, TurbineSize.STANDARD, flow);
+            double rod = perMb * ROD_STEAM;
+            helper.assertTrue(rod > 65000.0D && rod < 140000.0D,
+                    "one rod's " + Math.round(ROD_STEAM) + " mB/t of reactor steam through a turbine into a condenser "
+                            + "should make well over 65k SU, it would make " + Math.round(rod) + " (" + Math.round(perMb)
+                            + " SU per mB/t on " + Math.round(flow) + " mB/t)");
             helper.succeed();
         });
     }
@@ -266,53 +450,61 @@ public class ReactorPlantTest {
         });
     }
 
-    @GameTest(template = "empty3x3x4", timeoutTicks = 400)
+    @GameTest(template = "empty16x32x16", timeoutTicks = 600)
     public static void aBurnersSteamMatchesCreatesEngines(GameTestHelper helper) {
-        turbineOutput(helper, 600.0D, 36);
-        helper.runAfterDelay(240L, () -> {
-            double total = suOf(helper);
-            helper.assertTrue(total > 24000.0D && total < 48000.0D,
-                    "a seething burner's steam should make about the 32k SU two Create engines would, made "
-                            + Math.round(total));
+        long[] admitted = turbineOn(helper, TurbineSize.LOW_PRESSURE, 900.0D);
+        helper.runAfterDelay(400L, () -> admitted[0] = 0L);
+        helper.runAfterDelay(500L, () -> {
+            double flow = admitted[0] / 100.0D;
+            double burner = suPerMb(helper, TurbineSize.LOW_PRESSURE, flow) * 36.0D;
+            helper.assertTrue(flow > 30.0D, "a low pressure turbine should swallow a seething burner's 36 mB/t at a "
+                    + "fired boiler's 900 kPa, it took " + Math.round(flow));
+            helper.assertTrue(burner > 28000.0D && burner < 52000.0D,
+                    "a seething burner's steam through a low pressure turbine should make about the 32k SU two Create "
+                            + "engines would, it would make " + Math.round(burner));
             helper.succeed();
         });
     }
 
-    private static void turbineOutput(GameTestHelper helper, double kPa, int mbPerTick) {
-        BlockPos sourcePos = new BlockPos(1, 1, 1);
-        BlockPos turbinePos = new BlockPos(1, 2, 1);
-        BlockPos condenserPos = new BlockPos(2, 2, 1);
-        helper.setBlock(sourcePos, SplittheAtom.REINFORCED_TANK.get());
-        helper.setBlock(turbinePos, SplittheAtom.SMALL_TURBINE.get().defaultBlockState()
-                .setValue(SmallTurbineBlock.STAGES, SmallTurbineBlock.MAX_STAGES));
-        helper.setBlock(condenserPos, SplittheAtom.REINFORCED_TANK.get());
+    private static final BlockPos TURBINE_CHEST = new BlockPos(2, 10, 8);
 
-        ReinforcedTankBlockEntity source = tankAt(helper, sourcePos);
-        ReinforcedTankBlockEntity condenser = tankAt(helper, condenserPos);
-        source.vesselInventory().fill(new FluidStack(Fluids.WATER, 2000), FluidAction.EXECUTE);
-        condenser.vesselInventory().fill(new FluidStack(Fluids.WATER, 2000), FluidAction.EXECUTE);
-        IFluidHandler shaft = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,
-                helper.absolutePos(turbinePos), Direction.UP);
-        helper.assertTrue(shaft != null, "the turbine should take steam down its shaft");
+    private static long[] turbineOn(GameTestHelper helper, TurbineSize size, double kPa) {
+        TurbineSteamChestBlockEntity chest = TurbineCommands.place(helper.getLevel(), helper.absolutePos(TURBINE_CHEST),
+                Direction.EAST, size);
+        helper.assertTrue(chest != null && chest.isAssembled(), "the turbine should assemble");
+        TurbineLayout layout = chest.layout();
+        BlockPos supplyPos = layout.inletPort().above();
+        BlockPos condenserPos = layout.exhaustPort().below();
+        helper.getLevel().setBlockAndUpdate(supplyPos, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(condenserPos, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        ReinforcedTankBlockEntity supply = ((ReinforcedTankBlockEntity) helper.getLevel().getBlockEntity(supplyPos)).vessel();
+        ReinforcedTankBlockEntity condenser = ((ReinforcedTankBlockEntity) helper.getLevel().getBlockEntity(condenserPos))
+                .vessel();
         double saturation = WaterPhysics.boilingPointKelvin(kPa);
+        long[] admitted = { 0L };
         helper.onEachTick(() -> {
-            source.setPressure(kPa);
-            source.setTemperature(saturation);
+            ReinforcedFluidTank steam = supply.vesselInventory();
+            steam.fill(new FluidStack(StaFluids.STEAM.get(), Math.max(0, 4000 - steam.getSteamAmount())),
+                    FluidAction.EXECUTE);
+            supply.setPressure(kPa);
+            supply.setTemperature(saturation);
+            ReinforcedFluidTank spent = condenser.vesselInventory();
+            spent.drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
+            spent.drainSteam(Integer.MAX_VALUE, FluidAction.EXECUTE);
             condenser.setPressure(HeatTuning.TANK_CONDENSER_VACUUM_PRESSURE);
             condenser.setTemperature(HeatTuning.AMBIENT_TEMPERATURE);
-            ReinforcedFluidTank condensate = condenser.vesselInventory();
-            condensate.drain(Math.max(0, condensate.getFluidAmount() - 2000), FluidAction.EXECUTE);
-            shaft.fill(new FluidStack(StaFluids.STEAM.get(), mbPerTick), FluidAction.EXECUTE);
+            admitted[0] += chest.steam().admitted();
         });
+        return admitted;
     }
 
-    private static double suOf(GameTestHelper helper) {
-        SmallTurbineBlockEntity turbine = helper.getBlockEntity(new BlockPos(1, 2, 1))
-                instanceof SmallTurbineBlockEntity t ? t : null;
-        helper.assertTrue(turbine != null && !turbine.isTripped(), "the turbine should be running, inlet "
-                + (turbine == null ? "-" : Math.round(turbine.getInletPressure()) + " kPa, exhaust "
-                        + Math.round(turbine.getExhaustPressure()) + " kPa"));
-        return turbine.calculateAddedStressCapacity() * Math.abs(turbine.getGeneratedSpeed());
+    private static double suPerMb(GameTestHelper helper, TurbineSize size, double flow) {
+        TurbineGeneratorBlockEntity hood = helper.getBlockEntity(TURBINE_CHEST.east(size.length() - 1))
+                instanceof TurbineGeneratorBlockEntity h ? h : null;
+        helper.assertTrue(hood != null && hood.getSpeed() != 0.0F && flow > 0.0D, "the turbine should be turning, "
+                + (hood == null ? "no exhaust hood" : hood.getSpeed() + " RPM") + " on " + flow + " mB/t");
+        double su = hood.calculateAddedStressCapacity() * Math.abs(hood.getSpeed());
+        return su / flow;
     }
 
     private static ReinforcedTankBlockEntity tankAt(GameTestHelper helper, BlockPos relative) {

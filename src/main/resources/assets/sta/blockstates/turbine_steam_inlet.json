@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sta:block/turbine/steam_inlet"
+    }
+  }
+}

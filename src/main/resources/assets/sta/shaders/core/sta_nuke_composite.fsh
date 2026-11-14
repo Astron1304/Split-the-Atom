@@ -239,14 +239,15 @@ void main() {
     if (any(isnan(colour)) || any(isinf(colour))) {
         colour = toLinear(scene);
     }
-    if (Grade > 0.0) {
-        colour *= mix(vec3(1.0), vec3(1.14, 0.99, 0.8), Grade);
+    float grade = Grade * max(volume.a, 1.0 - min(dustFront.a, dustBack.a));
+    if (grade > 0.0) {
+        colour *= mix(vec3(1.0), vec3(1.14, 0.99, 0.8), grade);
     }
     colour = toGamma(shoulder(colour));
-    if (Grade > 0.0) {
+    if (grade > 0.0) {
         float luma = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-        colour = mix(vec3(luma), colour, 1.0 + 0.18 * Grade);
-        colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), 0.35 * Grade);
+        colour = mix(vec3(luma), colour, 1.0 + 0.18 * grade);
+        colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), 0.35 * grade);
         colour = max(colour, vec3(0.0));
     }
     float dither = hash12(gl_FragCoord.xy + fract(Seconds) * 61.0) - 0.5;

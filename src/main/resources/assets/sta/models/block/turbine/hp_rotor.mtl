@@ -1,0 +1,6 @@
+newmtl hub_side
+map_Kd #hub_side
+newmtl hub
+map_Kd #hub
+newmtl blade
+map_Kd #blade

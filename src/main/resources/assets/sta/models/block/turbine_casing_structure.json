@@ -1,5 +1,5 @@
 {
 	"textures": {
-		"particle": "sta:block/steel_casing"
+		"particle": "sta:block/turbine_casing"
 	}
 }

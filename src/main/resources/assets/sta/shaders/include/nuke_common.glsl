@@ -2,6 +2,7 @@
 uniform vec3 Burst;
 uniform float Scale;
 uniform float GroundQ;
+uniform float SolidQ;
 uniform float Tau;
 uniform float Seconds;
 uniform float Seed;
@@ -27,9 +28,16 @@ const float RISE_K = 1.05;
 const float RING_A = 27.0;
 const float RING_B = 52.0;
 const float STEM_FLARE = 0.5;
+const float VAPOR_R = 5.0;
+const float CRATER_R = 8.8;
+const float CRATER_DEPTH = 0.5;
 
 struct Cloud {
     float ground;
+    float solid;
+    float craterR;
+    float craterDepth;
+    float bottom;
     float fireball;
     float fireballW;
     float H;
@@ -116,6 +124,10 @@ float glow(float kelvin) {
 Cloud cloudAt(float tau) {
     Cloud c;
     c.ground = GroundQ;
+    c.solid = min(SolidQ, GroundQ);
+    c.craterR = CRATER_R * sqrt(saturate(1.0 + c.solid / 7.0));
+    c.craterDepth = c.craterR * CRATER_DEPTH;
+    c.bottom = min(c.ground, min(c.solid - c.craterDepth, -VAPOR_R));
     float height = -GroundQ;
     float surface = 1.0 - smoothstep(4.0, 12.0, height);
     float dusty = 1.0 - smoothstep(10.0, 45.0, height);
@@ -196,6 +208,20 @@ vec3 leaned(vec3 q, Cloud c) {
     return q;
 }
 
+float groundClip(vec3 q, Cloud c) {
+    float d = c.ground - q.y;
+    if (d <= 0.0) {
+        return d;
+    }
+    d = min(d, length(q) - VAPOR_R);
+    if (c.craterR > 0.0) {
+        float rho = length(q.xz);
+        float u = rho / c.craterR;
+        d = min(d, u < 1.0 ? (c.solid - c.craterDepth * (1.0 - u * u) - q.y) * 0.7 : rho - c.craterR);
+    }
+    return d;
+}
+
 float sdEllipsoid(vec3 p, vec3 r) {
     float k0 = length(p / r);
     float k1 = length(p / (r * r));
@@ -230,7 +256,7 @@ float stemRadius(float y, Cloud c) {
 
 float sdStem(vec3 p, Cloud c) {
     float side = length(p.xz) - stemRadius(p.y, c);
-    float vertical = max(c.ground - 0.5 - p.y, p.y - c.stemTop);
+    float vertical = max(c.bottom - 0.5 - p.y, p.y - c.stemTop);
     return max(side, vertical);
 }
 
@@ -289,7 +315,7 @@ float cloudBound(vec3 q, Cloud c) {
             d = min(d, ringBound(q, c.ringB, c));
         }
     }
-    return max(d, c.ground - 0.5 - q.y);
+    return max(d, groundClip(q, c) - 0.5);
 }
 
 vec4 noiseAt(vec3 p, float tile) {
@@ -392,11 +418,12 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite, bool shading) {
     m.normal = vec3(0.0);
     m.capSigma = 0.0;
     m.ringSigma = 0.0;
-    if (q.y < c.ground - 0.5) {
+    float clip = groundClip(q, c);
+    if (clip > 0.5) {
         return m;
     }
     vec3 p = leaned(q, c);
-    float groundFade = smoothstep(c.ground - 0.3, c.ground + 0.6, q.y);
+    float groundFade = smoothstep(0.3, -0.6, clip);
     float tau = Tau;
 
     if (c.capDensity > 0.0 && length(p - vec3(0.0, c.H, 0.0)) < c.bound + 1.0) {

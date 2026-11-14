@@ -7,7 +7,10 @@ import net.multyfora.sta.cherenkov.CherenkovCommands;
 import net.multyfora.sta.heat.HeatCommands;
 import net.multyfora.sta.nuke.NukeCommands;
 import net.multyfora.sta.pipe.PipeCommands;
+import net.multyfora.sta.radiation.RadiationCommands;
 import net.multyfora.sta.tank.TankCommands;
+import net.multyfora.sta.tower.CoolingTowerDemo;
+import net.multyfora.sta.turbine.TurbineCommands;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -30,6 +33,16 @@ public final class StaCommands {
         return 1;
     }
 
+    private static int bigReactorPlant(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("commands.sta.plant.players_only"));
+            return 0;
+        }
+        BigReactorPlantDemo.build(player.serverLevel(), player);
+        return 1;
+    }
+
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }
@@ -43,10 +56,13 @@ public final class StaCommands {
                 .then(PipeCommands.pipeNode())
                 .then(BurstDemoCommands.burstdemoNode())
                 .then(SteamDemoCommands.steamdemoNode())
-                .then(TurbinePlantCommands.plantNode())
+                .then(TurbineCommands.turbineNode())
                 .then(Commands.literal("reactorplant").executes(StaCommands::reactorPlant))
+                .then(Commands.literal("bigreactorplant").executes(StaCommands::bigReactorPlant))
+                .then(CoolingTowerDemo.node())
                 .then(UraniumFactoryCommands.factoryNode())
                 .then(CherenkovCommands.cherenkovNode())
-                .then(NukeCommands.nukeNode()));
+                .then(NukeCommands.nukeNode())
+                .then(RadiationCommands.radiationNode()));
     }
 }

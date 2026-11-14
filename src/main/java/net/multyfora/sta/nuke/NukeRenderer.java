@@ -16,6 +16,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL32;
 import org.lwjgl.opengl.GL33;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -446,9 +447,11 @@ public final class NukeRenderer {
         shader.safeGetUniform("ProxyMax").set((float) (box.maxX - cam.x), (float) (box.maxY - cam.y),
                 (float) (box.maxZ - cam.z));
         setSamplers(shader);
+        GL11.glEnable(GL32.GL_DEPTH_CLAMP);
         cube.bind();
         cube.drawWithShader(modelView, projection, shader);
         VertexBuffer.unbind();
+        GL11.glDisable(GL32.GL_DEPTH_CLAMP);
         GL11.glCullFace(GL11.GL_BACK);
     }
 
@@ -469,6 +472,7 @@ public final class NukeRenderer {
         shader.safeGetUniform("Burst").set((float) visible.rel().x, (float) visible.rel().y, (float) visible.rel().z);
         shader.safeGetUniform("Scale").set((float) blast.scale);
         shader.safeGetUniform("GroundQ").set((float) -blast.burstHeight());
+        shader.safeGetUniform("SolidQ").set((float) -blast.solidHeight());
         shader.safeGetUniform("Tau").set((float) (visible.age() / blast.cloudTimeScale));
         shader.safeGetUniform("Seconds").set((float) visible.age());
         shader.safeGetUniform("Seed").set(blast.seed);

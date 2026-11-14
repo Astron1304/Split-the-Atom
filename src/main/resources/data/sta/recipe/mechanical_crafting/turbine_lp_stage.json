@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "P": {
+      "item": "create:propeller"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "X": {
+      "item": "create:sturdy_sheet"
+    }
+  },
+  "pattern": [
+    "  I  ",
+    " IPI ",
+    "IPSPI",
+    " IXI ",
+    "  I  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:turbine_lp_stage"
+  },
+  "show_notification": true
+}

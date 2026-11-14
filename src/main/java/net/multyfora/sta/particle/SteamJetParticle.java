@@ -30,7 +30,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.multyfora.sta.StaClientConfig;
 import net.multyfora.sta.heat.HeatTuning;
-import net.multyfora.sta.turbine.SmallTurbineBlock;
+import net.multyfora.sta.turbine.TurbineRotorBlock;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -316,7 +316,7 @@ public class SteamJetParticle extends Particle {
                 break;
             }
             BlockState hitState = level.getBlockState(hit.getBlockPos());
-            if (hitState.getBlock() instanceof SmallTurbineBlock) {
+            if (hitState.getBlock() instanceof TurbineRotorBlock) {
                 double step = hit.getLocation().distanceTo(cursor) + 0.06D;
                 remaining -= step;
                 cursor = hit.getLocation().add(dirX * 0.06D, dirY * 0.06D, dirZ * 0.06D);
@@ -631,7 +631,7 @@ public class SteamJetParticle extends Particle {
                         from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
                 if (hit.getType() == HitResult.Type.BLOCK) {
                     BlockState hitState = level.getBlockState(hit.getBlockPos());
-                    if (!(hitState.getBlock() instanceof SmallTurbineBlock)) {
+                    if (!(hitState.getBlock() instanceof TurbineRotorBlock)) {
                         Direction face = hit.getDirection();
                         float nx = face.getStepX();
                         float ny = face.getStepY();

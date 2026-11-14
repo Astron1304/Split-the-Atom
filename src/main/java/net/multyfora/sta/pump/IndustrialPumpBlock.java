@@ -63,6 +63,8 @@ public class IndustrialPumpBlock extends DirectionalKineticBlock implements ICog
     @Override
     public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource r) {
         FluidPropagator.propagateChangedPipe(world, pos, state);
+        if (world.getBlockEntity(pos) instanceof IndustrialPumpBlockEntity pump)
+            pump.updatePressureChange();
     }
 
     @Override

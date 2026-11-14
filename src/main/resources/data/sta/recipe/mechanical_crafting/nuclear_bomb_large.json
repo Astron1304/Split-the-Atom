@@ -1,0 +1,59 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "C": {
+      "item": "sta:steel_casing"
+    },
+    "F": {
+      "item": "sta:firing_set"
+    },
+    "G": {
+      "item": "create:precision_mechanism"
+    },
+    "I": {
+      "item": "sta:neutron_initiator"
+    },
+    "L": {
+      "item": "sta:explosive_lens"
+    },
+    "M": {
+      "item": "sta:nuclear_bomb_medium"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "R": {
+      "item": "sta:reactor_glass_casing"
+    },
+    "U": {
+      "item": "sta:fusion_secondary"
+    },
+    "X": {
+      "item": "create:sturdy_sheet"
+    },
+    "Y": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "pattern": [
+    "XXBCCCBXX",
+    "XBCLLLCBX",
+    "BCLRURLCB",
+    "CLRFYFRLC",
+    "CLUNMNULC",
+    "CLRFYFRLC",
+    "BCLRIRLCB",
+    "XBCLLLCBX",
+    "XXBCGCBXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:nuclear_bomb_large"
+  },
+  "show_notification": true
+}

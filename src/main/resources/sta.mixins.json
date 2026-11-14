@@ -8,12 +8,15 @@
   },
   "mixins": [
     "RecipeApplierMixin",
-    "CrushingWheelControllerMixin"
+    "CrushingWheelControllerMixin",
+    "ContraptionMixin",
+    "ContraptionColliderMixin"
   ],
   "client": [
     "ParticleRiseMixin",
     "FluidStackParticleMixin",
     "FluidParticleDataAccessor",
-    "FluidFXMixin"
+    "FluidFXMixin",
+    "GuiGraphicsMixin"
   ]
 }

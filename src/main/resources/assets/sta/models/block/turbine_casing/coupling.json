@@ -1,0 +1,318 @@
+{
+  "credit": "sta: the bolted coupling on a turbine casing cap, turned by the rotor; sits on the cap plate's outer face, modelled facing south (Create's partialFacing convention)",
+  "textures": {
+    "steel": "sta:block/turbine_nozzle",
+    "particle": "sta:block/turbine_nozzle"
+  },
+  "elements": [
+    {
+      "name": "flange",
+      "from": [
+        3,
+        3,
+        16
+      ],
+      "to": [
+        13,
+        13,
+        18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            7.5,
+            15.5,
+            14
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            9,
+            7.5,
+            15.5,
+            14
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            5,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            5,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            5,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            5,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        4,
+        4,
+        18
+      ],
+      "to": [
+        6,
+        6,
+        19
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        10,
+        4,
+        18
+      ],
+      "to": [
+        12,
+        6,
+        19
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        4,
+        10,
+        18
+      ],
+      "to": [
+        6,
+        12,
+        19
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        10,
+        10,
+        18
+      ],
+      "to": [
+        12,
+        12,
+        19
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

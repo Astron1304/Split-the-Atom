@@ -14,6 +14,9 @@ public final class StaSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CENTRIFUGE_SEAL = register("block.centrifuge.seal");
     public static final DeferredHolder<SoundEvent, SoundEvent> CENTRIFUGE_UNSEAL = register("block.centrifuge.unseal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURBINE_RUN = register("block.turbine.run");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOMB_ARMED = register("block.nuclear_bomb.armed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOMB_BEEP = register("block.nuclear_bomb.beep");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_SEISMIC = register("nuke.seismic");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_BLAST = register("nuke.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_BLAST_FAR = register("nuke.blast_far");
@@ -22,6 +25,26 @@ public final class StaSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_AFTERWIND = register("nuke.afterwind");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_DEBRIS = register("nuke.debris");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_TINNITUS = register("nuke.tinnitus");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CLICK = register("item.geiger.click");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_ALARM = register("item.geiger.alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_LOW = register("item.geiger.crackle_low");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_MID = register("item.geiger.crackle_mid");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_HIGH = register("item.geiger.crackle_high");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_ROAR = register("item.geiger.crackle_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_SWITCH = register("item.geiger.switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOSIMETER_ALARM = register("item.dosimeter.alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KIT_READOUT = register("item.medical.readout");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_INJECT = register("item.medical.inject");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_PILLS = register("item.medical.pills");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HAZMAT_EQUIP = register("item.hazmat.equip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOSIMETER_BEEP = register("item.dosimeter.beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_SCRUB = register("item.medical.scrub");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_SWALLOW = register("item.medical.swallow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WASTE_RUPTURE = register("block.waste.rupture");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SICK_RETCH = register("player.sick.retch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SICK_HEARTBEAT = register("player.sick.heartbeat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SICK_BREATH = register("player.sick.breath");
 
     private StaSounds() {
     }

@@ -13,6 +13,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.radiation.Fallout;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -52,6 +53,7 @@ public final class NukeEffects {
         final Vec3 pos;
         final float power;
         final double groundY;
+        final double solidY;
         long startTick;
         final int lifetimeTicks;
         @Nullable
@@ -59,15 +61,17 @@ public final class NukeEffects {
         final Set<UUID> struck = new HashSet<>();
         boolean flashed;
 
-        Detonation(int id, ServerLevel level, Vec3 pos, float power, double groundY, boolean destroyBlocks) {
+        Detonation(int id, ServerLevel level, Vec3 pos, float power, double groundY, double solidY,
+                boolean destroyBlocks) {
             this.id = id;
             this.dimension = level.dimension();
             this.pos = pos;
             this.power = power;
             this.groundY = groundY;
+            this.solidY = solidY;
             this.startTick = level.getGameTime();
             this.lifetimeTicks = (int) Math.ceil(visibleSeconds(power) * 20.0D);
-            this.destruction = destroyBlocks ? new NukeDestruction(level, pos, power, groundY, id) : null;
+            this.destruction = destroyBlocks ? new NukeDestruction(level, pos, power, solidY, id) : null;
         }
 
         public int id() {
@@ -91,7 +95,7 @@ public final class NukeEffects {
         }
 
         NukeStartPayload toPayload() {
-            return new NukeStartPayload(id, dimension, pos.x, pos.y, pos.z, power, groundY, startTick);
+            return new NukeStartPayload(id, dimension, pos.x, pos.y, pos.z, power, groundY, solidY, startTick);
         }
     }
 
@@ -112,22 +116,32 @@ public final class NukeEffects {
             return null;
         }
         power = Mth.clamp(power, NukeScale.MIN_POWER, NukeScale.MAX_POWER);
-        Detonation detonation = new Detonation(nextId++, level, pos, power, findGround(level, pos), destroyBlocks);
+        Detonation detonation = new Detonation(nextId++, level, pos, power, findGround(level, pos, true),
+                findGround(level, pos, false), destroyBlocks);
         ACTIVE.put(detonation.id, detonation);
+        Fallout.prompt(level, pos, power);
+        Fallout.depositBurst(level, pos, power, detonation.groundY);
         PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload());
         return detonation;
     }
 
-    static double findGround(ServerLevel level, Vec3 pos) {
+    static double findGround(ServerLevel level, Vec3 pos, boolean fluids) {
         BlockPos.MutableBlockPos cursor = BlockPos.containing(pos).mutable();
         level.getChunk(cursor.getX() >> 4, cursor.getZ() >> 4);
+        if (fluids && !(level.getFluidState(cursor).isEmpty() && level.getFluidState(cursor.above()).isEmpty())) {
+            int ceiling = Math.min(level.getMaxBuildHeight() - 1, cursor.getY() + 512);
+            while (cursor.getY() < ceiling && !level.getFluidState(cursor.above()).isEmpty()) {
+                cursor.move(0, 1, 0);
+            }
+            return cursor.getY() + 1.0D;
+        }
         int floor = Math.max(level.getMinBuildHeight(), cursor.getY() - 512);
         for (; cursor.getY() >= floor; cursor.move(0, -1, 0)) {
             if (!level.isLoaded(cursor)) {
                 break;
             }
             BlockState state = level.getBlockState(cursor);
-            if (state.blocksMotion() || !state.getFluidState().isEmpty()) {
+            if (state.blocksMotion() || fluids && !state.getFluidState().isEmpty()) {
                 return cursor.getY() + 1.0D;
             }
         }

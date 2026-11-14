@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "IXI",
+    "CPC"
+  ],
+  "key": {
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "X": {
+      "item": "sta:steel_casing"
+    }
+  },
+  "result": {
+    "count": 2,
+    "id": "sta:condenser"
+  }
+}

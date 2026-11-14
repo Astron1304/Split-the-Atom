@@ -9,19 +9,19 @@
   "transform": {
     "origin": "center",
     "translation": [
-      0.36,
+      0.3226,
       0,
       0.5
     ],
     "scale": [
-      0.72,
-      0.72,
+      0.6452,
+      0.6452,
       1
     ]
   },
   "textures": {
     "cap": "sta:block/turbine_casing_cap",
-    "port": "sta:block/industrial_pump",
+    "port": "sta:block/turbine_nozzle",
     "particle": "sta:block/turbine_casing_cap"
   }
 }

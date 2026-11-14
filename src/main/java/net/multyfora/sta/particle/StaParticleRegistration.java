@@ -1,5 +1,7 @@
 package net.multyfora.sta.particle;
 
+import net.multyfora.sta.radiation.client.FalloutParticle;
+
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
@@ -28,6 +30,8 @@ public final class StaParticleRegistration {
         event.registerSpriteSet(StaParticles.CONDENSE.get(), CondenseDropletParticle.Provider::new);
         event.registerSpriteSet(StaParticles.AIR_OUT.get(), AirDraftParticle.OutProvider::new);
         event.registerSpriteSet(StaParticles.AIR_IN.get(), AirDraftParticle.InProvider::new);
+        event.registerSpriteSet(StaParticles.FALLOUT_DUST.get(), FalloutParticle.DustProvider::new);
+        event.registerSpriteSet(StaParticles.FALLOUT_ASH.get(), FalloutParticle.AshProvider::new);
         event.registerSpecial(StaParticles.BURST.get(), new BurstParticle.Provider());
         event.registerSpecial(StaParticles.BURST_GLOW.get(), new BurstGlowParticle.Provider());
         event.registerSpecial(StaParticles.STEAM_JET.get(), new SteamJetParticle.Provider());

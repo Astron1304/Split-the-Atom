@@ -1,13 +1,17 @@
 {
   "loader": "neoforge:obj",
-  "model": "sta:models/block/turbine_casing/big_turbine_casing.obj",
+  "render_type": "minecraft:cutout",
+  "model": "sta:models/block/turbine_casing/big_turbine_casing_windowed.obj",
   "flip_v": true,
   "emissive_ambient": false,
   "transform": {
-    "translation": [0.5, 0, 0.5]
+    "origin": "center",
+    "translation": [0.4375, 0, 0.5],
+    "scale": [0.875, 0.875, 1]
   },
   "textures": {
     "0": "sta:block/turbine_casing",
+    "1": "create:block/palettes/framed_glass",
     "particle": "sta:block/turbine_casing"
   }
 }

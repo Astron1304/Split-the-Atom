@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "pattern": [
+    "P P",
+    "PPP",
+    "A A"
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:nuclear_bomb_stand_small"
+  }
+}

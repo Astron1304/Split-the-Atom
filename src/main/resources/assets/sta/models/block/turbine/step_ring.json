@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine/step_ring.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "textures": {
+    "end": "sta:block/turbine/step_ring",
+    "inner_end": "sta:block/turbine/inner",
+    "inner": "sta:block/turbine/inner",
+    "particle": "sta:block/turbine/shell"
+  }
+}

@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -40,12 +41,12 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
     public static final MapCodec<SteelVatBlock> CODEC = simpleCodec(SteelVatBlock::new);
     public static final EnumProperty<SteelVatStructure.Port> PORT = EnumProperty.create("port",
             SteelVatStructure.Port.class);
-    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public SteelVatBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(PORT, SteelVatStructure.Port.NONE)
-                .setValue(AXIS, Direction.Axis.X));
+                .setValue(FACING, Direction.NORTH));
     }
 
     public static void registerMovementChecks() {
@@ -56,7 +57,7 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PORT, AXIS);
+        builder.add(PORT, FACING);
     }
 
     @Override

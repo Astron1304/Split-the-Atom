@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "sta:nuclear_bomb_stand_small",
+    "sta:nuclear_bomb_stand_medium",
+    "sta:nuclear_bomb_stand_large"
+  ]
+}

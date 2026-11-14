@@ -1,0 +1,6071 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "east": "false",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_0"
+        },
+        {
+          "model": "sta:block/condenser/side_xx_1"
+        },
+        {
+          "model": "sta:block/condenser/side_xx_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "west": "false",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xx_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xx_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xx_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xx_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "false",
+        "north": "false",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xx_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xx_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "east": "false",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_0"
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_1"
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "west": "false",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "false",
+        "north": "false",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xx_hotwell_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "east": "true",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_0"
+        },
+        {
+          "model": "sta:block/condenser/side_xj_1"
+        },
+        {
+          "model": "sta:block/condenser/side_xj_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "west": "true",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xj_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xj_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "false",
+        "south": "true",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xj_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xj_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "false",
+        "north": "true",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xj_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xj_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "east": "true",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_0"
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_1"
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "west": "true",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "false",
+        "south": "true",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "false",
+        "north": "true",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_xj_hotwell_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "true",
+        "east": "false",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_0"
+        },
+        {
+          "model": "sta:block/condenser/side_jx_1"
+        },
+        {
+          "model": "sta:block/condenser/side_jx_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "west": "false",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jx_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jx_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "true",
+        "south": "false",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jx_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jx_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "true",
+        "north": "false",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jx_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jx_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "true",
+        "east": "false",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_0"
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_1"
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "west": "false",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "true",
+        "south": "false",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "true",
+        "north": "false",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jx_hotwell_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "true",
+        "east": "true",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_0"
+        },
+        {
+          "model": "sta:block/condenser/side_jj_1"
+        },
+        {
+          "model": "sta:block/condenser/side_jj_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "west": "true",
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jj_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jj_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "true",
+        "south": "true",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jj_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jj_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "true",
+        "north": "true",
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jj_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jj_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "true",
+        "east": "true",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_0"
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_1"
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "west": "true",
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_0",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_1",
+          "y": 180
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "true",
+        "south": "true",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "true",
+        "north": "true",
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_0",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_1",
+          "y": 270
+        },
+        {
+          "model": "sta:block/condenser/side_jj_hotwell_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "false",
+            "up": "false",
+            "down": "false",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "south": "false",
+            "up": "false",
+            "down": "false",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xx"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "false",
+            "up": "false",
+            "down": "false",
+            "east": "true",
+            "west": "true",
+            "axis": "x"
+          },
+          {
+            "north": "false",
+            "up": "false",
+            "down": "false",
+            "east": "false",
+            "west": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "west": "false",
+            "up": "false",
+            "down": "false",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "west": "false",
+            "up": "false",
+            "down": "false",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "east": "false",
+            "up": "false",
+            "down": "false",
+            "south": "true",
+            "north": "true",
+            "axis": "z"
+          },
+          {
+            "east": "false",
+            "up": "false",
+            "down": "false",
+            "south": "false",
+            "north": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "false",
+            "up": "false",
+            "down": "true",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "south": "false",
+            "up": "false",
+            "down": "true",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xj"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "false",
+            "up": "false",
+            "down": "true",
+            "east": "true",
+            "west": "true",
+            "axis": "x"
+          },
+          {
+            "north": "false",
+            "up": "false",
+            "down": "true",
+            "east": "false",
+            "west": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "west": "false",
+            "up": "false",
+            "down": "true",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "west": "false",
+            "up": "false",
+            "down": "true",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "east": "false",
+            "up": "false",
+            "down": "true",
+            "south": "true",
+            "north": "true",
+            "axis": "z"
+          },
+          {
+            "east": "false",
+            "up": "false",
+            "down": "true",
+            "south": "false",
+            "north": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_xj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "false",
+            "up": "true",
+            "down": "false",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "south": "false",
+            "up": "true",
+            "down": "false",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jx"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "false",
+            "up": "true",
+            "down": "false",
+            "east": "true",
+            "west": "true",
+            "axis": "x"
+          },
+          {
+            "north": "false",
+            "up": "true",
+            "down": "false",
+            "east": "false",
+            "west": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "west": "false",
+            "up": "true",
+            "down": "false",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "west": "false",
+            "up": "true",
+            "down": "false",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "east": "false",
+            "up": "true",
+            "down": "false",
+            "south": "true",
+            "north": "true",
+            "axis": "z"
+          },
+          {
+            "east": "false",
+            "up": "true",
+            "down": "false",
+            "south": "false",
+            "north": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "false",
+            "up": "true",
+            "down": "true",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "south": "false",
+            "up": "true",
+            "down": "true",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jj"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "false",
+            "up": "true",
+            "down": "true",
+            "east": "true",
+            "west": "true",
+            "axis": "x"
+          },
+          {
+            "north": "false",
+            "up": "true",
+            "down": "true",
+            "east": "false",
+            "west": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "west": "false",
+            "up": "true",
+            "down": "true",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "west": "false",
+            "up": "true",
+            "down": "true",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "east": "false",
+            "up": "true",
+            "down": "true",
+            "south": "true",
+            "north": "true",
+            "axis": "z"
+          },
+          {
+            "east": "false",
+            "up": "true",
+            "down": "true",
+            "south": "false",
+            "north": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_side_jj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xx"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "up": "false",
+        "east": "false",
+        "west": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "up": "false",
+        "north": "false",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "up": "false",
+        "south": "false",
+        "north": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "false",
+        "west": "false",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xx"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "false",
+        "east": "false",
+        "west": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "false",
+        "north": "false",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "false",
+        "south": "false",
+        "north": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "false",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_xx_0"
+        },
+        {
+          "model": "sta:block/condenser/top_xx_1"
+        },
+        {
+          "model": "sta:block/condenser/top_xx_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "false",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_xx_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_xx_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_xx_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_xx"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_xx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xj"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "up": "false",
+        "east": "false",
+        "west": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "up": "false",
+        "north": "false",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "up": "false",
+        "south": "false",
+        "north": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_xj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "false",
+        "west": "false",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xj"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "false",
+        "east": "false",
+        "west": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "false",
+        "north": "false",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "false",
+        "south": "false",
+        "north": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_xj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "false",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_xj_0"
+        },
+        {
+          "model": "sta:block/condenser/top_xj_1"
+        },
+        {
+          "model": "sta:block/condenser/top_xj_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "false",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_xj_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_xj_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_xj_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_xj"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_xj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "up": "false",
+        "west": "true",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jx"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "up": "false",
+        "east": "true",
+        "west": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "up": "false",
+        "north": "true",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "up": "false",
+        "south": "true",
+        "north": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "false",
+        "west": "true",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jx"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "false",
+        "east": "true",
+        "west": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "false",
+        "north": "true",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "false",
+        "south": "true",
+        "north": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "true",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_jx_0"
+        },
+        {
+          "model": "sta:block/condenser/top_jx_1"
+        },
+        {
+          "model": "sta:block/condenser/top_jx_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "true",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_jx_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_jx_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_jx_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "true",
+        "east": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_jx"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "true",
+        "south": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_jx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "up": "false",
+        "west": "true",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jj"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "up": "false",
+        "east": "true",
+        "west": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "up": "false",
+        "north": "true",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "up": "false",
+        "south": "true",
+        "north": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_up_jj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "false",
+        "west": "true",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jj"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "false",
+        "east": "true",
+        "west": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "false",
+        "north": "true",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "false",
+        "south": "true",
+        "north": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/beam_down_jj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "true",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_jj_0"
+        },
+        {
+          "model": "sta:block/condenser/top_jj_1"
+        },
+        {
+          "model": "sta:block/condenser/top_jj_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "true",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "sta:block/condenser/top_jj_0",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_jj_1",
+          "y": 90
+        },
+        {
+          "model": "sta:block/condenser/top_jj_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "true",
+        "east": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_jj"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "true",
+        "south": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/bottom_jj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "north": "false",
+            "south": "false",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "up": "false",
+            "north": "false",
+            "south": "false",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_xx"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "east": "false",
+            "west": "false",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "up": "false",
+            "east": "false",
+            "west": "false",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_xx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "north": "false",
+            "south": "true",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "up": "false",
+            "north": "false",
+            "south": "true",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_xj"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "east": "false",
+            "west": "true",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "up": "false",
+            "east": "false",
+            "west": "true",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_xj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "north": "true",
+            "south": "false",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "up": "false",
+            "north": "true",
+            "south": "false",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_jx"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "east": "true",
+            "west": "false",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "up": "false",
+            "east": "true",
+            "west": "false",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_jx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "north": "true",
+            "south": "true",
+            "west": "true",
+            "east": "true",
+            "axis": "x"
+          },
+          {
+            "up": "false",
+            "north": "true",
+            "south": "true",
+            "west": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_jj"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "east": "true",
+            "west": "true",
+            "north": "true",
+            "south": "true",
+            "axis": "z"
+          },
+          {
+            "up": "false",
+            "east": "true",
+            "west": "true",
+            "north": "false",
+            "south": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/condenser/rib_top_jj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xxjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xxjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_xjjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "false",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "false",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "false",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_xjjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jxjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "false",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jxjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "false",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjxj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "false",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjx_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_slim_jjjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "east": "true",
+        "north": "true",
+        "south": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj_manway"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "west": "true",
+        "south": "true",
+        "north": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj_manway",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "south": "true",
+        "east": "true",
+        "west": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj_manway",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "north": "true",
+        "west": "true",
+        "east": "true",
+        "up": "true",
+        "down": "true",
+        "manway": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/cap_deep_jjjj_manway",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "gauge": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/gauge"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "gauge": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "sta:block/condenser/gauge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "gauge": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/gauge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "gauge": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "sta:block/condenser/gauge",
+        "y": 270
+      }
+    }
+  ]
+}

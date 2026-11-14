@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BVB",
+    " B "
+  ],
+  "key": {
+    "V": {
+      "item": "sta:steel_vat"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "sta:control_rod_guide"
+  }
+}

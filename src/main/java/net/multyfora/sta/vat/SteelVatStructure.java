@@ -97,8 +97,11 @@ public final class SteelVatStructure {
                     level.south(reach), level.north(reach));
         }
 
-        public Direction.Axis portAxis(BlockPos pos) {
-            return pos.getX() == center.getX() ? Direction.Axis.Z : Direction.Axis.X;
+        public Direction portFacing(BlockPos pos) {
+            if (pos.getX() == center.getX()) {
+                return pos.getZ() > center.getZ() ? Direction.SOUTH : Direction.NORTH;
+            }
+            return pos.getX() > center.getX() ? Direction.EAST : Direction.WEST;
         }
 
         public AABB bounds() {

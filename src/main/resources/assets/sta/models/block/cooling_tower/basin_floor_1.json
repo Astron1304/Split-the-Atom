@@ -1,0 +1,83 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/cooling_tower",
+    "particle": "sta:block/cooling_tower"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "name": "floor",
+      "faces": {
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            6.0,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        },
+        "north": {
+          "uv": [
+            10.0,
+            4.375,
+            12.0,
+            4.625
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.375,
+            14.0,
+            4.625
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            10.0,
+            4.375,
+            12.0,
+            4.625
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            14.0,
+            4.375,
+            16.0,
+            4.625
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

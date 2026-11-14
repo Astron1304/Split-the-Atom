@@ -27,7 +27,31 @@ public final class StaClientConfig {
         }
     }
 
+    public enum Particles {
+        OFF(0.0F),
+        LOW(0.3F),
+        MEDIUM(0.6F),
+        HIGH(1.0F);
+
+        private final float density;
+
+        Particles(float density) {
+            this.density = density;
+        }
+
+        public float density() {
+            return density;
+        }
+    }
+
     public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.EnumValue<Particles> RADIATION_PARTICLES;
+    public static final ModConfigSpec.DoubleValue RADIATION_SCREEN_EFFECTS;
+    public static final ModConfigSpec.BooleanValue RADIATION_CAMERA_SWAY;
+    public static final ModConfigSpec.BooleanValue RADIATION_SICKNESS_AUDIO;
+    public static final ModConfigSpec.BooleanValue RADIATION_ITEM_GLOW;
+    public static final ModConfigSpec.BooleanValue GEIGER_HUD;
+    public static final ModConfigSpec.DoubleValue GEIGER_VOLUME;
     public static final ModConfigSpec.EnumValue<Quality> QUALITY;
     public static final ModConfigSpec.EnumValue<Quality> NUKE_QUALITY;
     public static final ModConfigSpec.BooleanValue CAMERA_SHAKE;
@@ -54,6 +78,31 @@ public final class StaClientConfig {
                 .comment("Enable custom volumetric & soft-particle shaders when no external shader pack (Iris/Oculus) is active.")
                 .define("shaders", true);
 
+        builder.pop();
+
+        builder.comment("How radiation, fallout and radiation sickness are shown. None of these change the simulation itself.")
+                .push("radiation");
+        RADIATION_PARTICLES = builder
+                .comment("Fallout dust and falling ash around contaminated ground (OFF, LOW, MEDIUM, HIGH).")
+                .defineEnum("falloutParticles", Particles.HIGH);
+        RADIATION_SCREEN_EFFECTS = builder
+                .comment("Strength of the screen tints and vignettes that show nausea, fever, fatigue, bleeding and collapse. 0 turns them off. Vanilla's Distortion Effects slider scales this too.")
+                .defineInRange("screenEffects", 1.0D, 0.0D, 1.0D);
+        RADIATION_CAMERA_SWAY = builder
+                .comment("Let nausea and disorientation sway the camera a little.")
+                .define("cameraSway", true);
+        RADIATION_SICKNESS_AUDIO = builder
+                .comment("Heartbeat and laboured breathing while gravely ill.")
+                .define("sicknessAudio", true);
+        RADIATION_ITEM_GLOW = builder
+                .comment("Give radioactive, irradiated and contaminated items a faint green glow and drifting motes in inventories and the hotbar.")
+                .define("itemGlow", true);
+        GEIGER_HUD = builder
+                .comment("Show the Geiger counter's meter above the hotbar while one is switched on in a hand.")
+                .define("geigerHud", true);
+        GEIGER_VOLUME = builder
+                .comment("Volume of the Geiger counter's clicks and alarm, on top of the Players volume slider.")
+                .defineInRange("geigerVolume", 1.0D, 0.0D, 1.0D);
         builder.pop();
         SPEC = builder.build();
     }
@@ -90,6 +139,62 @@ public final class StaClientConfig {
             return SHADERS.get();
         } catch (IllegalStateException e) {
             return true;
+        }
+    }
+
+    public static Particles radiationParticles() {
+        try {
+            return RADIATION_PARTICLES.get();
+        } catch (IllegalStateException e) {
+            return Particles.HIGH;
+        }
+    }
+
+    public static float radiationScreenEffects() {
+        try {
+            return RADIATION_SCREEN_EFFECTS.get().floatValue();
+        } catch (IllegalStateException e) {
+            return 1.0F;
+        }
+    }
+
+    public static boolean radiationCameraSway() {
+        try {
+            return RADIATION_CAMERA_SWAY.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    public static boolean radiationSicknessAudio() {
+        try {
+            return RADIATION_SICKNESS_AUDIO.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    public static boolean radiationItemGlow() {
+        try {
+            return RADIATION_ITEM_GLOW.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    public static boolean geigerHud() {
+        try {
+            return GEIGER_HUD.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    public static float geigerVolume() {
+        try {
+            return GEIGER_VOLUME.get().floatValue();
+        } catch (IllegalStateException e) {
+            return 1.0F;
         }
     }
 

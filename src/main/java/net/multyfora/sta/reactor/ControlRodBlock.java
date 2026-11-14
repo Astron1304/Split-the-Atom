@@ -5,19 +5,28 @@ import com.simibubi.create.api.contraption.BlockMovementChecks.CheckResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ControlRodBlock extends Block {
 
-    private static final VoxelShape SHAPE = box(3, 0, 3, 13, 16, 13);
+    public static final BooleanProperty UP = BlockStateProperties.UP;
+    public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
+
+    private static final VoxelShape SHAPE = box(4, 0, 4, 12, 16, 12);
 
     public ControlRodBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(UP, false).setValue(DOWN, false));
     }
 
     public static void registerMovementChecks() {
@@ -28,8 +37,35 @@ public class ControlRodBlock extends Block {
         if (!(state.getBlock() instanceof ControlRodBlock) || direction.getAxis() != Direction.Axis.Y) {
             return CheckResult.PASS;
         }
-        return level.getBlockState(pos.relative(direction)).getBlock() instanceof ControlRodBlock
-                ? CheckResult.SUCCESS : CheckResult.PASS;
+        return isRod(level.getBlockState(pos.relative(direction))) ? CheckResult.SUCCESS : CheckResult.PASS;
+    }
+
+    public static boolean isRod(BlockState state) {
+        return state.getBlock() instanceof ControlRodBlock || ControlRodGuideBlock.holdsRod(state);
+    }
+
+    public static BlockState connect(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.setValue(UP, isRod(level.getBlockState(pos.above())))
+                .setValue(DOWN, isRod(level.getBlockState(pos.below())));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(UP, DOWN);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return connect(defaultBlockState(), context.getLevel(), context.getClickedPos());
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
+            BlockPos pos, BlockPos neighbourPos) {
+        if (direction.getAxis() != Direction.Axis.Y) {
+            return state;
+        }
+        return state.setValue(direction == Direction.UP ? UP : DOWN, isRod(neighbour));
     }
 
     @Override

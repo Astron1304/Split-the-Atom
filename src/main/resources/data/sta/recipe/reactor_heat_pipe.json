@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "Z",
+    "C",
+    "Z"
+  ],
+  "key": {
+    "Z": {
+      "item": "sta:zirconium_ingot"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    }
+  },
+  "result": {
+    "count": 2,
+    "id": "sta:reactor_heat_pipe"
+  }
+}

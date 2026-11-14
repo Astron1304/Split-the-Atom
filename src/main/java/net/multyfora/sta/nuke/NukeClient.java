@@ -25,6 +25,7 @@ public final class NukeClient {
         final Vec3 pos;
         final float power;
         final double groundY;
+        final double solidY;
         final long startTick;
         final double scale;
         final double cloudTimeScale;
@@ -45,6 +46,7 @@ public final class NukeClient {
             this.pos = new Vec3(payload.x(), payload.y(), payload.z());
             this.power = payload.power();
             this.groundY = payload.groundY();
+            this.solidY = payload.solidY();
             this.startTick = payload.startTick();
             this.scale = NukeScale.scale(power);
             this.cloudTimeScale = NukeScale.cloudTimeScale(power);
@@ -62,6 +64,10 @@ public final class NukeClient {
 
         double burstHeight() {
             return Math.min((pos.y - groundY) / scale, 400.0D);
+        }
+
+        double solidHeight() {
+            return Math.min((pos.y - solidY) / scale, 400.0D);
         }
 
         boolean finished(double now) {

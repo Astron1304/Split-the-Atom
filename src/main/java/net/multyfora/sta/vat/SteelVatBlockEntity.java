@@ -52,6 +52,11 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private static final String KEY_IGNITED = "Ignited";
     private static final String KEY_PRESSURE = "Pressure";
     private static final String KEY_CLOSED = "Closed";
+    private static final String KEY_LOOP_WATER = "LoopWater";
+    private static final String KEY_LOOP_VOLUME = "LoopVolume";
+    private static final String KEY_LOOP_FLOWING = "LoopFlowing";
+    private static final String KEY_LOOP_FLOW = "LoopFlow";
+    private static final String KEY_COLD_LEG = "ColdLeg";
 
     private final SmartFluidTank tank;
     private final IFluidHandler inputPort;
@@ -66,7 +71,12 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private double pressure = HeatTuning.AMBIENT_PRESSURE;
     private double syncedPressure = HeatTuning.AMBIENT_PRESSURE;
     private long chargedAt = Long.MIN_VALUE;
-    private List<BlockPos> steamGenerators = List.of();
+    private List<HeatPipeNetwork.Loop> steamGenerators = List.of();
+    private int loopWater;
+    private int loopVolume;
+    private int loopFlowing;
+    private double loopFlow;
+    private double coldLegKelvin = HeatTuning.AMBIENT_TEMPERATURE;
     private int knownAmount;
     private ReactorCore.Snapshot core = ReactorCore.Snapshot.IDLE;
     private long ignitedAt = Long.MIN_VALUE;
@@ -176,7 +186,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         }
         BlockState shown = state.setValue(SteelVatBlock.PORT, port);
         if (port != SteelVatStructure.Port.NONE) {
-            shown = shown.setValue(SteelVatBlock.AXIS, shape.portAxis(worldPosition));
+            shown = shown.setValue(SteelVatBlock.FACING, shape.portFacing(worldPosition));
         }
         if (shown != state) {
             level.setBlock(worldPosition, shown, Block.UPDATE_ALL);
@@ -203,7 +213,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
             scanCooldown = ReactorTuning.SCAN_INTERVAL;
             ReactorCore.Snapshot next = ReactorCore.scan(level, getShape(), holdsWater()
                     ? getShape().surfaceY(fill()) : Double.NEGATIVE_INFINITY);
-            steamGenerators = HeatPipeNetwork.fromVat(level, getShape()).vessels();
+            circulate(level);
             if (!next.equals(core)) {
                 if (!core.active() && next.active()) {
                     ignitedAt = level.getGameTime();
@@ -229,25 +239,103 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         }
     }
 
+    private void circulate(ServerLevel level) {
+        HeatPipeNetwork.PrimaryLoop loop = HeatPipeNetwork.primaryLoop(level, getShape(), worldPosition);
+        int before = loopWater;
+        int volumeBefore = loopVolume;
+        int flowingBefore = loopFlowing;
+        double pumped = 0.0D;
+        for (HeatPipeNetwork.Loop generator : loop.generators()) {
+            pumped = Math.max(pumped, generator.flow());
+        }
+        loopVolume = loop.volume();
+        loopWater = Math.min(loopWater, loopVolume);
+        if (loopWater < loopVolume && pumped > 0.0D && nozzleCovered()) {
+            int wanted = (int) Math.min(loopVolume - loopWater, pumped * ReactorTuning.SCAN_INTERVAL);
+            loopWater += tank.drain(wanted, FluidAction.EXECUTE).getAmount();
+        }
+        boolean full = loopVolume > 0 && loopWater >= loopVolume;
+        List<HeatPipeNetwork.Loop> fed = new java.util.ArrayList<>();
+        long now = level.getGameTime();
+        for (HeatPipeNetwork.Loop generator : loop.generators()) {
+            HeatPipeNetwork.LoopStatus status = generator.status();
+            if (status == HeatPipeNetwork.LoopStatus.FLOWING) {
+                if (full) {
+                    fed.add(generator);
+                } else {
+                    status = HeatPipeNetwork.LoopStatus.FILLING;
+                }
+            }
+            if (level.getBlockEntity(generator.generator()) instanceof ReinforcedTankBlockEntity vessel) {
+                vessel.notePrimaryLoop(status, now);
+            }
+        }
+        steamGenerators = List.copyOf(fed);
+        loopFlowing = fed.size();
+        if (before != loopWater || volumeBefore != loopVolume || flowingBefore != loopFlowing) {
+            setChanged();
+            notifyUpdate();
+        }
+    }
+
+    public int getLoopWater() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0 : vat.loopWater;
+    }
+
+    public double getLoopFlow() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0.0D : vat.loopFlow;
+    }
+
+    public double getColdLegTemperature() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? HeatTuning.AMBIENT_TEMPERATURE : vat.coldLegKelvin;
+    }
+
+    public int getLoopVolume() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0 : vat.loopVolume;
+    }
+
+    private boolean nozzleCovered() {
+        SteelVatStructure.Shape shape = getShape();
+        return holdsWater()
+                && shape.surfaceY(fill()) >= shape.center().getY() + shape.outputLayer() + 1.0D;
+    }
+
     private double heatOutput() {
         return core.power() * ReactorTuning.reactivity(temperature);
     }
 
     private void feedSteamGenerators(ServerLevel level, double capacity) {
-        for (BlockPos pos : steamGenerators) {
+        double returned = 0.0D;
+        double flowing = 0.0D;
+        for (HeatPipeNetwork.Loop loop : steamGenerators) {
+            BlockPos pos = loop.generator();
             if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof ReinforcedTankBlockEntity tank)) {
                 continue;
             }
             ReinforcedTankBlockEntity vessel = tank.vessel();
             double vesselCapacity = vessel.getHeatCapacity();
-            if (vesselCapacity <= 0.0D || vessel.getTemperature() >= temperature) {
+            double gap = temperature - vessel.getTemperature();
+            double carried = loop.flow() * HeatTuning.TANK_LIQUID_SPECIFIC_HEAT;
+            flowing += loop.flow();
+            if (vesselCapacity <= 0.0D || gap <= 0.0D || carried <= 0.0D) {
+                returned += loop.flow() * temperature;
                 continue;
             }
-            double conductance = Math.min(ReactorTuning.STEAM_GENERATOR_CONDUCTANCE * vessel.getTotalTankSize(),
+            double area = ReactorTuning.STEAM_GENERATOR_CONDUCTANCE * vessel.getTotalTankSize();
+            double effectiveness = 1.0D - Math.exp(-area / carried);
+            double conductance = Math.min(carried * effectiveness,
                     capacity * vesselCapacity / (capacity + vesselCapacity));
             double rise = vessel.exchangeHeatFrom(conductance, temperature);
-            temperature = Math.max(HeatTuning.AMBIENT_TEMPERATURE, temperature - rise * vesselCapacity / capacity);
+            double heat = rise * vesselCapacity;
+            returned += loop.flow() * (temperature - heat / carried);
+            temperature = Math.max(HeatTuning.AMBIENT_TEMPERATURE, temperature - heat / capacity);
         }
+        loopFlow = flowing;
+        coldLegKelvin = flowing > 0.0D ? returned / flowing : temperature;
     }
 
     private void holdPressure(ServerLevel level) {
@@ -271,6 +359,14 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (next > vat.pressure) {
             vat.pressure = next;
         }
+    }
+
+    public void relieve(double kPa) {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat == null || vat.pressure <= kPa) {
+            return;
+        }
+        vat.pressure = Math.max(kPa, HeatTuning.AMBIENT_PRESSURE);
     }
 
     private void boilOff(ServerLevel level, double capacity) {
@@ -427,6 +523,19 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         }
         StaGoggles.note(tooltip, vat.closed ? ChatFormatting.GREEN : ChatFormatting.GRAY,
                 vat.closed ? "vat_sealed" : "vat_open");
+        if (vat.loopVolume > 0) {
+            boolean full = vat.loopWater >= vat.loopVolume;
+            StaGoggles.stat(tooltip, "primary_loop", full ? ChatFormatting.GOLD : ChatFormatting.YELLOW,
+                    full ? "primary_loop_flowing" : "primary_loop_filling", vat.loopFlowing,
+                    StaGoggles.whole(vat.loopWater), StaGoggles.whole(vat.loopVolume));
+            if (vat.loopFlow > 0.0D) {
+                StaGoggles.stat(tooltip, "primary_flow", ChatFormatting.AQUA, "primary_flow_legs",
+                        StaGoggles.whole(vat.loopFlow), StaGoggles.celsius(vat.temperature),
+                        StaGoggles.celsius(vat.coldLegKelvin));
+            } else {
+                StaGoggles.note(tooltip, ChatFormatting.RED, "primary_loop_no_pump");
+            }
+        }
         if (vat.holdsWater() && vat.temperature >= getBoilingPoint() - 0.05D) {
             StaGoggles.note(tooltip, ChatFormatting.GOLD, "boiling");
         }
@@ -455,6 +564,13 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (isController()) {
             tag.putDouble(KEY_TEMPERATURE, temperature);
             tag.putDouble(KEY_PRESSURE, pressure);
+            tag.putInt(KEY_LOOP_WATER, loopWater);
+            if (clientPacket) {
+                tag.putInt(KEY_LOOP_VOLUME, loopVolume);
+                tag.putInt(KEY_LOOP_FLOWING, loopFlowing);
+                tag.putDouble(KEY_LOOP_FLOW, loopFlow);
+                tag.putDouble(KEY_COLD_LEG, coldLegKelvin);
+            }
             syncedPressure = pressure;
             syncedTemperature = temperature;
             if (clientPacket) {
@@ -482,6 +598,13 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         syncedTemperature = temperature;
         pressure = tag.contains(KEY_PRESSURE) ? Mth.clamp(tag.getDouble(KEY_PRESSURE), HeatTuning.AMBIENT_PRESSURE,
                 HeatTuning.PRESSURISER_MAX_PRESSURE) : HeatTuning.AMBIENT_PRESSURE;
+        loopWater = Math.max(0, tag.getInt(KEY_LOOP_WATER));
+        if (clientPacket) {
+            loopVolume = tag.getInt(KEY_LOOP_VOLUME);
+            loopFlowing = tag.getInt(KEY_LOOP_FLOWING);
+            loopFlow = tag.getDouble(KEY_LOOP_FLOW);
+            coldLegKelvin = tag.contains(KEY_COLD_LEG) ? tag.getDouble(KEY_COLD_LEG) : HeatTuning.AMBIENT_TEMPERATURE;
+        }
         invalidateRenderBoundingBox();
 
         if (clientPacket) {

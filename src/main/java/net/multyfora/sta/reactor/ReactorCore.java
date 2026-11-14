@@ -95,6 +95,9 @@ public final class ReactorCore {
                     }
                     cursor.set(center.getX() + dx, y, center.getZ() + dz);
                     double power = rodPower(level, cursor, cover, moving);
+                    if (level.getBlockEntity(cursor) instanceof FuelRodBlockEntity rod) {
+                        rod.irradiate(power / ReactorTuning.ROD_POWER, ReactorTuning.SCAN_INTERVAL);
+                    }
                     if (power <= 0.0D) {
                         continue;
                     }

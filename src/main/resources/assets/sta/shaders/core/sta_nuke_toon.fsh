@@ -20,6 +20,7 @@ out vec4 fragColor;
 
 const int MAX_STEPS = 128;
 const float ART_PIXEL = 0.95;
+const float BUBBLE = 8.0;
 
 const float PART_CAP = 0.0;
 const float PART_STEM = 1.0;
@@ -95,6 +96,15 @@ float toonSurge(vec3 p, Cloud c) {
     return d - (n - 0.5) * c.surgeTube * 1.2 + (1.0 - grow) * c.surgeTube * 1.6;
 }
 
+float toonBubble(vec3 q) {
+    float r = max(BUBBLE / Scale, 0.5);
+    float d = length(q + Burst / Scale);
+    if (d > r * 1.6) {
+        return -1e5;
+    }
+    return r * (0.75 + 0.5 * lumps(q * 0.45 + 3.3, Tau * 0.25)) - d;
+}
+
 float toonScene(vec3 q, Cloud c, out vec2 mat) {
     vec3 p = leaned(q, c);
     float fire;
@@ -104,7 +114,8 @@ float toonScene(vec3 q, Cloud c, out vec2 mat) {
 
     float d = smin(cap, stem, max(c.rm * 0.35, 0.3));
     d = smin(d, surge, max(c.surgeTube * 0.6, 0.3));
-    d = max(d, c.ground - 0.2 - q.y);
+    d = max(d, groundClip(q, c) - 0.2);
+    d = max(d, toonBubble(q));
 
     float part = PART_CAP;
     float best = cap;

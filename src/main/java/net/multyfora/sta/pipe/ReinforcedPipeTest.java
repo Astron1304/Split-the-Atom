@@ -8,6 +8,7 @@ import net.multyfora.sta.tank.ReinforcedFluidTank;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -20,9 +21,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -49,6 +55,43 @@ public class ReinforcedPipeTest {
         helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(relative))
                         instanceof ReinforcedFluidPipeBlockEntity,
                 "the reinforced pipe should bring its own block entity");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void industrialIronEncasesTheReinforcedPipe(GameTestHelper helper) {
+        BlockPos relative = new BlockPos(1, 2, 1);
+        BlockPos pos = helper.absolutePos(relative);
+        helper.setBlock(relative, SplittheAtom.REINFORCED_FLUID_PIPE.get().defaultBlockState());
+        EncasedReinforcedPipeBlock encased = SplittheAtom.ENCASED_REINFORCED_FLUID_PIPE.get();
+        helper.assertTrue(EncasingRegistry.getVariants(SplittheAtom.REINFORCED_FLUID_PIPE.get()).contains(encased)
+                && encased.getCasing() == AllBlocks.INDUSTRIAL_IRON_BLOCK.get(),
+                "industrial iron is the casing of the reinforced pipe");
+
+        BlockState bare = helper.getLevel().getBlockState(pos);
+        ((ReinforcedFluidPipeBlockEntity) helper.getLevel().getBlockEntity(pos)).setPressure(900.0D);
+        ItemStack casing = AllBlocks.INDUSTRIAL_IRON_BLOCK.asStack();
+        encased.handleEncasing(bare, helper.getLevel(), pos, casing, null, InteractionHand.MAIN_HAND, null);
+
+        BlockState state = helper.getLevel().getBlockState(pos);
+        helper.assertTrue(state.is(encased), "the pipe is encased, it reads " + state);
+        for (Direction direction : Direction.values()) {
+            helper.assertTrue(state.getValue(FluidPipeBlock.PROPERTY_BY_DIRECTION.get(direction))
+                    == bare.getValue(FluidPipeBlock.PROPERTY_BY_DIRECTION.get(direction)),
+                    "and keeps its openings, " + direction);
+        }
+        helper.assertTrue(PipePressure.isReinforced(state) && !PipePressure.isPipe(state)
+                && PipePressure.ratingFor(state) == HeatTuning.TANK_MAX_PRESSURE,
+                "it keeps the full pressure rating and never bursts");
+        helper.assertTrue(FluidPropagator.getPipe(helper.getLevel(), pos) != null, "it still carries fluid");
+        helper.assertTrue(helper.getLevel().getBlockEntity(pos) instanceof ReinforcedFluidPipeBlockEntity pipe
+                && pipe.getPressure() == 900.0D, "and keeps its pressure reading");
+
+        encased.onWrenched(state, new UseOnContext(helper.getLevel(), null, InteractionHand.MAIN_HAND,
+                ItemStack.EMPTY, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        BlockState wrenched = helper.getLevel().getBlockState(pos);
+        helper.assertTrue(wrenched.is(SplittheAtom.REINFORCED_FLUID_PIPE.get()),
+                "a wrench takes the casing off again, it reads " + wrenched);
         helper.succeed();
     }
 

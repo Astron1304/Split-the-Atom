@@ -1,0 +1,35 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "sta:item/3d/prussian_blue_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "sta:item/prussian_blue_icon"
+    },
+    "fixed": {
+      "parent": "sta:item/prussian_blue_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "sta:use": 0.3
+      },
+      "model": "sta:item/prussian_blue_open"
+    },
+    {
+      "predicate": {
+        "sta:use": 0.4
+      },
+      "model": "sta:item/prussian_blue_pill"
+    },
+    {
+      "predicate": {
+        "sta:use": 0.86
+      },
+      "model": "sta:item/prussian_blue_taken"
+    }
+  ]
+}

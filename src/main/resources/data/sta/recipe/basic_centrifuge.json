@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "IMI",
+    " X "
+  ],
+  "key": {
+    "B": {
+      "item": "create:basin"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "X": {
+      "item": "sta:steel_casing"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "sta:basic_centrifuge"
+  }
+}

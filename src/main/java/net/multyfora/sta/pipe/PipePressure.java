@@ -6,10 +6,13 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.multyfora.sta.condenser.CondenserBlockEntity;
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.SteamSink;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
 import com.simibubi.create.content.fluids.FluidPropagator;
@@ -47,6 +50,55 @@ public final class PipePressure {
     public static Reading nearest(Level level, BlockPos origin, int budget) {
         ReinforcedTankBlockEntity tank = nearestVessel(level, origin, budget);
         return tank == null ? Reading.NONE : new Reading(tank.getPressure(), tank.getTemperature(), true);
+    }
+
+    public static Reading nearestExhaust(Level level, BlockPos origin, int budget) {
+        SteamSink sink = nearestSink(level, origin, budget, true);
+        return sink == null ? Reading.NONE : new Reading(sink.getPressure(), sink.getTemperature(), true);
+    }
+
+    @Nullable
+    public static SteamSink sinkAt(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof ReinforcedTankBlockEntity tank) {
+            return tank.vessel();
+        }
+        if (level.getBlockEntity(pos) instanceof CondenserBlockEntity condenser) {
+            return condenser.controller();
+        }
+        return null;
+    }
+
+    @Nullable
+    public static SteamSink nearestSink(Level level, BlockPos origin, int budget, boolean throughClosedValves) {
+        if (!throughClosedValves && isClosedValve(level.getBlockState(origin))) {
+            return null;
+        }
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> frontier = new ArrayDeque<>();
+        frontier.add(origin.immutable());
+        visited.add(origin);
+
+        int scanned = 0;
+        while (!frontier.isEmpty() && scanned < budget) {
+            BlockPos current = frontier.removeFirst();
+            scanned++;
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbour = current.relative(direction);
+                if (!level.isLoaded(neighbour) || !visited.add(neighbour)) {
+                    continue;
+                }
+                SteamSink sink = sinkAt(level, neighbour);
+                if (sink != null && !(level.getBlockEntity(neighbour) instanceof CondenserBlockEntity condenser
+                        && condenser.isWaterboxFace(direction.getOpposite()))) {
+                    return sink;
+                }
+                if (carriesFluid(level, neighbour)
+                        && (throughClosedValves || !isClosedValve(level.getBlockState(neighbour)))) {
+                    frontier.addLast(neighbour.immutable());
+                }
+            }
+        }
+        return null;
     }
 
     @Nullable
@@ -175,6 +227,32 @@ public final class PipePressure {
         return found;
     }
 
+    @Nullable
+    public static <T> T findOnRuns(Level level, BlockPos port, Class<T> type, int budget) {
+        return findOnRuns(level, port, type, found -> true, budget);
+    }
+
+    @Nullable
+    public static <T> T findOnRuns(Level level, BlockPos port, Class<T> type, Predicate<T> wanted, int budget) {
+        for (Direction side : Direction.values()) {
+            BlockPos start = port.relative(side);
+            if (!carriesFluid(level, start)) {
+                continue;
+            }
+            for (BlockPos pipe : run(level, start, budget)) {
+                for (Direction direction : Direction.values()) {
+                    BlockPos neighbour = pipe.relative(direction);
+                    if (!neighbour.equals(port) && level.isLoaded(neighbour)
+                            && type.isInstance(level.getBlockEntity(neighbour))
+                            && wanted.test(type.cast(level.getBlockEntity(neighbour)))) {
+                        return type.cast(level.getBlockEntity(neighbour));
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     public static boolean carriesFluid(Level level, BlockPos pos) {
         return level.isLoaded(pos) && FluidPropagator.getPipe(level, pos) != null;
     }
@@ -208,7 +286,8 @@ public final class PipePressure {
     }
 
     public static boolean isReinforced(BlockState state) {
-        return state.getBlock() instanceof ReinforcedFluidPipeBlock;
+        return state.getBlock() instanceof ReinforcedFluidPipeBlock
+                || state.getBlock() instanceof EncasedReinforcedPipeBlock;
     }
 
     public static double ratingFor(BlockState state) {

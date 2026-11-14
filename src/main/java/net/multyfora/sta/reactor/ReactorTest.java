@@ -78,9 +78,9 @@ public class ReactorTest {
             var input = helper.getBlockState(CENTER.offset(-2, 2, 0));
             var output = helper.getBlockState(CENTER.offset(0, 1, 2));
             helper.assertTrue(input.getValue(SteelVatBlock.PORT) == SteelVatStructure.Port.INPUT
-                    && input.getValue(SteelVatBlock.AXIS) == Direction.Axis.X, "the west input should face along x");
+                    && input.getValue(SteelVatBlock.FACING) == Direction.WEST, "the west input should face west");
             helper.assertTrue(output.getValue(SteelVatBlock.PORT) == SteelVatStructure.Port.OUTPUT
-                    && output.getValue(SteelVatBlock.AXIS) == Direction.Axis.Z, "the south output should face along z");
+                    && output.getValue(SteelVatBlock.FACING) == Direction.SOUTH, "the south output should face south");
             helper.assertTrue(helper.getBlockState(CENTER.offset(-2, 3, 0)).getValue(SteelVatBlock.PORT)
                     == SteelVatStructure.Port.NONE, "a plain wall shows no hole");
 
@@ -185,9 +185,11 @@ public class ReactorTest {
         BlockPos vessel = pipe.south();
         helper.setBlock(pipe, SplittheAtom.REACTOR_HEAT_PIPE.get());
         helper.setBlock(vessel, SplittheAtom.REINFORCED_TANK.get());
+        helper.setBlock(vessel.above(), SplittheAtom.REINFORCED_TANK.get());
+        ReactorPlantTest.coldLeg(helper, CENTER);
         helper.runAfterDelay(5L, () -> {
             SteelVatBlockEntity vat = controller(helper);
-            vat.getTank().fill(new FluidStack(Fluids.WATER, 10000), FluidAction.EXECUTE);
+            vat.getTank().fill(new FluidStack(Fluids.WATER, full()), FluidAction.EXECUTE);
             vat.setTemperature(360.0D);
             ReinforcedTankBlockEntity tank = (ReinforcedTankBlockEntity) helper.getBlockEntity(vessel);
             tank.vesselInventory().fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
@@ -199,7 +201,10 @@ public class ReactorTest {
                 helper.assertTrue(tank.getTemperature() > HeatTuning.AMBIENT_TEMPERATURE + 5.0D,
                         "the vessel on the vat's heat pipe should be warmed, it reads "
                                 + celsius(tank.getTemperature()));
-                helper.assertTrue(vat.getTemperature() < passive - 3.0D,
+                double lost = (passive - vat.getTemperature()) * vat.getTank().getFluidAmount();
+                double gained = (tank.getTemperature() - HeatTuning.AMBIENT_TEMPERATURE)
+                        * tank.vesselInventory().getFluidAmount();
+                helper.assertTrue(lost > 0.5D * gained,
                         "and that heat should come out of the vat, which reads " + celsius(vat.getTemperature())
                                 + " against " + celsius(passive) + " from losses alone");
                 helper.succeed();

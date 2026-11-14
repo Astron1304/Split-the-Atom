@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "sta:steel_casing"
+    },
+    "F": {
+      "item": "sta:firing_set"
+    },
+    "I": {
+      "item": "sta:neutron_initiator"
+    },
+    "L": {
+      "item": "sta:explosive_lens"
+    },
+    "P": {
+      "item": "sta:uranium_pit"
+    },
+    "R": {
+      "item": "sta:reactor_glass_casing"
+    },
+    "X": {
+      "item": "create:sturdy_sheet"
+    }
+  },
+  "pattern": [
+    "XCLCX",
+    "CLRLC",
+    "LIPFL",
+    "CLRLC",
+    "XCLCX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:nuclear_bomb_small"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/cooling_tower",
+    "particle": "sta:block/cooling_tower",
+    "water": "minecraft:block/water_still"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        5,
+        13
+      ],
+      "to": [
+        3,
+        5,
+        16
+      ],
+      "name": "water",
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            13,
+            3,
+            16
+          ],
+          "texture": "#water",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

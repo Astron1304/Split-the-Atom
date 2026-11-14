@@ -1,0 +1,52 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        15,
+        0
+      ],
+      "to": [
+        9,
+        16,
+        16
+      ],
+      "name": "rib",
+      "faces": {
+        "up": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            4.1875,
+            8.25,
+            4.25
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            4.1875,
+            9.25,
+            4.25
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "sta:high_explosive"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "chance": 90.0,
+      "id": "sta:explosive_lens"
+    },
+    {
+      "chance": 10.0,
+      "id": "minecraft:gunpowder"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "create:brass_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "create:electron_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "sta:unfinished_warhead_part"
+  }
+}

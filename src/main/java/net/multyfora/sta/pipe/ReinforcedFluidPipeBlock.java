@@ -6,9 +6,12 @@ import com.mojang.serialization.MapCodec;
 
 import net.multyfora.sta.SplittheAtom;
 
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class ReinforcedFluidPipeBlock extends FluidPipeBlock {
 
@@ -22,6 +25,13 @@ public class ReinforcedFluidPipeBlock extends FluidPipeBlock {
     public ReinforcedFluidPipeBlock() {
         this(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.COPPER_BLOCK)
                 .noOcclusion());
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        if (tryRemoveBracket(context))
+            return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 
     @Override

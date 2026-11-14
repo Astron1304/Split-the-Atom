@@ -1,0 +1,87 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:precision_mechanism"
+  },
+  "loops": 4,
+  "results": [
+    {
+      "chance": 80.0,
+      "id": "sta:firing_set"
+    },
+    {
+      "chance": 12.0,
+      "id": "create:electron_tube"
+    },
+    {
+      "chance": 8.0,
+      "id": "create:precision_mechanism"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "create:electron_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "minecraft:redstone"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "create:polished_rose_quartz"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "sta:unfinished_warhead_part"
+  }
+}

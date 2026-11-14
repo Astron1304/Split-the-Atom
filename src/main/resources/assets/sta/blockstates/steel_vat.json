@@ -3,19 +3,35 @@
     "port=none": {
       "model": "sta:block/steel_vat"
     },
-    "port=input,axis=z": {
+    "port=input,facing=north": {
       "model": "sta:block/vat_fluid_input"
     },
-    "port=input,axis=x": {
+    "port=input,facing=east": {
       "model": "sta:block/vat_fluid_input",
       "y": 90
     },
-    "port=output,axis=z": {
+    "port=input,facing=south": {
+      "model": "sta:block/vat_fluid_input",
+      "y": 180
+    },
+    "port=input,facing=west": {
+      "model": "sta:block/vat_fluid_input",
+      "y": 270
+    },
+    "port=output,facing=north": {
       "model": "sta:block/vat_fluid_output"
     },
-    "port=output,axis=x": {
+    "port=output,facing=east": {
       "model": "sta:block/vat_fluid_output",
       "y": 90
+    },
+    "port=output,facing=south": {
+      "model": "sta:block/vat_fluid_output",
+      "y": 180
+    },
+    "port=output,facing=west": {
+      "model": "sta:block/vat_fluid_output",
+      "y": 270
     }
   }
 }

@@ -1,75 +1,291 @@
 {
   "variants": {
-    "top=true,bottom=true,shape=plain": {
+    "top=true,bottom=true,shape=plain,pane=none": {
       "model": "sta:block/reinforced_tank_single"
     },
-    "top=true,bottom=true,shape=window": {
+    "top=true,bottom=true,shape=plain,pane=low": {
+      "model": "sta:block/reinforced_tank_single"
+    },
+    "top=true,bottom=true,shape=plain,pane=high": {
+      "model": "sta:block/reinforced_tank_single"
+    },
+    "top=true,bottom=true,shape=plain,pane=span": {
+      "model": "sta:block/reinforced_tank_single"
+    },
+    "top=true,bottom=true,shape=window,pane=none": {
       "model": "sta:block/reinforced_tank_single_window"
     },
-    "top=true,bottom=true,shape=window_nw": {
+    "top=true,bottom=true,shape=window,pane=low": {
+      "model": "sta:block/reinforced_tank_single_window_low"
+    },
+    "top=true,bottom=true,shape=window,pane=high": {
+      "model": "sta:block/reinforced_tank_single_window_high"
+    },
+    "top=true,bottom=true,shape=window,pane=span": {
+      "model": "sta:block/reinforced_tank_single_window_span"
+    },
+    "top=true,bottom=true,shape=window_nw,pane=none": {
       "model": "sta:block/reinforced_tank_single_window_nw"
     },
-    "top=true,bottom=true,shape=window_sw": {
+    "top=true,bottom=true,shape=window_nw,pane=low": {
+      "model": "sta:block/reinforced_tank_single_window_nw"
+    },
+    "top=true,bottom=true,shape=window_nw,pane=high": {
+      "model": "sta:block/reinforced_tank_single_window_nw"
+    },
+    "top=true,bottom=true,shape=window_nw,pane=span": {
+      "model": "sta:block/reinforced_tank_single_window_nw"
+    },
+    "top=true,bottom=true,shape=window_sw,pane=none": {
       "model": "sta:block/reinforced_tank_single_window_sw"
     },
-    "top=true,bottom=true,shape=window_ne": {
+    "top=true,bottom=true,shape=window_sw,pane=low": {
+      "model": "sta:block/reinforced_tank_single_window_sw"
+    },
+    "top=true,bottom=true,shape=window_sw,pane=high": {
+      "model": "sta:block/reinforced_tank_single_window_sw"
+    },
+    "top=true,bottom=true,shape=window_sw,pane=span": {
+      "model": "sta:block/reinforced_tank_single_window_sw"
+    },
+    "top=true,bottom=true,shape=window_ne,pane=none": {
       "model": "sta:block/reinforced_tank_single_window_ne"
     },
-    "top=true,bottom=true,shape=window_se": {
+    "top=true,bottom=true,shape=window_ne,pane=low": {
+      "model": "sta:block/reinforced_tank_single_window_ne"
+    },
+    "top=true,bottom=true,shape=window_ne,pane=high": {
+      "model": "sta:block/reinforced_tank_single_window_ne"
+    },
+    "top=true,bottom=true,shape=window_ne,pane=span": {
+      "model": "sta:block/reinforced_tank_single_window_ne"
+    },
+    "top=true,bottom=true,shape=window_se,pane=none": {
       "model": "sta:block/reinforced_tank_single_window_se"
     },
-    "top=true,bottom=false,shape=plain": {
+    "top=true,bottom=true,shape=window_se,pane=low": {
+      "model": "sta:block/reinforced_tank_single_window_se"
+    },
+    "top=true,bottom=true,shape=window_se,pane=high": {
+      "model": "sta:block/reinforced_tank_single_window_se"
+    },
+    "top=true,bottom=true,shape=window_se,pane=span": {
+      "model": "sta:block/reinforced_tank_single_window_se"
+    },
+    "top=true,bottom=false,shape=plain,pane=none": {
       "model": "sta:block/reinforced_tank_top"
     },
-    "top=true,bottom=false,shape=window": {
+    "top=true,bottom=false,shape=plain,pane=low": {
+      "model": "sta:block/reinforced_tank_top"
+    },
+    "top=true,bottom=false,shape=plain,pane=high": {
+      "model": "sta:block/reinforced_tank_top"
+    },
+    "top=true,bottom=false,shape=plain,pane=span": {
+      "model": "sta:block/reinforced_tank_top"
+    },
+    "top=true,bottom=false,shape=window,pane=none": {
       "model": "sta:block/reinforced_tank_top_window"
     },
-    "top=true,bottom=false,shape=window_nw": {
+    "top=true,bottom=false,shape=window,pane=low": {
+      "model": "sta:block/reinforced_tank_top_window_low"
+    },
+    "top=true,bottom=false,shape=window,pane=high": {
+      "model": "sta:block/reinforced_tank_top_window_high"
+    },
+    "top=true,bottom=false,shape=window,pane=span": {
+      "model": "sta:block/reinforced_tank_top_window_span"
+    },
+    "top=true,bottom=false,shape=window_nw,pane=none": {
       "model": "sta:block/reinforced_tank_top_window_nw"
     },
-    "top=true,bottom=false,shape=window_sw": {
+    "top=true,bottom=false,shape=window_nw,pane=low": {
+      "model": "sta:block/reinforced_tank_top_window_nw"
+    },
+    "top=true,bottom=false,shape=window_nw,pane=high": {
+      "model": "sta:block/reinforced_tank_top_window_nw"
+    },
+    "top=true,bottom=false,shape=window_nw,pane=span": {
+      "model": "sta:block/reinforced_tank_top_window_nw"
+    },
+    "top=true,bottom=false,shape=window_sw,pane=none": {
       "model": "sta:block/reinforced_tank_top_window_sw"
     },
-    "top=true,bottom=false,shape=window_ne": {
+    "top=true,bottom=false,shape=window_sw,pane=low": {
+      "model": "sta:block/reinforced_tank_top_window_sw"
+    },
+    "top=true,bottom=false,shape=window_sw,pane=high": {
+      "model": "sta:block/reinforced_tank_top_window_sw"
+    },
+    "top=true,bottom=false,shape=window_sw,pane=span": {
+      "model": "sta:block/reinforced_tank_top_window_sw"
+    },
+    "top=true,bottom=false,shape=window_ne,pane=none": {
       "model": "sta:block/reinforced_tank_top_window_ne"
     },
-    "top=true,bottom=false,shape=window_se": {
+    "top=true,bottom=false,shape=window_ne,pane=low": {
+      "model": "sta:block/reinforced_tank_top_window_ne"
+    },
+    "top=true,bottom=false,shape=window_ne,pane=high": {
+      "model": "sta:block/reinforced_tank_top_window_ne"
+    },
+    "top=true,bottom=false,shape=window_ne,pane=span": {
+      "model": "sta:block/reinforced_tank_top_window_ne"
+    },
+    "top=true,bottom=false,shape=window_se,pane=none": {
       "model": "sta:block/reinforced_tank_top_window_se"
     },
-    "top=false,bottom=true,shape=plain": {
+    "top=true,bottom=false,shape=window_se,pane=low": {
+      "model": "sta:block/reinforced_tank_top_window_se"
+    },
+    "top=true,bottom=false,shape=window_se,pane=high": {
+      "model": "sta:block/reinforced_tank_top_window_se"
+    },
+    "top=true,bottom=false,shape=window_se,pane=span": {
+      "model": "sta:block/reinforced_tank_top_window_se"
+    },
+    "top=false,bottom=true,shape=plain,pane=none": {
       "model": "sta:block/reinforced_tank_bottom"
     },
-    "top=false,bottom=true,shape=window": {
+    "top=false,bottom=true,shape=plain,pane=low": {
+      "model": "sta:block/reinforced_tank_bottom"
+    },
+    "top=false,bottom=true,shape=plain,pane=high": {
+      "model": "sta:block/reinforced_tank_bottom"
+    },
+    "top=false,bottom=true,shape=plain,pane=span": {
+      "model": "sta:block/reinforced_tank_bottom"
+    },
+    "top=false,bottom=true,shape=window,pane=none": {
       "model": "sta:block/reinforced_tank_bottom_window"
     },
-    "top=false,bottom=true,shape=window_nw": {
+    "top=false,bottom=true,shape=window,pane=low": {
+      "model": "sta:block/reinforced_tank_bottom_window_low"
+    },
+    "top=false,bottom=true,shape=window,pane=high": {
+      "model": "sta:block/reinforced_tank_bottom_window_high"
+    },
+    "top=false,bottom=true,shape=window,pane=span": {
+      "model": "sta:block/reinforced_tank_bottom_window_span"
+    },
+    "top=false,bottom=true,shape=window_nw,pane=none": {
       "model": "sta:block/reinforced_tank_bottom_window_nw"
     },
-    "top=false,bottom=true,shape=window_sw": {
+    "top=false,bottom=true,shape=window_nw,pane=low": {
+      "model": "sta:block/reinforced_tank_bottom_window_nw"
+    },
+    "top=false,bottom=true,shape=window_nw,pane=high": {
+      "model": "sta:block/reinforced_tank_bottom_window_nw"
+    },
+    "top=false,bottom=true,shape=window_nw,pane=span": {
+      "model": "sta:block/reinforced_tank_bottom_window_nw"
+    },
+    "top=false,bottom=true,shape=window_sw,pane=none": {
       "model": "sta:block/reinforced_tank_bottom_window_sw"
     },
-    "top=false,bottom=true,shape=window_ne": {
+    "top=false,bottom=true,shape=window_sw,pane=low": {
+      "model": "sta:block/reinforced_tank_bottom_window_sw"
+    },
+    "top=false,bottom=true,shape=window_sw,pane=high": {
+      "model": "sta:block/reinforced_tank_bottom_window_sw"
+    },
+    "top=false,bottom=true,shape=window_sw,pane=span": {
+      "model": "sta:block/reinforced_tank_bottom_window_sw"
+    },
+    "top=false,bottom=true,shape=window_ne,pane=none": {
       "model": "sta:block/reinforced_tank_bottom_window_ne"
     },
-    "top=false,bottom=true,shape=window_se": {
+    "top=false,bottom=true,shape=window_ne,pane=low": {
+      "model": "sta:block/reinforced_tank_bottom_window_ne"
+    },
+    "top=false,bottom=true,shape=window_ne,pane=high": {
+      "model": "sta:block/reinforced_tank_bottom_window_ne"
+    },
+    "top=false,bottom=true,shape=window_ne,pane=span": {
+      "model": "sta:block/reinforced_tank_bottom_window_ne"
+    },
+    "top=false,bottom=true,shape=window_se,pane=none": {
       "model": "sta:block/reinforced_tank_bottom_window_se"
     },
-    "top=false,bottom=false,shape=plain": {
+    "top=false,bottom=true,shape=window_se,pane=low": {
+      "model": "sta:block/reinforced_tank_bottom_window_se"
+    },
+    "top=false,bottom=true,shape=window_se,pane=high": {
+      "model": "sta:block/reinforced_tank_bottom_window_se"
+    },
+    "top=false,bottom=true,shape=window_se,pane=span": {
+      "model": "sta:block/reinforced_tank_bottom_window_se"
+    },
+    "top=false,bottom=false,shape=plain,pane=none": {
       "model": "sta:block/reinforced_tank_middle"
     },
-    "top=false,bottom=false,shape=window": {
+    "top=false,bottom=false,shape=plain,pane=low": {
+      "model": "sta:block/reinforced_tank_middle"
+    },
+    "top=false,bottom=false,shape=plain,pane=high": {
+      "model": "sta:block/reinforced_tank_middle"
+    },
+    "top=false,bottom=false,shape=plain,pane=span": {
+      "model": "sta:block/reinforced_tank_middle"
+    },
+    "top=false,bottom=false,shape=window,pane=none": {
       "model": "sta:block/reinforced_tank_middle_window"
     },
-    "top=false,bottom=false,shape=window_nw": {
+    "top=false,bottom=false,shape=window,pane=low": {
+      "model": "sta:block/reinforced_tank_middle_window_low"
+    },
+    "top=false,bottom=false,shape=window,pane=high": {
+      "model": "sta:block/reinforced_tank_middle_window_high"
+    },
+    "top=false,bottom=false,shape=window,pane=span": {
+      "model": "sta:block/reinforced_tank_middle_window_span"
+    },
+    "top=false,bottom=false,shape=window_nw,pane=none": {
       "model": "sta:block/reinforced_tank_middle_window_nw"
     },
-    "top=false,bottom=false,shape=window_sw": {
+    "top=false,bottom=false,shape=window_nw,pane=low": {
+      "model": "sta:block/reinforced_tank_middle_window_nw"
+    },
+    "top=false,bottom=false,shape=window_nw,pane=high": {
+      "model": "sta:block/reinforced_tank_middle_window_nw"
+    },
+    "top=false,bottom=false,shape=window_nw,pane=span": {
+      "model": "sta:block/reinforced_tank_middle_window_nw"
+    },
+    "top=false,bottom=false,shape=window_sw,pane=none": {
       "model": "sta:block/reinforced_tank_middle_window_sw"
     },
-    "top=false,bottom=false,shape=window_ne": {
+    "top=false,bottom=false,shape=window_sw,pane=low": {
+      "model": "sta:block/reinforced_tank_middle_window_sw"
+    },
+    "top=false,bottom=false,shape=window_sw,pane=high": {
+      "model": "sta:block/reinforced_tank_middle_window_sw"
+    },
+    "top=false,bottom=false,shape=window_sw,pane=span": {
+      "model": "sta:block/reinforced_tank_middle_window_sw"
+    },
+    "top=false,bottom=false,shape=window_ne,pane=none": {
       "model": "sta:block/reinforced_tank_middle_window_ne"
     },
-    "top=false,bottom=false,shape=window_se": {
+    "top=false,bottom=false,shape=window_ne,pane=low": {
+      "model": "sta:block/reinforced_tank_middle_window_ne"
+    },
+    "top=false,bottom=false,shape=window_ne,pane=high": {
+      "model": "sta:block/reinforced_tank_middle_window_ne"
+    },
+    "top=false,bottom=false,shape=window_ne,pane=span": {
+      "model": "sta:block/reinforced_tank_middle_window_ne"
+    },
+    "top=false,bottom=false,shape=window_se,pane=none": {
+      "model": "sta:block/reinforced_tank_middle_window_se"
+    },
+    "top=false,bottom=false,shape=window_se,pane=low": {
+      "model": "sta:block/reinforced_tank_middle_window_se"
+    },
+    "top=false,bottom=false,shape=window_se,pane=high": {
+      "model": "sta:block/reinforced_tank_middle_window_se"
+    },
+    "top=false,bottom=false,shape=window_se,pane=span": {
       "model": "sta:block/reinforced_tank_middle_window_se"
     }
   }

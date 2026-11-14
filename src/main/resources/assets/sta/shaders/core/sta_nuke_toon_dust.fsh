@@ -22,6 +22,7 @@ const float SURFACE = 0.3;
 const float SKIRT_W = 3.6;
 const float SKIRT_TOP = 4.5;
 const float SKIRT_REACH = 230.0;
+const float BUBBLE = 8.0;
 
 vec3 worldAt(vec2 uv, float depth) {
     vec4 p = InvViewProj * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
@@ -169,7 +170,8 @@ void main() {
     vec3 ro = -Burst / Scale;
     bool back = Layer > 0.5;
     float split = -dot(ro.xz, rd.xz) / max(dot(rd.xz, rd.xz), 1e-8);
-    float lo = back ? max(split, 0.0) : 0.0;
+    float bubble = max(BUBBLE / Scale, 0.5);
+    float lo = back ? max(split, bubble) : bubble;
     float hi = back ? tMax : min(split, tMax);
 
     float best = 1e9;

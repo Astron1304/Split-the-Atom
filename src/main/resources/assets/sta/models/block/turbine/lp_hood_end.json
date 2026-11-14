@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine/lp_hood_end.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "textures": {
+    "end": "sta:block/turbine/lp_end",
+    "inner_end": "sta:block/turbine/inner",
+    "rib": "sta:block/turbine/rib",
+    "particle": "sta:block/turbine/shell"
+  }
+}

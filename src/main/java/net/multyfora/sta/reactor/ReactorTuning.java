@@ -22,6 +22,11 @@ public final class ReactorTuning {
 
     public static final double STEAM_GENERATOR_CONDUCTANCE = 200.0D;
 
+    public static final int PIPE_HOLDS = 125;
+    public static final int BUNDLE_HOLDS = 25;
+
+    public static final double COOLANT_FLOW_PER_RPM = 4.0D;
+
     public static final double HEAT_LOSS_PER_TICK = 0.00001D;
 
     public static final int PRESSURE_HOLD_TICKS = 60;

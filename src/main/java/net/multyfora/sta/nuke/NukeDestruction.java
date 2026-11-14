@@ -17,6 +17,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
@@ -238,7 +239,7 @@ final class NukeDestruction {
         BlockPos below = pos.below();
         boolean floor = !inCore(below.getX() + 0.5D, below.getY() + 0.5D, below.getZ() + 0.5D)
                 && level.isLoaded(below);
-        if (!floor && ejecta < maxEjecta && !state.getFluidState().isSource() && isSurface(pos)
+        if (!floor && ejecta < maxEjecta && state.getFluidState().isEmpty() && isSurface(pos)
                 && random.nextFloat() < 0.06F) {
             launch(pos, state);
         } else {
@@ -246,7 +247,7 @@ final class NukeDestruction {
         }
         if (floor) {
             BlockState under = level.getBlockState(below);
-            if (!under.isAir() && !indestructible(under, below)) {
+            if (!under.isAir() && under.getFluidState().isEmpty() && !indestructible(under, below)) {
                 set(below, lining(below));
             }
         }
@@ -265,13 +266,17 @@ final class NukeDestruction {
             return false;
         }
         double rho = Math.sqrt(dx * dx + dz * dz);
-        double edge = craterRadius * (1.0D + 0.1D * noise.noise(x * 0.07D, 11.3D, z * 0.07D));
+        double edge = craterEdge(x, z);
         if (rho >= edge) {
             return false;
         }
         double u = rho / edge;
         double depth = craterDepth * (1.0D - u * u) * (1.0D + 0.12D * u) * (1.0D + 0.18D * noise.noise(x * 0.16D, 3.7D, z * 0.16D));
         return y > groundY - depth && y < burst.y + vaporRadius;
+    }
+
+    private double craterEdge(double x, double z) {
+        return craterRadius * (1.0D + 0.1D * noise.noise(x * 0.07D, 11.3D, z * 0.07D));
     }
 
     private boolean isSurface(BlockPos pos) {
@@ -300,9 +305,7 @@ final class NukeDestruction {
         double u = craterRadius < 1.0D ? 0.0D : rho / craterRadius;
         float roll = random.nextFloat();
         if (u < 0.6D) {
-            if (roll < 0.22F) {
-                return Blocks.GREEN_STAINED_GLASS.defaultBlockState();
-            } else if (roll < 0.48F) {
+            if (roll < 0.48F) {
                 return Blocks.BLACKSTONE.defaultBlockState();
             } else if (roll < 0.64F) {
                 return Blocks.BASALT.defaultBlockState();
@@ -321,8 +324,6 @@ final class NukeDestruction {
             return Blocks.TUFF.defaultBlockState();
         } else if (roll < 0.82F) {
             return Blocks.BLACKSTONE.defaultBlockState();
-        } else if (roll < 0.9F) {
-            return Blocks.GREEN_STAINED_GLASS.defaultBlockState();
         }
         return Blocks.COBBLED_DEEPSLATE.defaultBlockState();
     }
@@ -337,15 +338,26 @@ final class NukeDestruction {
         int bottom = Math.max(level.getMinBuildHeight(), top - MAX_COLUMN_SCAN);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, top, z);
         boolean exposed = true;
+        boolean submerged = false;
+        boolean drained = craterRadius >= 1.0D
+                && Math.hypot(x + 0.5D - burst.x, z + 0.5D - burst.z) < craterEdge(x + 0.5D, z + 0.5D);
         for (; pos.getY() >= bottom; pos.move(0, -1, 0)) {
             visits++;
             BlockState state = level.getBlockState(pos);
             if (state.isAir()) {
                 continue;
             }
+            if (state.getBlock() instanceof LiquidBlock) {
+                if (drained) {
+                    set(pos.immutable(), AIR);
+                } else {
+                    submerged = true;
+                }
+                continue;
+            }
             if (isTerrain(state)) {
                 if (isTerrain(level.getBlockState(pos.below()))) {
-                    ground(pos.immutable(), state, exposed);
+                    ground(pos.immutable(), state, exposed, submerged);
                     break;
                 }
                 continue;
@@ -365,14 +377,14 @@ final class NukeDestruction {
         double jitter = 0.75D + 0.5D * random.nextDouble();
         if (state.is(BlockTags.LEAVES)) {
             if (distance < thermalRadius * 1.5D * jitter) {
-                set(pos, AIR);
+                set(pos, cleared(state));
                 return true;
             }
             return false;
         }
         if (state.is(Tags.Blocks.GLASS_BLOCKS) || state.is(Tags.Blocks.GLASS_PANES)) {
             if (distance < columnRadius * jitter) {
-                set(pos, AIR);
+                set(pos, cleared(state));
                 if (shatterSounds < SHATTER_SOUNDS_PER_TICK && random.nextFloat() < 0.08F) {
                     shatterSounds++;
                     level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.4F,
@@ -384,14 +396,14 @@ final class NukeDestruction {
         }
         if (state.canBeReplaced() || state.is(BlockTags.FLOWERS) || state.is(BlockTags.SAPLINGS)) {
             if (distance < thermalRadius * 1.25D * jitter) {
-                set(pos, AIR);
+                set(pos, cleared(state));
                 return true;
             }
             return false;
         }
         double pressure = NukeScale.overpressure(power, distance);
         if (state.getBlock().getExplosionResistance() < RESISTANCE_PER_PRESSURE * pressure * jitter) {
-            set(pos, AIR);
+            set(pos, cleared(state));
             return true;
         }
         if (exposed && distance < thermalRadius) {
@@ -400,9 +412,15 @@ final class NukeDestruction {
         return false;
     }
 
-    private void ground(BlockPos pos, BlockState state, boolean exposed) {
+    private void ground(BlockPos pos, BlockState state, boolean exposed, boolean submerged) {
         double distance = distance(pos);
         if (!exposed) {
+            return;
+        }
+        if (submerged) {
+            if (craterRadius >= 1.0D) {
+                heapRim(pos, distance);
+            }
             return;
         }
         if (scorched(pos, distance)) {
@@ -446,7 +464,8 @@ final class NukeDestruction {
         BlockPos.MutableBlockPos cursor = pos.mutable();
         for (int i = 0; i < layers; i++) {
             cursor.move(Direction.UP);
-            if (!level.getBlockState(cursor).isAir()) {
+            BlockState covered = level.getBlockState(cursor);
+            if (!covered.isAir() && !(covered.getBlock() instanceof LiquidBlock)) {
                 break;
             }
             float roll = random.nextFloat();
@@ -479,6 +498,10 @@ final class NukeDestruction {
         changes++;
     }
 
+    private static BlockState cleared(BlockState state) {
+        return state.getFluidState().createLegacyBlock();
+    }
+
     private static boolean indestructible(BlockState state, BlockPos pos) {
         return state.getBlock().getExplosionResistance() >= INDESTRUCTIBLE || state.is(Blocks.BEDROCK)
                 || state.is(BlockTags.WITHER_IMMUNE);
@@ -490,9 +513,9 @@ final class NukeDestruction {
                 || state.is(BlockTags.NYLIUM) || state.is(BlockTags.SNOW) || state.is(BlockTags.ICE)
                 || state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.SANDSTONE_BLOCKS)
                 || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.FARMLAND)
-                || state.is(Blocks.DIRT_PATH) || state.is(Blocks.BEDROCK) || !state.getFluidState().isEmpty()
+                || state.is(Blocks.DIRT_PATH) || state.is(Blocks.BEDROCK)
                 || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.OBSIDIAN)
-                || state.is(Blocks.GREEN_STAINED_GLASS) || state.is(Blocks.SMOOTH_BASALT)
+                || state.is(Blocks.SMOOTH_BASALT)
                 || state.is(Blocks.COBBLED_DEEPSLATE);
     }
 

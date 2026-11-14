@@ -13,6 +13,8 @@ version="${mod_version}"
 
 displayName="${mod_name}"
 
+enumExtensions="META-INF/enumextensions.json"
+
 description='''
 ${mod_name}
 '''
@@ -38,7 +40,7 @@ config="${mod_id}.mixins.json"
     modId="create"
     type="required"
     reason="Split the Atom is an addon for Create."
-    versionRange="[6.0.11,)"
+    versionRange="[6.0.10,)"
     ordering="AFTER"
     side="BOTH"
 

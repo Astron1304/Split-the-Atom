@@ -1,0 +1,33 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        11,
+        1,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "name": "plate",
+      "faces": {
+        "down": {
+          "uv": [
+            14.0,
+            1.0,
+            14.3125,
+            2.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

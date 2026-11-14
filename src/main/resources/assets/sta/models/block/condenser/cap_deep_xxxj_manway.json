@@ -1,0 +1,446 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        0,
+        0
+      ],
+      "to": [
+        11,
+        16,
+        16
+      ],
+      "name": "flange",
+      "faces": {
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            11.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            15.6875,
+            1.0,
+            15.8125,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            15.6875,
+            1.0,
+            15.8125,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            15.6875,
+            1.0,
+            15.8125,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            0.0,
+            12.0,
+            1.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        1
+      ],
+      "to": [
+        9,
+        15,
+        15
+      ],
+      "name": "barrel",
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            2.0,
+            1.125,
+            2.9375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            1.125,
+            2.0,
+            1.5,
+            2.9375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            5.375,
+            3.0,
+            5.75,
+            3.875
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cover",
+      "faces": {
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            11.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        3,
+        14,
+        14
+      ],
+      "name": "cover_plate",
+      "faces": {
+        "west": {
+          "uv": [
+            1.625,
+            3.0,
+            2.375,
+            3.875
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        14,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cover_flange",
+      "faces": {
+        "west": {
+          "uv": [
+            6.375,
+            3.875,
+            7.375,
+            4.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        14,
+        2
+      ],
+      "name": "cover_flange",
+      "faces": {
+        "west": {
+          "uv": [
+            6.875,
+            3.0,
+            7.0,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        14
+      ],
+      "to": [
+        3,
+        14,
+        16
+      ],
+      "name": "cover_flange",
+      "faces": {
+        "west": {
+          "uv": [
+            7.0,
+            3.0,
+            7.125,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        3
+      ],
+      "to": [
+        1,
+        9,
+        4
+      ],
+      "name": "cover_rib",
+      "faces": {
+        "west": {
+          "uv": [
+            7.1875,
+            4.1875,
+            7.25,
+            4.3125
+          ],
+          "texture": "#0",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0.125,
+            4.3125,
+            0.1875,
+            4.375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.1875,
+            4.3125,
+            0.25,
+            4.375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            7.0625,
+            4.1875,
+            7.125,
+            4.3125
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        12
+      ],
+      "to": [
+        1,
+        9,
+        13
+      ],
+      "name": "cover_rib",
+      "faces": {
+        "west": {
+          "uv": [
+            7.1875,
+            4.1875,
+            7.25,
+            4.3125
+          ],
+          "texture": "#0",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0.125,
+            4.3125,
+            0.1875,
+            4.375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.1875,
+            4.3125,
+            0.25,
+            4.375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            7.125,
+            4.1875,
+            7.1875,
+            4.3125
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        4,
+        4
+      ],
+      "to": [
+        1,
+        12,
+        12
+      ],
+      "name": "manway",
+      "faces": {
+        "west": {
+          "uv": [
+            15.25,
+            3.0,
+            15.75,
+            3.5
+          ],
+          "texture": "#0",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            15.75,
+            3.0,
+            15.8125,
+            3.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            15.8125,
+            3.0,
+            15.875,
+            3.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            15.875,
+            3.0,
+            15.9375,
+            3.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            15.9375,
+            3.0,
+            16.0,
+            3.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

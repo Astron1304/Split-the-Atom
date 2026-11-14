@@ -1,0 +1,62 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "sta:depleted_uranium_tamper"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "id": "sta:uranium_pit"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "sta:highly_enriched_uranium"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "sta:zirconium_ingot"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "sta:unfinished_warhead_part"
+  }
+}

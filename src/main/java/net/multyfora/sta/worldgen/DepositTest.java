@@ -20,26 +20,43 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 @GameTestHolder(SplittheAtom.MODID)
 public class DepositTest {
 
-    private static final ResourceKey<ConfiguredFeature<?, ?>> URANIUM_DEPOSIT = ResourceKey.create(
-            Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "uranium_deposit"));
+    private static final ResourceKey<ConfiguredFeature<?, ?>> URANIUM_DEPOSIT = deposit("uranium_deposit");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> FLUORITE_DEPOSIT = deposit("fluorite_deposit");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ZIRCONIUM_DEPOSIT = deposit("zirconium_deposit");
     private static final int SEEDS = 40;
     private static final int HALF = 7;
     private static final BlockPos CENTRE = new BlockPos(8, 9, 8);
 
     @GameTest(template = "empty16x32x16", timeoutTicks = 400)
     public static void uraniumDepositsHoldEightToTwentyBlocks(GameTestHelper helper) {
-        sizesStayInRange(helper, Blocks.STONE, SplittheAtom.URANIUM_ORE.get());
+        sizesStayInRange(helper, URANIUM_DEPOSIT, Blocks.STONE, SplittheAtom.URANIUM_ORE.get(), 8, 20);
     }
 
     @GameTest(template = "empty16x32x16", timeoutTicks = 400)
     public static void uraniumDepositsTurnDeepslateIntoDeepslateOre(GameTestHelper helper) {
-        sizesStayInRange(helper, Blocks.DEEPSLATE, SplittheAtom.DEEPSLATE_URANIUM_ORE.get());
+        sizesStayInRange(helper, URANIUM_DEPOSIT, Blocks.DEEPSLATE, SplittheAtom.DEEPSLATE_URANIUM_ORE.get(), 8, 20);
     }
 
-    private static void sizesStayInRange(GameTestHelper helper, Block rock, Block ore) {
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void fluoriteDepositsHoldSixToFourteenBlocks(GameTestHelper helper) {
+        sizesStayInRange(helper, FLUORITE_DEPOSIT, Blocks.STONE, SplittheAtom.FLUORITE_ORE.get(), 6, 14);
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void zirconiumDepositsHoldFourToTenBlocks(GameTestHelper helper) {
+        sizesStayInRange(helper, ZIRCONIUM_DEPOSIT, Blocks.STONE, SplittheAtom.ZIRCONIUM_ORE.get(), 4, 10);
+    }
+
+    private static ResourceKey<ConfiguredFeature<?, ?>> deposit(String name) {
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, name));
+    }
+
+    private static void sizesStayInRange(GameTestHelper helper, ResourceKey<ConfiguredFeature<?, ?>> key, Block rock,
+            Block ore, int min, int max) {
         ServerLevel level = helper.getLevel();
         ConfiguredFeature<?, ?> deposit = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
-                .getOrThrow(URANIUM_DEPOSIT);
+                .getOrThrow(key);
         int smallest = Integer.MAX_VALUE;
         int largest = 0;
         for (int seed = 0; seed < SEEDS; seed++) {
@@ -49,7 +66,7 @@ public class DepositTest {
             int count = count(helper, ore);
             smallest = Math.min(smallest, count);
             largest = Math.max(largest, count);
-            helper.assertTrue(count >= 8 && count <= 20, "seed " + seed + " grew " + count + " ore blocks");
+            helper.assertTrue(count >= min && count <= max, "seed " + seed + " grew " + count + " ore blocks");
         }
         helper.assertTrue(largest > smallest, "deposit sizes should vary, all were " + smallest);
         helper.succeed();

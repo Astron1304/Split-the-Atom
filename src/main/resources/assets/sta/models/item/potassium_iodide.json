@@ -1,0 +1,35 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "sta:item/3d/potassium_iodide_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "sta:item/potassium_iodide_icon"
+    },
+    "fixed": {
+      "parent": "sta:item/potassium_iodide_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "sta:use": 0.3
+      },
+      "model": "sta:item/potassium_iodide_open"
+    },
+    {
+      "predicate": {
+        "sta:use": 0.4
+      },
+      "model": "sta:item/potassium_iodide_pill"
+    },
+    {
+      "predicate": {
+        "sta:use": 0.86
+      },
+      "model": "sta:item/potassium_iodide_taken"
+    }
+  ]
+}

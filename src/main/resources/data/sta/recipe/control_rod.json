@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "Z",
+    "S",
+    "Z"
+  ],
+  "key": {
+    "Z": {
+      "item": "sta:zirconium_ingot"
+    },
+    "S": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "sta:control_rod"
+  }
+}

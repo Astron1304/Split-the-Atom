@@ -1,0 +1,300 @@
+{
+  "multipart": [
+    {
+      "apply": [
+        {
+          "model": "sta:block/cooling_tower/basin_floor_0"
+        },
+        {
+          "model": "sta:block/cooling_tower/basin_floor_1"
+        },
+        {
+          "model": "sta:block/cooling_tower/basin_floor_2"
+        },
+        {
+          "model": "sta:block/cooling_tower/basin_floor_3"
+        }
+      ]
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_north_xx"
+      },
+      "when": {
+        "north": "false",
+        "west": "false",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_north_xj"
+      },
+      "when": {
+        "north": "false",
+        "west": "false",
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_north_jx"
+      },
+      "when": {
+        "north": "false",
+        "west": "true",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_north_jj"
+      },
+      "when": {
+        "north": "false",
+        "west": "true",
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_south_xx"
+      },
+      "when": {
+        "south": "false",
+        "west": "false",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_south_xj"
+      },
+      "when": {
+        "south": "false",
+        "west": "false",
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_south_jx"
+      },
+      "when": {
+        "south": "false",
+        "west": "true",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_south_jj"
+      },
+      "when": {
+        "south": "false",
+        "west": "true",
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_west_xx"
+      },
+      "when": {
+        "west": "false",
+        "north": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_west_xj"
+      },
+      "when": {
+        "west": "false",
+        "north": "false",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_west_jx"
+      },
+      "when": {
+        "west": "false",
+        "north": "true",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_west_jj"
+      },
+      "when": {
+        "west": "false",
+        "north": "true",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_east_xx"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_east_xj"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_east_jx"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_wall_east_jj"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_corner_north_west"
+      },
+      "when": {
+        "north_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_corner_north_east"
+      },
+      "when": {
+        "north_east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_corner_south_west"
+      },
+      "when": {
+        "south_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_corner_south_east"
+      },
+      "when": {
+        "south_east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water"
+      },
+      "when": {
+        "filled": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_north"
+      },
+      "when": {
+        "filled": "true",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_south"
+      },
+      "when": {
+        "filled": "true",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_west"
+      },
+      "when": {
+        "filled": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_east"
+      },
+      "when": {
+        "filled": "true",
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_nw"
+      },
+      "when": {
+        "filled": "true",
+        "north": "true",
+        "west": "true",
+        "north_west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_ne"
+      },
+      "when": {
+        "filled": "true",
+        "north": "true",
+        "east": "true",
+        "north_east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_sw"
+      },
+      "when": {
+        "filled": "true",
+        "south": "true",
+        "west": "true",
+        "south_west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cooling_tower/basin_water_se"
+      },
+      "when": {
+        "filled": "true",
+        "south": "true",
+        "east": "true",
+        "south_east": "false"
+      }
+    }
+  ]
+}

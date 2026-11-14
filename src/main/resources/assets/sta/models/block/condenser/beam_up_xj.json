@@ -1,0 +1,62 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        11,
+        14,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "beam",
+      "faces": {
+        "south": {
+          "uv": [
+            4.8125,
+            4.1875,
+            5.125,
+            4.3125
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            5.125,
+            4.1875,
+            5.4375,
+            4.3125
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [
+            5.4375,
+            4.1875,
+            5.75,
+            4.3125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5.75,
+            4.1875,
+            6.0625,
+            4.3125
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

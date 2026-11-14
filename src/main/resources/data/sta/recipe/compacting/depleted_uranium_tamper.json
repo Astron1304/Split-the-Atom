@@ -1,0 +1,38 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "sta:nuclear_waste"
+    },
+    {
+      "item": "create:sturdy_sheet"
+    }
+  ],
+  "results": [
+    {
+      "id": "sta:depleted_uranium_tamper"
+    }
+  ]
+}
