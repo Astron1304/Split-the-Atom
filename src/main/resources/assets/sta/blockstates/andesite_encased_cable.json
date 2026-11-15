@@ -1,0 +1,175 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_flat",
+        "x": -90
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_flat",
+        "x": 90
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_flat",
+        "y": 180
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_flat"
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_flat",
+        "y": 90
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_flat",
+        "y": 270
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_bare",
+        "x": -90
+      },
+      "when": {
+        "down": "true",
+        "insulated": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_bare",
+        "x": 90
+      },
+      "when": {
+        "up": "true",
+        "insulated": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_bare",
+        "y": 180
+      },
+      "when": {
+        "north": "true",
+        "insulated": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_bare"
+      },
+      "when": {
+        "south": "true",
+        "insulated": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_bare",
+        "y": 90
+      },
+      "when": {
+        "west": "true",
+        "insulated": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_bare",
+        "y": 270
+      },
+      "when": {
+        "east": "true",
+        "insulated": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_insulated",
+        "x": -90
+      },
+      "when": {
+        "down": "true",
+        "insulated": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_insulated",
+        "x": 90
+      },
+      "when": {
+        "up": "true",
+        "insulated": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_insulated",
+        "y": 180
+      },
+      "when": {
+        "north": "true",
+        "insulated": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_insulated"
+      },
+      "when": {
+        "south": "true",
+        "insulated": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_insulated",
+        "y": 90
+      },
+      "when": {
+        "west": "true",
+        "insulated": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/encased_andesite_insulated",
+        "y": 270
+      },
+      "when": {
+        "east": "true",
+        "insulated": "true"
+      }
+    }
+  ]
+}

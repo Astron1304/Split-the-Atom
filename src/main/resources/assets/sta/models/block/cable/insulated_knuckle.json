@@ -1,0 +1,78 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/cable/cable",
+    "particle": "minecraft:block/dried_kelp_side"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "name": "knuckle",
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            0.0,
+            13.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            0.0,
+            13.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            0.0,
+            13.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            0.0,
+            13.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            0.0,
+            13.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            0.0,
+            13.5,
+            1.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

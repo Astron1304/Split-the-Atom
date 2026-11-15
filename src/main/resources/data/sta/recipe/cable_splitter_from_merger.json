@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sta:cable_merger"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:cable_splitter"
+  }
+}

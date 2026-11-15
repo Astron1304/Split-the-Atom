@@ -131,11 +131,9 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (armed()) {
             StaGoggles.stat(tooltip, "bomb_fuse", ChatFormatting.RED, "bomb_seconds",
                     StaGoggles.whole(Math.ceil(fuse / 20.0D)));
-            StaGoggles.note(tooltip, ChatFormatting.GREEN, "bomb_defuse_hint");
         } else {
             StaGoggles.stat(tooltip, "bomb_fuse", ChatFormatting.GREEN, "bomb_seconds",
                     StaGoggles.whole(tier.fuseTicks() / 20.0D));
-            StaGoggles.note(tooltip, ChatFormatting.GRAY, "bomb_arm_hint");
         }
         return true;
     }

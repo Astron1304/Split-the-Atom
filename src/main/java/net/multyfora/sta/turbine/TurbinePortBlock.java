@@ -45,10 +45,10 @@ public class TurbinePortBlock extends Block implements IBE<TurbinePortBlockEntit
         }
     }
 
-    private static final VoxelShape INLET_SHAPE = Shapes.or(box(0, 0, 0, 16, 2, 16), box(3, 2, 3, 13, 10, 13),
-            box(13, 3, 6, 16, 8, 10), box(3, 10, 3, 13, 16, 13));
-    private static final VoxelShape EXHAUST_SHAPE = Shapes.or(box(0, 14, 0, 16, 16, 16), box(1, 6, 1, 15, 14, 15),
-            box(3, 0, 3, 13, 6, 13));
+    private static final VoxelShape INLET_SHAPE = Shapes.or(box(2, 0, 2, 14, 2, 14), box(3, 2, 3, 13, 16, 13),
+            box(13, 2, 5, 16, 7, 11));
+    private static final VoxelShape EXHAUST_SHAPE = Shapes.or(box(2, 14, 2, 14, 16, 14), box(2, 10, 2, 14, 12, 14),
+            box(3, 0, 3, 13, 14, 13));
 
     private final Role role;
 

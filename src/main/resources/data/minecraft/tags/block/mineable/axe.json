@@ -3,6 +3,11 @@
   "values": [
     "sta:nuclear_bomb_stand_small",
     "sta:nuclear_bomb_stand_medium",
-    "sta:nuclear_bomb_stand_large"
+    "sta:nuclear_bomb_stand_large",
+    "sta:cable_splitter",
+    "sta:cable_merger",
+    "sta:andesite_encased_cable",
+    "sta:brass_encased_cable",
+    "sta:accumulator"
   ]
 }

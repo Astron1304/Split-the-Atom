@@ -84,6 +84,12 @@ public final class StaParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FALLOUT_ASH =
             PARTICLES.register("fallout_ash", () -> new SimpleParticleType(false));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ELECTRIC_ARC =
+            PARTICLES.register("electric_arc", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ELECTRIC_SPARK =
+            PARTICLES.register("electric_spark", () -> new SimpleParticleType(true));
+
     private StaParticles() {
     }
 }

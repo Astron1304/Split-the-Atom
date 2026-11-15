@@ -222,26 +222,15 @@ public class TurbineSteamChestBlockEntity extends SmartBlockEntity implements IH
             return false;
         }
         TurbineView v = view;
-        StaGoggles.header(tooltip, "turbine", size.hpStages(), size.lpStages());
-        StaGoggles.stat(tooltip, "turbine_vanes", size.vaned() < size.stages() ? ChatFormatting.GOLD : ChatFormatting.GRAY,
-                "turbine_vanes_of", size.vaned(), size.stages());
+        StaGoggles.header(tooltip, "turbine");
+        if (size.vaned() < size.stages()) {
+            StaGoggles.stat(tooltip, "turbine_vanes", ChatFormatting.GOLD, "turbine_vanes_of", size.vaned(),
+                    size.stages());
+        }
         StaGoggles.stat(tooltip, "turbine_output", ChatFormatting.AQUA, "turbine_output_of",
-                StaGoggles.whole(v.kilowatts()), StaGoggles.whole(v.kilowatts() * TurbineTuning.SU_PER_KW),
-                StaGoggles.whole(v.rpm()), StaGoggles.whole(size.ratedRpm()));
+                StaGoggles.whole(v.kilowatts() * TurbineTuning.SU_PER_KW), StaGoggles.whole(v.rpm()));
         StaGoggles.stat(tooltip, "turbine_inlet", StaGoggles.pressureColor(v.inletPressure(), HeatTuning.TANK_MAX_PRESSURE),
                 "turbine_state_of", StaGoggles.whole(v.inletPressure()), StaGoggles.celsius(v.inletKelvin()));
-        if (size.hpStages() > 0) {
-            StaGoggles.stat(tooltip, "turbine_hp", ChatFormatting.GRAY, "turbine_section_of",
-                    StaGoggles.whole(v.hpFlow()), StaGoggles.whole(v.hpKw()));
-        }
-        if (size.hpStages() > 0 && size.lpStages() > 0) {
-            StaGoggles.stat(tooltip, "turbine_crossover", ChatFormatting.GRAY, "turbine_crossover_of",
-                    StaGoggles.whole(v.crossoverPressure()), StaGoggles.percent(v.crossoverQuality()));
-        }
-        if (size.lpStages() > 0) {
-            StaGoggles.stat(tooltip, "turbine_lp", ChatFormatting.GRAY, "turbine_section_of",
-                    StaGoggles.whole(v.lpFlow()), StaGoggles.whole(v.lpKw()));
-        }
         StaGoggles.stat(tooltip, "turbine_exhaust", ChatFormatting.GRAY, "turbine_exhaust_of",
                 StaGoggles.number(v.hoodPressure()), StaGoggles.whole(v.exhausted()));
         String problem = v.problem();

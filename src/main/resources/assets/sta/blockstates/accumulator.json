@@ -1,0 +1,1146 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w1_0_0"
+      },
+      "when": {
+        "width": "1",
+        "x": "0",
+        "z": "0",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w1_0_0_b"
+      },
+      "when": {
+        "width": "1",
+        "x": "0",
+        "z": "0",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w1_0_0_t"
+      },
+      "when": {
+        "width": "1",
+        "x": "0",
+        "z": "0",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w1_0_0_t_b"
+      },
+      "when": {
+        "width": "1",
+        "x": "0",
+        "z": "0",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_0"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "0",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_0_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "0",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_0_t"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "0",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_0_t_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "0",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_1"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "1",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_1_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "1",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_1_t"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "1",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_0_1_t_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "0",
+        "z": "1",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_0"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "0",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_0_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "0",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_0_t"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "0",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_0_t_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "0",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_1"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "1",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_1_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "1",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_1_t"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "1",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w2_1_1_t_b"
+      },
+      "when": {
+        "width": "2",
+        "x": "1",
+        "z": "1",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_0"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "0",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_0_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "0",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_0_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "0",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_0_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "0",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_1"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "1",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_1_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "1",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_1_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "1",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_1_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "1",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_2"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "2",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_2_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "2",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_2_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "2",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_0_2_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "0",
+        "z": "2",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_0"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "0",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_0_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "0",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_0_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "0",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_0_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "0",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_1"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "1",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_1_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "1",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_1_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "1",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_1_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "1",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_2"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "2",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_2_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "2",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_2_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "2",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_1_2_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "1",
+        "z": "2",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_0"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "0",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_0_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "0",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_0_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "0",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_0_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "0",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_1"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "1",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_1_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "1",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_1_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "1",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_1_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "1",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_2"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "2",
+        "top": "false",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_2_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "2",
+        "top": "false",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_2_t"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "2",
+        "top": "true",
+        "bottom": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/w3_2_2_t_b"
+      },
+      "when": {
+        "width": "3",
+        "x": "2",
+        "z": "2",
+        "top": "true",
+        "bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_north_0"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "z": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_north_1"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "z": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_north_2"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "z": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_north_3"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "z": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_north_4"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "z": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_west_0"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "x": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_west_1"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "x": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_west_2"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "x": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_west_3"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "x": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_west_4"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "x": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_south_0"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "z": "0"
+              },
+              {
+                "width": "2",
+                "z": "1"
+              },
+              {
+                "width": "3",
+                "z": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_south_1"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "z": "0"
+              },
+              {
+                "width": "2",
+                "z": "1"
+              },
+              {
+                "width": "3",
+                "z": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_south_2"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "z": "0"
+              },
+              {
+                "width": "2",
+                "z": "1"
+              },
+              {
+                "width": "3",
+                "z": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_south_3"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "z": "0"
+              },
+              {
+                "width": "2",
+                "z": "1"
+              },
+              {
+                "width": "3",
+                "z": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_south_4"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "z": "0"
+              },
+              {
+                "width": "2",
+                "z": "1"
+              },
+              {
+                "width": "3",
+                "z": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_east_0"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "x": "0"
+              },
+              {
+                "width": "2",
+                "x": "1"
+              },
+              {
+                "width": "3",
+                "x": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_east_1"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "x": "0"
+              },
+              {
+                "width": "2",
+                "x": "1"
+              },
+              {
+                "width": "3",
+                "x": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_east_2"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "x": "0"
+              },
+              {
+                "width": "2",
+                "x": "1"
+              },
+              {
+                "width": "3",
+                "x": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_east_3"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "x": "0"
+              },
+              {
+                "width": "2",
+                "x": "1"
+              },
+              {
+                "width": "3",
+                "x": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/accumulator/gauge_east_4"
+      },
+      "when": {
+        "AND": [
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "x": "0"
+              },
+              {
+                "width": "2",
+                "x": "1"
+              },
+              {
+                "width": "3",
+                "x": "2"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -521,8 +521,9 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         } else {
             StaGoggles.stat(tooltip, "core", ChatFormatting.GRAY, "core_idle");
         }
-        StaGoggles.note(tooltip, vat.closed ? ChatFormatting.GREEN : ChatFormatting.GRAY,
-                vat.closed ? "vat_sealed" : "vat_open");
+        if (!vat.closed) {
+            StaGoggles.note(tooltip, ChatFormatting.GOLD, "vat_open");
+        }
         if (vat.loopVolume > 0) {
             boolean full = vat.loopWater >= vat.loopVolume;
             StaGoggles.stat(tooltip, "primary_loop", full ? ChatFormatting.GOLD : ChatFormatting.YELLOW,

@@ -1070,9 +1070,6 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
             };
             StaGoggles.note(tooltip, color, "steam_generator_" + loop.name().toLowerCase(java.util.Locale.ROOT));
         }
-        if (getHeaterColumns() > 0) {
-            StaGoggles.stat(tooltip, "heat_sources", ChatFormatting.GOLD, "count", getHeaterColumns());
-        }
         if (isBoiling()) {
             StaGoggles.note(tooltip, ChatFormatting.GOLD, "boiling");
         } else if (isCondensing()) {

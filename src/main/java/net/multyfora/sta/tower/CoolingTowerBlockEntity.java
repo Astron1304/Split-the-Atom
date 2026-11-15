@@ -397,10 +397,8 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
             } else if (fall == 0) {
                 StaGoggles.note(tooltip, ChatFormatting.RED, "cooling_tower_no_fall");
             }
-            StaGoggles.stat(tooltip, "cooling_tower_fall", ChatFormatting.GRAY, "count", fall);
             StaGoggles.stat(tooltip, "cooling_tower_spray", ChatFormatting.AQUA, "cooling_tower_range",
                     StaGoggles.number(flow), StaGoggles.celsius(inletKelvin), StaGoggles.celsius(outletKelvin));
-            StaGoggles.stat(tooltip, "cooling_tower_vapour", ChatFormatting.GRAY, "rate", StaGoggles.number(evaporation));
             if (!measured) {
                 StaGoggles.note(tooltip, ChatFormatting.DARK_GRAY, "cooling_tower_measuring");
             } else if (choked) {
@@ -408,8 +406,7 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
             } else {
                 StaGoggles.stat(tooltip, "cooling_tower_draft", draft >= 0.8D ? ChatFormatting.GREEN
                         : draft >= CoolingTowerTuning.DRAFT_POOR ? ChatFormatting.GOLD : ChatFormatting.RED,
-                        "cooling_tower_draft_value", StaGoggles.percent(draft), StaGoggles.whole(rise),
-                        StaGoggles.percent(upShare));
+                        "cooling_tower_draft_value", StaGoggles.percent(draft));
                 if (draft < CoolingTowerTuning.DRAFT_POOR) {
                     StaGoggles.note(tooltip, ChatFormatting.GRAY, "cooling_tower_spills");
                 }

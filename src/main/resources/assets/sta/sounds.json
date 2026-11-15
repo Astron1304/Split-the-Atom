@@ -238,5 +238,13 @@
     "sounds": [
       "sta:waste/rupture"
     ]
+  },
+  "block.cable.zap": {
+    "subtitle": "subtitles.sta.block.cable.zap",
+    "sounds": [
+      "sta:cable/zap1",
+      "sta:cable/zap2",
+      "sta:cable/zap3"
+    ]
   }
 }

@@ -1,0 +1,111 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sta:block/cable/insulated_arm_north"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/insulated_arm_south"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/insulated_arm_east"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/insulated_arm_west"
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/insulated_arm_up"
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/insulated_arm_down"
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/cable/insulated_knuckle"
+      },
+      "when": {
+        "OR": [
+          {
+            "north": "true",
+            "south": "false"
+          },
+          {
+            "south": "true",
+            "north": "false"
+          },
+          {
+            "east": "true",
+            "west": "false"
+          },
+          {
+            "west": "true",
+            "east": "false"
+          },
+          {
+            "up": "true",
+            "down": "false"
+          },
+          {
+            "down": "true",
+            "up": "false"
+          },
+          {
+            "north": "false",
+            "south": "false",
+            "east": "false",
+            "west": "false",
+            "up": "false",
+            "down": "false"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "west": "true",
+            "up": "true",
+            "down": "true"
+          }
+        ]
+      }
+    }
+  ]
+}

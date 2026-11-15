@@ -367,10 +367,6 @@ public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
         StaGoggles.stat(tooltip, "condenser_rate", ChatFormatting.AQUA, "condensing_of",
                 StaGoggles.whole(head.condensingRate), StaGoggles.whole(head.condenseRate()));
-        StaGoggles.stat(tooltip, "pressure", ChatFormatting.AQUA, "pressure_of", StaGoggles.whole(getPressure()),
-                StaGoggles.whole(CondenserTuning.BACKED_UP));
-        StaGoggles.stat(tooltip, "condenser_steam", ChatFormatting.GRAY, "amount_of", StaGoggles.whole(head.steam),
-                StaGoggles.whole(head.steamCapacity()));
         StaGoggles.stat(tooltip, "condenser_hotwell", ChatFormatting.BLUE, "amount_of", StaGoggles.whole(head.water),
                 StaGoggles.whole(head.hotwellCapacity()));
         StaGoggles.stat(tooltip, "condenser_coolant", ChatFormatting.AQUA, "condenser_coolant_flow",

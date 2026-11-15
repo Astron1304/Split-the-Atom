@@ -1,0 +1,39 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        7
+      ],
+      "to": [
+        1,
+        16,
+        9
+      ],
+      "name": "gauge",
+      "faces": {
+        "west": {
+          "uv": [
+            5.5,
+            4.0,
+            5.625,
+            5.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "shade": false
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -35,5 +35,7 @@ public final class StaParticleRegistration {
         event.registerSpecial(StaParticles.BURST.get(), new BurstParticle.Provider());
         event.registerSpecial(StaParticles.BURST_GLOW.get(), new BurstGlowParticle.Provider());
         event.registerSpecial(StaParticles.STEAM_JET.get(), new SteamJetParticle.Provider());
+        event.registerSpecial(StaParticles.ELECTRIC_ARC.get(), new ElectricArcParticle.Provider());
+        event.registerSpecial(StaParticles.ELECTRIC_SPARK.get(), new ElectricSparkParticle.Provider());
     }
 }

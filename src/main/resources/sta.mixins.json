@@ -10,7 +10,8 @@
     "RecipeApplierMixin",
     "CrushingWheelControllerMixin",
     "ContraptionMixin",
-    "ContraptionColliderMixin"
+    "ContraptionColliderMixin",
+    "KineticNetworkMixin"
   ],
   "client": [
     "ParticleRiseMixin",

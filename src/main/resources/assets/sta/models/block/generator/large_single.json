@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/generator/large_single.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "atlas": "sta:block/generator/large",
+    "particle": "sta:block/generator/particle"
+  }
+}

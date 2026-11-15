@@ -17,6 +17,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.multyfora.sta.cable.EncasedCableBlock;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -31,7 +33,8 @@ public class BlockLootTest {
             if (block == SplittheAtom.TURBINE_CASING.get() || block == SplittheAtom.TURBINE_STEAM_INLET.get()
                     || block == SplittheAtom.TURBINE_STEAM_CHEST.get() || block == SplittheAtom.TURBINE_EXHAUST_HOOD.get()
                     || block == SplittheAtom.TURBINE_STEAM_EXHAUST.get() || block == SplittheAtom.NUCLEAR_BOMB_PART.get()
-                    || block == SplittheAtom.ENCASED_REINFORCED_FLUID_PIPE.get() || uraniumOres().contains(block)) {
+                    || block == SplittheAtom.ENCASED_REINFORCED_FLUID_PIPE.get() || uraniumOres().contains(block)
+                    || block instanceof EncasedCableBlock) {
                 continue;
             }
             List<ItemStack> drops = drops(helper, block.defaultBlockState(), new ItemStack(Items.IRON_PICKAXE));

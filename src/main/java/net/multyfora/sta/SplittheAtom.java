@@ -1,6 +1,7 @@
 package net.multyfora.sta;
 
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
@@ -20,6 +21,16 @@ import net.multyfora.sta.bomb.NuclearBombPartBlock;
 import net.multyfora.sta.bomb.NuclearBombRenderer;
 import net.multyfora.sta.bomb.NuclearBombStandBlock;
 import net.multyfora.sta.bomb.NuclearBombTier;
+import net.multyfora.sta.accumulator.AccumulatorBlock;
+import net.multyfora.sta.accumulator.AccumulatorBlockEntity;
+import net.multyfora.sta.accumulator.AccumulatorItem;
+import net.multyfora.sta.cable.CableBlock;
+import net.multyfora.sta.cable.CableClient;
+import net.multyfora.sta.cable.CableConnectorBlock;
+import net.multyfora.sta.cable.CableConnectorBlockEntity;
+import net.multyfora.sta.cable.CableJunctionBlock;
+import net.multyfora.sta.cable.CableJunctionBlockEntity;
+import net.multyfora.sta.cable.EncasedCableBlock;
 import net.multyfora.sta.casing.SteelCasingClient;
 import net.multyfora.sta.turbine.TurbineCasingBlock;
 import net.multyfora.sta.turbine.TurbineClient;
@@ -39,11 +50,16 @@ import com.mojang.logging.LogUtils;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlock;
 import net.multyfora.sta.cherenkov.CherenkovClient;
 import net.multyfora.sta.nuke.NukeClient;
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlockEntity;
+import net.multyfora.sta.generator.GeneratorBlock;
+import net.multyfora.sta.generator.GeneratorBlockEntity;
+import net.multyfora.sta.generator.GeneratorClient;
+import net.multyfora.sta.generator.GeneratorItem;
 import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.fuel.EnrichmentShapedRecipe;
 import net.multyfora.sta.fuel.FuelRodBlock;
@@ -406,6 +422,74 @@ public class SplittheAtom {
                     .of(TurbinePortBlockEntity::new, TURBINE_STEAM_INLET.get(), TURBINE_STEAM_EXHAUST.get())
                     .build(null));
 
+    public static final DeferredBlock<GeneratorBlock> ELECTRIC_GENERATOR = BLOCKS.register(
+            "electric_generator", () -> new GeneratorBlock(turbineProperties()));
+
+    public static final DeferredItem<GeneratorItem> ELECTRIC_GENERATOR_ITEM = ITEMS.registerItem(
+            "electric_generator", properties -> new GeneratorItem(ELECTRIC_GENERATOR.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBlockEntity>> ELECTRIC_GENERATOR_ENTITY =
+            BLOCK_ENTITIES.register("electric_generator", () -> BlockEntityType.Builder
+                    .of(GeneratorBlockEntity::new, ELECTRIC_GENERATOR.get())
+                    .build(null));
+
+    public static final DeferredBlock<CableBlock> CABLE = BLOCKS.register("cable",
+            () -> new CableBlock(false, cableProperties()));
+
+    public static final DeferredBlock<CableBlock> INSULATED_CABLE = BLOCKS.register("insulated_cable",
+            () -> new CableBlock(true, cableProperties().mapColor(MapColor.COLOR_GREEN).sound(SoundType.WET_GRASS)));
+
+    public static final DeferredBlock<CableConnectorBlock> CABLE_CONNECTOR = BLOCKS.register("cable_connector",
+            () -> new CableConnectorBlock(cableProperties().mapColor(MapColor.TERRACOTTA_YELLOW)));
+
+    public static final DeferredBlock<CableJunctionBlock> CABLE_SPLITTER = BLOCKS.register("cable_splitter",
+            () -> new CableJunctionBlock(false, junctionProperties()));
+
+    public static final DeferredBlock<CableJunctionBlock> CABLE_MERGER = BLOCKS.register("cable_merger",
+            () -> new CableJunctionBlock(true, junctionProperties()));
+
+    public static final List<DeferredBlock<EncasedCableBlock>> ENCASED_CABLES = List.of(
+            encasedCable("andesite", AllBlocks.ANDESITE_CASING::get, SoundType.WOOD),
+            encasedCable("copper", AllBlocks.COPPER_CASING::get, SoundType.COPPER),
+            encasedCable("brass", AllBlocks.BRASS_CASING::get, SoundType.WOOD),
+            encasedCable("steel", () -> SplittheAtom.STEEL_CASING.get(), SoundType.COPPER));
+
+    public static final DeferredItem<BlockItem> CABLE_ITEM = ITEMS.registerSimpleBlockItem(CABLE);
+
+    public static final DeferredItem<BlockItem> INSULATED_CABLE_ITEM = ITEMS.registerSimpleBlockItem(INSULATED_CABLE);
+
+    public static final DeferredItem<BlockItem> CABLE_CONNECTOR_ITEM = ITEMS.registerSimpleBlockItem(CABLE_CONNECTOR);
+
+    public static final DeferredItem<BlockItem> CABLE_SPLITTER_ITEM = ITEMS.registerSimpleBlockItem(CABLE_SPLITTER);
+
+    public static final DeferredItem<BlockItem> CABLE_MERGER_ITEM = ITEMS.registerSimpleBlockItem(CABLE_MERGER);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CableConnectorBlockEntity>> CABLE_CONNECTOR_ENTITY =
+            BLOCK_ENTITIES.register("cable_connector", () -> BlockEntityType.Builder
+                    .<CableConnectorBlockEntity>of((pos, state) -> new CableConnectorBlockEntity(
+                            SplittheAtom.CABLE_CONNECTOR_ENTITY.get(), pos, state), CABLE_CONNECTOR.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CableJunctionBlockEntity>> CABLE_JUNCTION_ENTITY =
+            BLOCK_ENTITIES.register("cable_junction", () -> BlockEntityType.Builder
+                    .<CableJunctionBlockEntity>of((pos, state) -> new CableJunctionBlockEntity(
+                            SplittheAtom.CABLE_JUNCTION_ENTITY.get(), pos, state), CABLE_SPLITTER.get(),
+                            CABLE_MERGER.get())
+                    .build(null));
+
+    public static final DeferredBlock<AccumulatorBlock> ACCUMULATOR = BLOCKS.register("accumulator",
+            () -> new AccumulatorBlock(junctionProperties().strength(3.0F, 6.0F)
+                    .isRedstoneConductor((state, level, pos) -> false)));
+
+    public static final DeferredItem<AccumulatorItem> ACCUMULATOR_ITEM = ITEMS.registerItem("accumulator",
+            properties -> new AccumulatorItem(ACCUMULATOR.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AccumulatorBlockEntity>> ACCUMULATOR_ENTITY =
+            BLOCK_ENTITIES.register("accumulator", () -> BlockEntityType.Builder
+                    .<AccumulatorBlockEntity>of((pos, state) -> new AccumulatorBlockEntity(
+                            SplittheAtom.ACCUMULATOR_ENTITY.get(), pos, state), ACCUMULATOR.get())
+                    .build(null));
+
     public static final DeferredBlock<NuclearBombBlock> NUCLEAR_BOMB_SMALL = BLOCKS.register("nuclear_bomb_small",
             () -> new NuclearBombBlock(NuclearBombTier.SMALL, bombProperties()));
 
@@ -504,6 +588,13 @@ public class SplittheAtom {
                         output.accept(TURBINE_HP_STAGE_ITEM.get());
                         output.accept(TURBINE_LP_VANES_ITEM.get());
                         output.accept(TURBINE_LP_STAGE_ITEM.get());
+                        output.accept(ELECTRIC_GENERATOR_ITEM.get());
+                        output.accept(CABLE_ITEM.get());
+                        output.accept(INSULATED_CABLE_ITEM.get());
+                        output.accept(CABLE_CONNECTOR_ITEM.get());
+                        output.accept(CABLE_SPLITTER_ITEM.get());
+                        output.accept(CABLE_MERGER_ITEM.get());
+                        output.accept(ACCUMULATOR_ITEM.get());
                         output.accept(CONDENSER_ITEM.get());
                         output.accept(COOLING_TOWER_SPRAY_ITEM.get());
                         output.accept(COOLING_TOWER_BASIN_ITEM.get());
@@ -545,8 +636,9 @@ public class SplittheAtom {
             modEventBus.addListener(CondenserClient::registerBlockColors);
             modEventBus.addListener(CondenserClient::registerItemColors);
             modEventBus.addListener(PressuriserClient::onClientSetup);
+            modEventBus.addListener(GeneratorClient::onClientSetup);
+            modEventBus.addListener(CableClient::onClientSetup);
             modEventBus.addListener(SteelCasingClient::onClientSetup);
-            modEventBus.addListener(StaTooltips::onClientSetup);
             modEventBus.addListener(UraniumSolutionClientExtensions::onClientSetup);
             modEventBus.addListener(NuclearBombClient::onRegisterClientExtensions);
         }
@@ -573,6 +665,9 @@ public class SplittheAtom {
         modEventBus.addListener(CondenserBlockEntity::registerCapabilities);
         modEventBus.addListener(CoolingTowerBlockEntity::registerCapabilities);
         modEventBus.addListener(PressuriserBlock::registerCapabilities);
+        modEventBus.addListener(GeneratorBlockEntity::registerCapabilities);
+        modEventBus.addListener(CableConnectorBlockEntity::registerCapabilities);
+        modEventBus.addListener(AccumulatorBlockEntity::registerCapabilities);
 
         NeoForge.EVENT_BUS.addListener(StaCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(Enrichment::onTooltip);
@@ -599,6 +694,29 @@ public class SplittheAtom {
                 .isViewBlocking((state, level, pos) -> false);
     }
 
+    private static BlockBehaviour.Properties cableProperties() {
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK)
+                .strength(1.5F, 4.0F)
+                .noOcclusion()
+                .isValidSpawn(Blocks::never)
+                .isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false);
+    }
+
+    private static BlockBehaviour.Properties junctionProperties() {
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE)
+                .mapColor(MapColor.TERRACOTTA_BROWN)
+                .sound(SoundType.WOOD)
+                .noOcclusion();
+    }
+
+    private static DeferredBlock<EncasedCableBlock> encasedCable(String casing, Supplier<? extends Block> block,
+            SoundType sound) {
+        return BLOCKS.register(casing + "_encased_cable", () -> new EncasedCableBlock(block,
+                BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).sound(sound)));
+    }
+
     private static BlockBehaviour.Properties bombProperties() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
                 .strength(12.0F, 600.0F)
@@ -623,6 +741,7 @@ public class SplittheAtom {
         event.registerBlockEntityRenderer(FUEL_ROD_ENTITY.get(), FuelRodRenderer::new);
         TurbineClient.registerRenderers(event);
         PressuriserClient.registerRenderers(event);
+        GeneratorClient.registerRenderers(event);
         event.registerBlockEntityRenderer(NUCLEAR_BOMB_ENTITY.get(), NuclearBombRenderer::new);
     }
 
@@ -634,6 +753,7 @@ public class SplittheAtom {
         FuelRodRenderer.registerAdditionalModels(event);
         ReinforcedPipeModel.registerAdditionalModels(event);
         TurbineClient.registerAdditionalModels(event);
+        GeneratorClient.registerAdditionalModels(event);
         NuclearBombRenderer.registerAdditionalModels(event);
     }
 
