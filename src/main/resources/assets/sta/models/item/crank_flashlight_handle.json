@@ -1,0 +1,163 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"texture_size": [
+		32,
+		32
+	],
+	"textures": {
+		"0": "crank_flashlight",
+		"particle": "crank_flashlight"
+	},
+	"elements": [
+		{
+			"name": "crank",
+			"from": [
+				7.01,
+				1.77612,
+				6.94805
+			],
+			"to": [
+				8.99,
+				5.77612,
+				7.94805
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					5.62388,
+					7.18268
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						6,
+						1,
+						8
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0.5,
+						6,
+						0,
+						8
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						6,
+						1,
+						8
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0.5,
+						6,
+						0,
+						8
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						9,
+						4.5,
+						10,
+						5.5
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						7,
+						1,
+						8
+					],
+					"texture": "#0"
+				}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [
+				0,
+				2.25,
+				2.5
+			]
+		},
+		"thirdperson_lefthand": {
+			"translation": [
+				0,
+				2.25,
+				2.5
+			]
+		},
+		"firstperson_righthand": {
+			"translation": [
+				0,
+				2.75,
+				0
+			],
+			"scale": [
+				0.75,
+				0.75,
+				0.75
+			]
+		},
+		"firstperson_lefthand": {
+			"translation": [
+				0,
+				2.75,
+				0
+			],
+			"scale": [
+				0.75,
+				0.75,
+				0.75
+			]
+		},
+		"ground": {
+			"translation": [
+				0,
+				3.75,
+				0
+			],
+			"scale": [
+				0.75,
+				0.75,
+				0.75
+			]
+		},
+		"gui": {
+			"rotation": [
+				30,
+				-135,
+				0
+			],
+			"translation": [
+				0,
+				3.25,
+				0
+			]
+		},
+		"fixed": {
+			"translation": [
+				0,
+				4.25,
+				0
+			]
+		}
+	}
+}
