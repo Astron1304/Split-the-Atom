@@ -11,7 +11,7 @@
       "item": "create:basin"
     },
     "I": {
-      "item": "create:iron_sheet"
+      "item": "sta:steel_sheet"
     },
     "M": {
       "item": "create:precision_mechanism"

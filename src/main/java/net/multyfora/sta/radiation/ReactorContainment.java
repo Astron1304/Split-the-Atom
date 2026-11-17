@@ -25,8 +25,8 @@ public final class ReactorContainment {
                 }
                 BlockPos center = shape.center();
                 int layer = pos.getY() - center.getY();
-                return layer > 0 && layer < shape.height() && SteelVatStructure.isInterior(
-                        pos.getX() - center.getX(), pos.getZ() - center.getZ(), shape.radius());
+                return layer > 0 && layer < shape.height()
+                        && shape.isInterior(pos.getX() - center.getX(), pos.getZ() - center.getZ());
             }
         }
         return false;

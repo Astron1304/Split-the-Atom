@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -86,6 +88,8 @@ public enum NuclearBombTier implements StringRepresentable {
 
     private static final int ROTATIONS = 4;
 
+    public static final float FULL_YIELD_ENRICHMENT = 90.0F;
+
     private final String name;
     private final float power;
     private final int fuseTicks;
@@ -136,6 +140,10 @@ public enum NuclearBombTier implements StringRepresentable {
 
     public float power() {
         return power;
+    }
+
+    public float power(@Nullable Float enrichment) {
+        return enrichment == null ? power : power * Math.min(1.0F, enrichment / FULL_YIELD_ENRICHMENT);
     }
 
     public int fuseTicks() {

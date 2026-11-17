@@ -1,8 +1,10 @@
 package net.multyfora.sta.bomb;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.nuke.NukeEffects;
 
 import net.minecraft.core.BlockPos;
@@ -16,6 +18,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -156,6 +162,48 @@ public class NuclearBombTest {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void enrichmentSetsTheYield(GameTestHelper helper) {
+        NuclearBombTier tier = NuclearBombTier.LARGE;
+        helper.assertTrue(tier.power(NuclearBombTier.FULL_YIELD_ENRICHMENT) == tier.power(),
+                "weapons grade should give the full yield");
+        helper.assertTrue(tier.power(NuclearBombTier.FULL_YIELD_ENRICHMENT / 2.0F) == tier.power() / 2.0F,
+                "half the enrichment should give half the yield");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void theBombAveragesItsPellets(GameTestHelper helper) throws ClassNotFoundException {
+        Class.forName("com.simibubi.create.content.kinetics.deployer.BeltDeployerCallbacks");
+        Class.forName("com.simibubi.create.content.fluids.spout.FillingBySpout");
+        ShapedRecipe recipe = (ShapedRecipe) helper.getLevel().getRecipeManager()
+                .byKey(ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "mechanical_crafting/nuclear_bomb_large"))
+                .map(holder -> (CraftingRecipe) holder.value()).orElseThrow();
+        List<ItemStack> grid = new ArrayList<>();
+        for (Ingredient ingredient : recipe.getIngredients()) {
+            ItemStack stack = ingredient.isEmpty() ? ItemStack.EMPTY : ingredient.getItems()[0].copy();
+            if (stack.is(SplittheAtom.URANIUM_PIT.get())) {
+                tag(stack, 90.0F, 3);
+            } else if (stack.is(SplittheAtom.FUSION_SECONDARY.get())) {
+                tag(stack, 60.0F, 2);
+            } else if (stack.is(SplittheAtom.NUCLEAR_BOMB_MEDIUM_ITEM.get())) {
+                tag(stack, 30.0F, 6);
+            }
+            grid.add(stack);
+        }
+        CraftingInput input = CraftingInput.of(recipe.getWidth(), recipe.getHeight(), grid);
+        ItemStack bomb = recipe.assemble(input, helper.getLevel().registryAccess());
+        helper.assertTrue(Math.abs(Enrichment.get(bomb) - 60.0F) < 0.01F,
+                "expected the 60% pellet average, reading " + Enrichment.get(bomb));
+        helper.assertTrue(Enrichment.pellets(bomb) == 18, "expected 18 pellets, reading " + Enrichment.pellets(bomb));
+        helper.succeed();
+    }
+
+    private static void tag(ItemStack stack, float percent, int pellets) {
+        Enrichment.set(stack, percent);
+        stack.set(Enrichment.PELLETS.get(), pellets);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void aBombDropsItselfOnce(GameTestHelper helper) {
         BlockState state = bomb(SplittheAtom.NUCLEAR_BOMB_LARGE.get(), Direction.NORTH);
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(MASTER), null, null,
@@ -172,7 +220,7 @@ public class NuclearBombTest {
     public static void everyStepOfTheRecipeTreeLoaded(GameTestHelper helper) {
         var recipes = helper.getLevel().getRecipeManager();
         for (String id : List.of(
-                "compacting/highly_enriched_uranium", "compacting/depleted_uranium_tamper", "mixing/high_explosive",
+                "compacting/depleted_uranium_tamper", "mixing/high_explosive",
                 "sequenced_assembly/explosive_lens", "sequenced_assembly/neutron_initiator",
                 "sequenced_assembly/firing_set", "sequenced_assembly/uranium_pit",
                 "sequenced_assembly/fusion_secondary", "mechanical_crafting/nuclear_bomb_small",

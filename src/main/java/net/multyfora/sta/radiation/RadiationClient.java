@@ -52,6 +52,9 @@ public final class RadiationClient {
                     ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "needle"), RadiationClient::needle);
             ItemProperties.register(RadiationRegistry.DOSIMETER.get(),
                     ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "dose"), RadiationClient::doseLevel);
+            ItemProperties.register(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get(),
+                    ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "filled"),
+                    (stack, level, entity, seed) -> WasteDrumItem.contents(stack) > 0 ? 1.0F : 0.0F);
             for (Item treatment : new Item[] { RadiationRegistry.POTASSIUM_IODIDE.get(),
                     RadiationRegistry.PRUSSIAN_BLUE.get(), RadiationRegistry.ANTIEMETIC.get(),
                     RadiationRegistry.ANTIBIOTICS.get(), RadiationRegistry.MARROW_STIMULANT.get() }) {

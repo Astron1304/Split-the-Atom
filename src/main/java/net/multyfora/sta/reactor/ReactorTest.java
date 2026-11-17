@@ -5,6 +5,7 @@ import java.util.Locale;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.WaterPhysics;
+import net.multyfora.sta.nuke.NukeEffects;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.vat.SteelVatBlock;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
@@ -104,6 +105,7 @@ public class ReactorTest {
                 helper.assertTrue(vat.getCore().active(), "three covered rods should be running");
                 helper.assertTrue(vat.getTemperature() > HeatTuning.AMBIENT_TEMPERATURE + 0.5D,
                         "and warming the water, which reads " + celsius(vat.getTemperature()));
+                defuel(helper);
                 helper.succeed();
             });
         });
@@ -131,6 +133,7 @@ public class ReactorTest {
                 helper.assertTrue(Math.abs(power - ReactorTuning.ROD_POWER) < 1.0D,
                         "a third full covers exactly the bottom rod, expected " + ReactorTuning.ROD_POWER
                                 + " got " + power);
+                defuel(helper);
                 helper.succeed();
             });
         });
@@ -156,6 +159,105 @@ public class ReactorTest {
                                     + controller(helper).getCore().power());
                     helper.succeed();
                 });
+            });
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 300)
+    public static void aCoreWithNothingToStopItRunsAwayUntilARodGoesIn(GameTestHelper helper) {
+        build(helper, 1, 4);
+        fuelColumn(helper, 0, 0, 3);
+        helper.runAfterDelay(5L, () -> {
+            controller(helper).fillWithWater(1.0F);
+            helper.runAfterDelay(80L, () -> {
+                SteelVatBlockEntity vat = controller(helper);
+                helper.assertTrue(vat.getExcursion() > 0, "with every control rod out the core should run away");
+                helper.setBlock(CENTER.offset(1, 1, 0), SplittheAtom.CONTROL_ROD.get());
+                helper.runAfterDelay(30L, () -> {
+                    helper.assertTrue(controller(helper).getExcursion() == 0,
+                            "a control rod beside the fuel should stop it, still at "
+                                    + controller(helper).getExcursion());
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 1200)
+    public static void aRunawayCoreMeltsDownIntoANuclearBlast(GameTestHelper helper) {
+        build(helper, 1, 4);
+        fuelColumn(helper, 0, 0, 3);
+        int before = NukeEffects.active().size();
+        helper.runAfterDelay(5L, () -> controller(helper).fillWithWater(1.0F));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(NukeEffects.active().size() > before, "still running away");
+            float power = NukeEffects.active().stream().reduce((a, b) -> b).orElseThrow().power();
+            NukeEffects.clearAll(helper.getLevel().getServer());
+            float expected = ReactorTuning.meltdownYield(3.0D * ReactorTuning.ROD_POWER);
+            helper.assertTrue(Math.abs(power - expected) < 0.05F * expected,
+                    "the yield should follow the core's power, expected " + expected + " got " + power);
+            helper.assertBlockNotPresent(SplittheAtom.FUEL_ROD.get(), CENTER.offset(0, 1, 0));
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void fillSetsTheWaterToAFraction(GameTestHelper helper) {
+        build(helper, 1, 4);
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity vat = controller(helper);
+            vat.getTank().fill(new FluidStack(Fluids.LAVA, 2000), FluidAction.EXECUTE);
+            int half = vat.fillWithWater(0.5F);
+            helper.assertTrue(half == Math.round(full() * 0.5F) && vat.getTank().getFluid().is(Fluids.WATER),
+                    "half should swap the lava for " + Math.round(full() * 0.5F) + " mB of water, it holds " + half
+                            + " of " + vat.getTank().getFluid().getHoverName().getString());
+            int quarter = ((SteelVatBlockEntity) helper.getBlockEntity(CENTER.offset(2, 2, 0))).fillWithWater(0.25F);
+            helper.assertTrue(quarter == Math.round(full() * 0.25F),
+                    "a wall block should drain it to a quarter, it holds " + quarter);
+            helper.assertTrue(vat.fillWithWater(1.0F) == full() && vat.fillWithWater(0.0F) == 0,
+                    "full and empty should hit the ends exactly");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 200)
+    public static void glowCanBeForcedOffWhileTheCoreRuns(GameTestHelper helper) {
+        build(helper, 1, 4);
+        fuelColumn(helper, 0, 0, 3);
+        helper.runAfterDelay(5L, () -> {
+            controller(helper).fillWithWater(1.0F);
+            helper.runAfterDelay(30L, () -> {
+                SteelVatBlockEntity vat = controller(helper);
+                helper.assertTrue(vat.getGlow().active(), "a running core glows on its own");
+                vat.setGlowMode(SteelVatBlockEntity.GlowMode.OFF);
+                helper.runAfterDelay(30L, () -> {
+                    helper.assertTrue(!vat.getGlow().active() && vat.getCore().active(),
+                            "forced off, the glow goes out but the core keeps running");
+                    helper.assertTrue(vat.setGlowMode(SteelVatBlockEntity.GlowMode.AUTO).active(),
+                            "back on auto it follows the core again");
+                    defuel(helper);
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 200)
+    public static void glowCanBeForcedOnOverAShutDownCore(GameTestHelper helper) {
+        build(helper, 1, 4);
+        fuelColumn(helper, 0, 0, 1);
+        helper.setBlock(CENTER.offset(1, 1, 0), SplittheAtom.CONTROL_ROD.get());
+        helper.setBlock(CENTER.offset(-1, 1, 0), SplittheAtom.CONTROL_ROD.get());
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity vat = controller(helper);
+            helper.assertTrue(!vat.setGlowMode(SteelVatBlockEntity.GlowMode.ON).active(),
+                    "with no water over the fuel there is nothing to light");
+            vat.fillWithWater(1.0F);
+            helper.runAfterDelay(30L, () -> {
+                helper.assertTrue(!vat.getCore().active(), "the control rods keep the core shut down");
+                helper.assertTrue(vat.getGlow().active(), "but the forced glow lights once the fuel is under water");
+                vat.setGlowMode(SteelVatBlockEntity.GlowMode.AUTO);
+                helper.assertTrue(!vat.getGlow().active(), "and goes out again on auto");
+                helper.succeed();
             });
         });
     }
@@ -223,6 +325,12 @@ public class ReactorTest {
     private static void fuelColumn(GameTestHelper helper, int dx, int dz, int rods) {
         for (int y = 1; y <= rods; y++) {
             helper.setBlock(CENTER.offset(dx, y, dz), SplittheAtom.FUEL_ROD.get());
+        }
+    }
+
+    private static void defuel(GameTestHelper helper) {
+        for (int y = 1; y <= 3; y++) {
+            helper.setBlock(CENTER.offset(0, y, 0), Blocks.AIR);
         }
     }
 

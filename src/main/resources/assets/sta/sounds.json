@@ -246,5 +246,23 @@
       "sta:cable/zap2",
       "sta:cable/zap3"
     ]
+  },
+  "block.reactor.startup": {
+    "subtitle": "subtitles.sta.block.reactor.startup",
+    "sounds": [
+      {
+        "name": "sta:reactor/startup",
+        "stream": false
+      }
+    ]
+  },
+  "block.reactor.startup_rumble": {
+    "subtitle": "subtitles.sta.block.reactor.startup_rumble",
+    "sounds": [
+      {
+        "name": "sta:reactor/startup_rumble",
+        "stream": false
+      }
+    ]
   }
 }

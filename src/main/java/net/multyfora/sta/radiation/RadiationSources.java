@@ -78,7 +78,6 @@ public final class RadiationSources {
                 SourceSpec.of(1.2E-6D, RadiationType.GAMMA, 8.0D).dispersible(years));
         registerItem(SplittheAtom.FUEL_PELLET.get(), SourceSpec.of(1.5E-6D, RadiationType.GAMMA, 8.0D));
         registerItem(SplittheAtom.FUEL_ROD_ITEM.get(), SourceSpec.of(2.0E-5D, RadiationType.GAMMA, 12.0D));
-        registerItem(SplittheAtom.HIGHLY_ENRICHED_URANIUM.get(), SourceSpec.of(4.0E-6D, RadiationType.GAMMA, 8.0D));
         registerItem(SplittheAtom.DEPLETED_URANIUM_TAMPER.get(), SourceSpec.of(3.0E-5D, RadiationType.BETA, 3.0D));
         registerItem(SplittheAtom.URANIUM_PIT.get(), SourceSpec.of(2.0E-5D, RadiationType.GAMMA, 12.0D));
         registerItem(SplittheAtom.NEUTRON_INITIATOR.get(), SourceSpec.of(2.0E-4D, RadiationType.NEUTRON, 10.0D));
@@ -92,8 +91,6 @@ public final class RadiationSources {
         registerBlock(SplittheAtom.URANIUM_ORE.get(), ore);
         registerBlock(SplittheAtom.DEEPSLATE_URANIUM_ORE.get(), deepOre);
         registerBlock(SplittheAtom.FUEL_ROD.get(), SourceSpec.of(2.0E-5D, RadiationType.GAMMA, 12.0D));
-        registerBlock(SplittheAtom.NUCLEAR_WASTE_BLOCK.get(),
-                SourceSpec.of(0.02D, RadiationType.GAMMA, 32.0D).dispersible(30.0D * 365.0D));
         registerBlock(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), SourceSpec.of(5.0E-5D, RadiationType.GAMMA, 12.0D));
         registerBlock(SplittheAtom.NUCLEAR_BOMB_MEDIUM.get(), SourceSpec.of(1.0E-4D, RadiationType.GAMMA, 14.0D));
         registerBlock(SplittheAtom.NUCLEAR_BOMB_LARGE.get(), SourceSpec.of(1.5E-4D, RadiationType.GAMMA, 16.0D));
@@ -135,6 +132,11 @@ public final class RadiationSources {
             emission.add(RadiationType.GAMMA, CONTAMINATION_GAMMA * factor, CONTAMINATION_RANGE);
             emission.add(RadiationType.BETA, CONTAMINATION_BETA * factor, CONTAMINATION_RANGE);
         }
+        int drummed = WasteDrumItem.contents(stack);
+        if (drummed > 0) {
+            accumulate(new ItemStack(SplittheAtom.NUCLEAR_WASTE.get(), drummed * stack.getCount()), emission,
+                    multiplier * RadiationConfig.wasteDrumTransmission(), depth + 1, gameTime);
+        }
         if (depth >= MAX_DEPTH) {
             return;
         }
@@ -152,6 +154,10 @@ public final class RadiationSources {
                 accumulate(inner, emission, multiplier, depth + 1, gameTime);
             }
         }
+    }
+
+    public static void wasteDrum(WasteDrumBlockEntity drum, Emission emission, long gameTime) {
+        accumulate(drum.contents(), emission, RadiationConfig.wasteDrumTransmission(), 0, gameTime);
     }
 
     public static void fuelRod(FuelRodBlockEntity rod, Emission emission, long gameTime) {

@@ -1,0 +1,106 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/instrument/instruments",
+    "particle": "create:block/industrial_iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        12
+      ],
+      "to": [
+        13,
+        16,
+        16
+      ],
+      "name": "case",
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            5.25,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5.25,
+            0.0,
+            6.5,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            0.0,
+            7.0,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.0,
+            7.5,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            5.0,
+            4.75,
+            5.5
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            4.75,
+            5.0,
+            6.0,
+            5.5
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        13
+      ],
+      "to": [
+        11,
+        13,
+        13
+      ],
+      "name": "tube",
+      "faces": {
+        "north": {
+          "uv": [
+            1.25,
+            3.75,
+            2.0,
+            5.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -11,7 +11,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sta:nuclear_bomb_small"
+          "name": "sta:nuclear_bomb_small",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "sta:enrichment",
+                "sta:enrichment_pellets"
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1.0

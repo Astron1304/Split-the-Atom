@@ -5,6 +5,7 @@ import net.multyfora.sta.SplittheAtom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -43,6 +44,23 @@ public class FuelRodTest {
         placeRod(helper, BOTTOM.east());
         assertPart(helper, BOTTOM, FuelRodPart.SINGLE);
         assertPart(helper, BOTTOM.east(), FuelRodPart.SINGLE);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void rodsBurnUpOverTheirLife(GameTestHelper helper) {
+        placeRod(helper, BOTTOM);
+        FuelRodBlockEntity rod = (FuelRodBlockEntity) helper.getBlockEntity(BOTTOM);
+        rod.irradiate(1.0D, Burnup.LIFE_TICKS / 2L);
+        helper.assertTrue(Math.abs(rod.getBurnup() - 0.5F) < 1.0E-3F, "half a life should burn half, reading "
+                + rod.getBurnup());
+        rod.irradiate(Burnup.fuelLeft(rod.getBurnup()), Burnup.LIFE_TICKS / 2L);
+        helper.assertTrue(rod.getBurnup() == 1.0F, "a full life should deplete the rod, reading " + rod.getBurnup());
+        helper.assertTrue(Burnup.tint(1.0F) != Burnup.tint(0.0F), "a depleted rod should be darker");
+
+        ItemStack mined = new ItemStack(SplittheAtom.FUEL_ROD_ITEM.get());
+        mined.applyComponents(rod.collectComponents());
+        helper.assertTrue(Burnup.get(mined) == 1.0F, "a mined rod should keep its burnup");
         helper.succeed();
     }
 

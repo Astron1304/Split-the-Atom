@@ -12,7 +12,10 @@ import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.createmod.ponder.foundation.PonderIndex;
 import net.multyfora.sta.bomb.NuclearBombBlock;
+import net.multyfora.sta.ponder.PonderExport;
+import net.multyfora.sta.ponder.StaPonderPlugin;
 import net.multyfora.sta.bomb.NuclearBombBlockEntity;
 import net.multyfora.sta.bomb.NuclearBombClient;
 import net.multyfora.sta.bomb.NuclearBombFootprintBlock;
@@ -31,6 +34,9 @@ import net.multyfora.sta.cable.CableConnectorBlockEntity;
 import net.multyfora.sta.cable.CableJunctionBlock;
 import net.multyfora.sta.cable.CableJunctionBlockEntity;
 import net.multyfora.sta.cable.EncasedCableBlock;
+import net.multyfora.sta.cable.SteelCables;
+import net.multyfora.sta.compat.simulated.SteelCableClient;
+import net.multyfora.sta.compat.simulated.SteelCableItem;
 import net.multyfora.sta.casing.SteelCasingClient;
 import net.multyfora.sta.turbine.TurbineCasingBlock;
 import net.multyfora.sta.turbine.TurbineClient;
@@ -60,10 +66,12 @@ import net.multyfora.sta.generator.GeneratorBlock;
 import net.multyfora.sta.generator.GeneratorBlockEntity;
 import net.multyfora.sta.generator.GeneratorClient;
 import net.multyfora.sta.generator.GeneratorItem;
+import net.multyfora.sta.fuel.Burnup;
 import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.fuel.EnrichmentShapedRecipe;
 import net.multyfora.sta.fuel.FuelRodBlock;
 import net.multyfora.sta.fuel.FuelRodBlockEntity;
+import net.multyfora.sta.fuel.FuelRodClient;
 import net.multyfora.sta.fuel.FuelRodRenderer;
 import net.multyfora.sta.centrifuge.BasicCentrifugeRenderer;
 import net.multyfora.sta.condenser.CondenserBlock;
@@ -74,10 +82,14 @@ import net.multyfora.sta.tower.CoolingTowerBlockEntity;
 import net.multyfora.sta.tower.CoolingTowerClient;
 import net.multyfora.sta.tower.CoolingTowerDemo;
 import net.multyfora.sta.tower.CoolingTowerSprayBlock;
+import net.multyfora.sta.tower.SteamEmitterBlock;
+import net.multyfora.sta.tower.SteamEmitterBlockEntity;
 import net.multyfora.sta.tower.DraftSite;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.fluid.UraniumSolutionClientExtensions;
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.instrument.InstrumentClient;
+import net.multyfora.sta.instrument.Instruments;
 import net.multyfora.sta.heat.WaterHeat;
 import net.multyfora.sta.particle.StaParticleRegistration;
 import net.multyfora.sta.particle.StaParticles;
@@ -96,7 +108,9 @@ import net.multyfora.sta.radiation.RadiationClient;
 import net.multyfora.sta.radiation.RadiationConfig;
 import net.multyfora.sta.radiation.RadiationRegistry;
 import net.multyfora.sta.radiation.RadiationSources;
+import net.multyfora.sta.radiation.NuclearWasteItem;
 import net.multyfora.sta.radiation.WasteDrumBlock;
+import net.multyfora.sta.radiation.WasteDrumBlockEntity;
 import net.multyfora.sta.radiation.WasteDrumItem;
 import net.multyfora.sta.reactor.ControlRodBlock;
 import net.multyfora.sta.reactor.ControlRodGuideBlock;
@@ -226,6 +240,10 @@ public class SplittheAtom {
 
     public static final DeferredItem<Item> ZIRCONIUM_INGOT = ITEMS.registerSimpleItem("zirconium_ingot");
 
+    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
+
+    public static final DeferredItem<Item> STEEL_SHEET = ITEMS.registerSimpleItem("steel_sheet");
+
     public static final DeferredBlock<Block> URANIUM_ORE = BLOCKS.register("uranium_ore",
             () -> new DropExperienceBlock(UniformInt.of(2, 4), BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
 
@@ -256,11 +274,19 @@ public class SplittheAtom {
     public static final DeferredItem<DispersibleItem> URANIUM_OXIDE_POWDER = ITEMS.registerItem("uranium_oxide_powder",
             DispersibleItem::new);
 
-    public static final DeferredBlock<WasteDrumBlock> NUCLEAR_WASTE_BLOCK = BLOCKS.register("nuclear_waste",
+    public static final DeferredItem<NuclearWasteItem> NUCLEAR_WASTE = ITEMS.registerItem("nuclear_waste",
+            NuclearWasteItem::new);
+
+    public static final DeferredBlock<WasteDrumBlock> NUCLEAR_WASTE_DRUM = BLOCKS.register("nuclear_waste_drum",
             WasteDrumBlock::new);
 
-    public static final DeferredItem<WasteDrumItem> NUCLEAR_WASTE = ITEMS.register("nuclear_waste",
-            () -> new WasteDrumItem(NUCLEAR_WASTE_BLOCK.get(), new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<WasteDrumItem> NUCLEAR_WASTE_DRUM_ITEM = ITEMS.register("nuclear_waste_drum",
+            () -> new WasteDrumItem(NUCLEAR_WASTE_DRUM.get(), new Item.Properties().stacksTo(16)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WasteDrumBlockEntity>> NUCLEAR_WASTE_DRUM_ENTITY =
+            BLOCK_ENTITIES.register("nuclear_waste_drum", () -> BlockEntityType.Builder
+                    .of(WasteDrumBlockEntity::new, NUCLEAR_WASTE_DRUM.get())
+                    .build(null));
 
 
     public static final DeferredBlock<ReinforcedTankBlock> REINFORCED_TANK = BLOCKS.register(
@@ -339,6 +365,19 @@ public class SplittheAtom {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoolingTowerBlockEntity>> COOLING_TOWER_ENTITY =
             BLOCK_ENTITIES.register("cooling_tower", () -> BlockEntityType.Builder
                     .of(CoolingTowerBlockEntity::new, COOLING_TOWER_SPRAY.get(), COOLING_TOWER_BASIN.get())
+                    .build(null));
+
+    public static final DeferredBlock<SteamEmitterBlock> STEAM_EMITTER = BLOCKS.register(
+            "steam_emitter", () -> new SteamEmitterBlock(BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .noLootTable()
+                    .replaceable()
+                    .noOcclusion()
+                    .isValidSpawn(Blocks::never)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamEmitterBlockEntity>> STEAM_EMITTER_ENTITY =
+            BLOCK_ENTITIES.register("steam_emitter", () -> BlockEntityType.Builder
+                    .of(SteamEmitterBlockEntity::new, STEAM_EMITTER.get())
                     .build(null));
 
     public static final DeferredBlock<BasicCentrifugeBlock> BASIC_CENTRIFUGE = BLOCKS.register(
@@ -464,6 +503,12 @@ public class SplittheAtom {
 
     public static final DeferredItem<BlockItem> CABLE_MERGER_ITEM = ITEMS.registerSimpleBlockItem(CABLE_MERGER);
 
+    public static final DeferredItem<Item> STEEL_CABLE = SteelCables.LOADED
+            ? ITEMS.register("steel_cable", SteelCableItem::bare) : null;
+
+    public static final DeferredItem<Item> INSULATED_STEEL_CABLE = SteelCables.LOADED
+            ? ITEMS.register("insulated_steel_cable", SteelCableItem::insulated) : null;
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CableConnectorBlockEntity>> CABLE_CONNECTOR_ENTITY =
             BLOCK_ENTITIES.register("cable_connector", () -> BlockEntityType.Builder
                     .<CableConnectorBlockEntity>of((pos, state) -> new CableConnectorBlockEntity(
@@ -535,7 +580,6 @@ public class SplittheAtom {
                             NUCLEAR_BOMB_LARGE.get())
                     .build(null));
 
-    public static final DeferredItem<Item> HIGHLY_ENRICHED_URANIUM = ITEMS.registerSimpleItem("highly_enriched_uranium");
 
     public static final DeferredItem<Item> DEPLETED_URANIUM_TAMPER = ITEMS.registerSimpleItem("depleted_uranium_tamper");
 
@@ -573,12 +617,15 @@ public class SplittheAtom {
                         output.accept(URANIUM_OXIDE_POWDER.get());
                         output.accept(FUEL_PELLET.get());
                         output.accept(ZIRCONIUM_INGOT.get());
+                        output.accept(STEEL_INGOT.get());
+                        output.accept(STEEL_SHEET.get());
                         output.accept(FUEL_ROD_ITEM.get());
                         output.accept(CONTROL_ROD_ITEM.get());
                         output.accept(CONTROL_ROD_GUIDE_ITEM.get());
                         output.accept(REACTOR_HEAT_PIPE_ITEM.get());
                         output.accept(REACTOR_GLASS_CASING_ITEM.get());
                         output.accept(NUCLEAR_WASTE.get());
+                        output.accept(NUCLEAR_WASTE_DRUM_ITEM.get());
                         output.accept(REINFORCED_TANK_ITEM.get());
                         output.accept(PRESSURISER_ITEM.get());
                         output.accept(REINFORCED_FLUID_PIPE_ITEM.get());
@@ -594,13 +641,17 @@ public class SplittheAtom {
                         output.accept(CABLE_CONNECTOR_ITEM.get());
                         output.accept(CABLE_SPLITTER_ITEM.get());
                         output.accept(CABLE_MERGER_ITEM.get());
+                        if (STEEL_CABLE != null) {
+                            output.accept(STEEL_CABLE.get());
+                            output.accept(INSULATED_STEEL_CABLE.get());
+                        }
                         output.accept(ACCUMULATOR_ITEM.get());
+                        Instruments.addToTab(output);
                         output.accept(CONDENSER_ITEM.get());
                         output.accept(COOLING_TOWER_SPRAY_ITEM.get());
                         output.accept(COOLING_TOWER_BASIN_ITEM.get());
                         output.accept(BASIC_CENTRIFUGE_ITEM.get());
                         output.accept(STEEL_VAT_ITEM.get());
-                        output.accept(HIGHLY_ENRICHED_URANIUM.get());
                         output.accept(DEPLETED_URANIUM_TAMPER.get());
                         output.accept(HIGH_EXPLOSIVE.get());
                         output.accept(EXPLOSIVE_LENS.get());
@@ -635,14 +686,21 @@ public class SplittheAtom {
             modEventBus.addListener(CoolingTowerClient::registerBlockColors);
             modEventBus.addListener(CondenserClient::registerBlockColors);
             modEventBus.addListener(CondenserClient::registerItemColors);
+            modEventBus.addListener(FuelRodClient::registerBlockColors);
+            modEventBus.addListener(FuelRodClient::registerItemColors);
             modEventBus.addListener(PressuriserClient::onClientSetup);
             modEventBus.addListener(GeneratorClient::onClientSetup);
             modEventBus.addListener(CableClient::onClientSetup);
+            if (SteelCables.LOADED) {
+                SteelCableClient.init();
+            }
             modEventBus.addListener(SteelCasingClient::onClientSetup);
             modEventBus.addListener(UraniumSolutionClientExtensions::onClientSetup);
             modEventBus.addListener(NuclearBombClient::onRegisterClientExtensions);
+            PonderIndex.addPlugin(new StaPonderPlugin());
         }
 
+        Instruments.init();
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
@@ -655,12 +713,14 @@ public class SplittheAtom {
         StaParticles.PARTICLES.register(modEventBus);
         StaSounds.SOUNDS.register(modEventBus);
         Enrichment.DATA_COMPONENTS.register(modEventBus);
+        Burnup.DATA_COMPONENTS.register(modEventBus);
         EnrichmentShapedRecipe.RECIPE_SERIALIZERS.register(modEventBus);
         RadiationRegistry.register(modEventBus);
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
         modEventBus.addListener(TurbinePortBlockEntity::registerCapabilities);
         modEventBus.addListener(BasicCentrifugeBlockEntity::registerCapabilities);
+        modEventBus.addListener(WasteDrumBlockEntity::registerCapabilities);
         modEventBus.addListener(SteelVatBlockEntity::registerCapabilities);
         modEventBus.addListener(CondenserBlockEntity::registerCapabilities);
         modEventBus.addListener(CoolingTowerBlockEntity::registerCapabilities);
@@ -742,7 +802,11 @@ public class SplittheAtom {
         TurbineClient.registerRenderers(event);
         PressuriserClient.registerRenderers(event);
         GeneratorClient.registerRenderers(event);
+        if (SteelCables.LOADED) {
+            SteelCableClient.registerRenderers(event);
+        }
         event.registerBlockEntityRenderer(NUCLEAR_BOMB_ENTITY.get(), NuclearBombRenderer::new);
+        InstrumentClient.registerRenderers(event);
     }
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
@@ -755,6 +819,7 @@ public class SplittheAtom {
         TurbineClient.registerAdditionalModels(event);
         GeneratorClient.registerAdditionalModels(event);
         NuclearBombRenderer.registerAdditionalModels(event);
+        InstrumentClient.registerAdditionalModels(event);
     }
 
     private static void onModelBake(ModelEvent.ModifyBakingResult event) {
@@ -809,6 +874,7 @@ public class SplittheAtom {
             BigReactorPlantDemo.tick(level);
             CoolingTowerDemo.tick(level);
             if (level.dimension() == Level.OVERWORLD) {
+                PonderExport.tick(level);
                 BurstDemo.tick(level);
                 SteamDemo.tick(level);
             }

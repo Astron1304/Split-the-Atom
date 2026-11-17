@@ -12,9 +12,13 @@ public final class CentrifugeTuning {
 
     public static final double SEPARATION_FACTOR = 1.5D;
 
-    public static final float MAX_ENRICHMENT = 20.0F;
+    public static final float MAX_ENRICHMENT = 90.0F;
 
     public static final int FEED_PER_PASS = 2;
+
+    public static final int MIN_WASTE = 3;
+
+    public static final int MAX_WASTE = 15;
 
     private CentrifugeTuning() {
     }

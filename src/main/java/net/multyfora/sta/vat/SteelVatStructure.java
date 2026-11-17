@@ -30,7 +30,8 @@ public final class SteelVatStructure {
     public static final int MAX_HEIGHT = 32;
     public static final TagKey<Block> INTERNALS = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "vat_internals"));
-    private static final int MAX_MEMBERS = 2 * footprintCount(MAX_RADIUS) + (MAX_HEIGHT - 1) * wallCount(MAX_RADIUS);
+    private static final int MAX_MEMBERS = 2 * footprintCount(MAX_RADIUS, 0)
+            + (MAX_HEIGHT - 1) * wallCount(MAX_RADIUS, 0);
 
     private SteelVatStructure() {
     }
@@ -44,10 +45,10 @@ public final class SteelVatStructure {
         }
     }
 
-    public record Shape(BlockPos center, int radius, int height, boolean closed) {
+    public record Shape(BlockPos center, int radius, int bevel, int height, boolean closed) {
 
-        public Shape(BlockPos center, int radius, int height) {
-            this(center, radius, height, false);
+        public Shape(BlockPos center, int radius, int bevel, int height) {
+            this(center, radius, bevel, height, false);
         }
 
         public int layers() {
@@ -58,10 +59,22 @@ public final class SteelVatStructure {
             int dx = pos.getX() - center.getX();
             int dz = pos.getZ() - center.getZ();
             int layer = pos.getY() - center.getY();
-            if (layer < 0 || layer >= layers() || !inFootprint(dx, dz, radius)) {
+            if (layer < 0 || layer >= layers() || !inFootprint(dx, dz)) {
                 return false;
             }
-            return layer == 0 || layer == height || isWall(dx, dz, radius);
+            return layer == 0 || layer == height || isWall(dx, dz);
+        }
+
+        public boolean isInterior(int dx, int dz) {
+            return SteelVatStructure.isInterior(dx, dz, radius, bevel);
+        }
+
+        public boolean inFootprint(int dx, int dz) {
+            return SteelVatStructure.inFootprint(dx, dz, radius, bevel);
+        }
+
+        public boolean isWall(int dx, int dz) {
+            return SteelVatStructure.isWall(dx, dz, radius, bevel);
         }
 
         public int width() {
@@ -69,7 +82,7 @@ public final class SteelVatStructure {
         }
 
         public int interiorBlocks() {
-            return interiorCount(radius) * (height - 1);
+            return interiorCount(radius, bevel) * (height - 1);
         }
 
         public int outputLayer() {
@@ -116,30 +129,39 @@ public final class SteelVatStructure {
     }
 
     public static boolean isInterior(int dx, int dz, int radius) {
-        return Math.abs(dx) + Math.abs(dz) <= radius;
+        return isInterior(dx, dz, radius, radius);
     }
 
     public static boolean inFootprint(int dx, int dz, int radius) {
-        return Math.abs(dx) + Math.abs(dz) <= radius + 2 && Math.max(Math.abs(dx), Math.abs(dz)) <= radius + 1;
+        return inFootprint(dx, dz, radius, radius);
     }
 
     public static boolean isWall(int dx, int dz, int radius) {
-        return inFootprint(dx, dz, radius) && !isInterior(dx, dz, radius);
+        return isWall(dx, dz, radius, radius);
+    }
+
+    public static boolean isInterior(int dx, int dz, int radius, int bevel) {
+        return Math.max(Math.abs(dx), Math.abs(dz)) <= radius && Math.abs(dx) + Math.abs(dz) <= 2 * radius - bevel;
+    }
+
+    public static boolean inFootprint(int dx, int dz, int radius, int bevel) {
+        return Math.max(Math.abs(dx), Math.abs(dz)) <= radius + 1
+                && Math.abs(dx) + Math.abs(dz) <= 2 * radius + 2 - bevel;
+    }
+
+    public static boolean isWall(int dx, int dz, int radius, int bevel) {
+        return inFootprint(dx, dz, radius, bevel) && !isInterior(dx, dz, radius, bevel);
     }
 
     static boolean isFlatMiddle(int dx, int dz, int radius) {
         return dx == 0 && Math.abs(dz) == radius + 1 || dz == 0 && Math.abs(dx) == radius + 1;
     }
 
-    static int interiorCount(int radius) {
-        return 2 * radius * radius + 2 * radius + 1;
-    }
-
-    static int footprintCount(int radius) {
+    static int interiorCount(int radius, int bevel) {
         int count = 0;
-        for (int dx = -radius - 1; dx <= radius + 1; dx++) {
-            for (int dz = -radius - 1; dz <= radius + 1; dz++) {
-                if (inFootprint(dx, dz, radius)) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (isInterior(dx, dz, radius, bevel)) {
                     count++;
                 }
             }
@@ -147,8 +169,31 @@ public final class SteelVatStructure {
         return count;
     }
 
-    static int wallCount(int radius) {
-        return footprintCount(radius) - interiorCount(radius);
+    static int footprintCount(int radius, int bevel) {
+        int count = 0;
+        for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+            for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                if (inFootprint(dx, dz, radius, bevel)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    static int wallCount(int radius, int bevel) {
+        return footprintCount(radius, bevel) - interiorCount(radius, bevel);
+    }
+
+    private static int bevelOf(Set<BlockPos> cells, BlockPos center, int radius, int y) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int z = center.getZ() - radius - 1;
+        int reach = 0;
+        while (reach <= radius && cells.contains(cursor.set(center.getX() + reach + 1, y, z))
+                && cells.contains(cursor.set(center.getX() - reach - 1, y, z))) {
+            reach++;
+        }
+        return cells.contains(cursor.set(center.getX(), y, z)) && reach >= 1 ? radius + 1 - reach : -1;
     }
 
     public static boolean isVat(Level level, BlockPos pos) {
@@ -219,14 +264,18 @@ public final class SteelVatStructure {
             return null;
         }
         BlockPos center = new BlockPos(minX + radius + 1, minY, minZ + radius + 1);
+        int bevel = bevelOf(members, center, radius, minY);
+        if (bevel < 0) {
+            return null;
+        }
         MovingControlRods moving = MovingControlRods.within(level,
                 new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1));
         for (int top = Math.min(maxY, minY + MAX_HEIGHT); top >= minY + MIN_HEIGHT - 1; top--) {
-            Shape sealed = new Shape(center, radius, top - minY, true);
+            Shape sealed = new Shape(center, radius, bevel, top - minY, true);
             if (sealed.height() >= MIN_HEIGHT && fits(level, members, sealed, moving)) {
                 return sealed;
             }
-            Shape open = new Shape(center, radius, top - minY + 1, false);
+            Shape open = new Shape(center, radius, bevel, top - minY + 1, false);
             if (open.height() <= MAX_HEIGHT && fits(level, members, open, moving)) {
                 return open;
             }
@@ -243,12 +292,12 @@ public final class SteelVatStructure {
             boolean solid = y == center.getY() || y == lid;
             for (int dx = -radius - 1; dx <= radius + 1; dx++) {
                 for (int dz = -radius - 1; dz <= radius + 1; dz++) {
-                    if (!inFootprint(dx, dz, radius)) {
+                    if (!shape.inFootprint(dx, dz)) {
                         continue;
                     }
                     cursor.set(center.getX() + dx, y, center.getZ() + dz);
                     boolean member = members.contains(cursor);
-                    if (!isInterior(dx, dz, radius) || (solid && y == center.getY())) {
+                    if (!shape.isInterior(dx, dz) || (solid && y == center.getY())) {
                         if (!member) {
                             return false;
                         }
@@ -271,7 +320,7 @@ public final class SteelVatStructure {
     }
 
     static Layer layerAt(Level level, BlockPos pos) {
-        int limit = footprintCount(MAX_RADIUS);
+        int limit = footprintCount(MAX_RADIUS, 0);
         Set<BlockPos> cells = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         cells.add(pos.immutable());
@@ -304,21 +353,25 @@ public final class SteelVatStructure {
         }
 
         BlockPos center = new BlockPos(minX + radius + 1, pos.getY(), minZ + radius + 1);
-        boolean full = cells.size() == footprintCount(radius);
-        if (!full && cells.size() != wallCount(radius)) {
+        int bevel = bevelOf(cells, center, radius, pos.getY());
+        if (bevel < 0) {
+            return null;
+        }
+        boolean full = cells.size() == footprintCount(radius, bevel);
+        if (!full && cells.size() != wallCount(radius, bevel)) {
             return null;
         }
         for (BlockPos cell : cells) {
             int dx = cell.getX() - center.getX();
             int dz = cell.getZ() - center.getZ();
-            if (full ? !inFootprint(dx, dz, radius) : !isWall(dx, dz, radius)) {
+            if (full ? !inFootprint(dx, dz, radius, bevel) : !isWall(dx, dz, radius, bevel)) {
                 return null;
             }
         }
-        return new Layer(center, radius, full);
+        return new Layer(center, radius, bevel, full);
     }
 
-    record Layer(BlockPos center, int radius, boolean full) {
+    record Layer(BlockPos center, int radius, int bevel, boolean full) {
     }
 
     static SteelVatBlockEntity vatAt(Level level, BlockPos pos) {

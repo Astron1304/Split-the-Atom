@@ -13,6 +13,7 @@ import org.lwjgl.BufferUtils;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL33;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -69,6 +70,7 @@ public final class CherenkovRenderer {
     private static final double REACTOR_FLUX_FAR_REACH = 2.4D;
     private static final int REACTOR_LIGHT_INTERVAL = 20;
     private static final float NO_IGNITION = 1000.0F;
+    private static final float MAX_SHOWN_DENSITY = 1.0F;
 
     private record VesselShape(Vector3f min, Vector3f max, float surfaceY, boolean hasFluid, float outerRadius,
             float columnLength, float plumeHeight, AABB bounds) {
@@ -92,7 +94,7 @@ public final class CherenkovRenderer {
         };
     }
 
-    private record ReactorShape(int radius, int height, float surfaceY, boolean hasFluid, float coreBottom,
+    private record ReactorShape(int radius, int bevel, int height, float surfaceY, boolean hasFluid, float coreBottom,
             float coreTop, float plumeHeight, int texture, int lightTexture, Vector3f lightOrigin,
             Vector3f lightSize, AABB bounds) {
     }
@@ -164,8 +166,14 @@ public final class CherenkovRenderer {
     }
 
     public static void onRenderStage(RenderLevelStageEvent event) {
-        boolean copyStage = event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
-        if (!copyStage && event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+        RenderLevelStageEvent.Stage stage = event.getStage();
+        boolean copyStage = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
+        if (!copyStage && stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES
+                && stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            return;
+        }
+        boolean shaderPack = BurstRenderTypes.isExternalShaderPackActive();
+        if (!copyStage && (stage == RenderLevelStageEvent.Stage.AFTER_LEVEL) != shaderPack) {
             return;
         }
         if (CherenkovClient.isEmpty()) {
@@ -180,8 +188,7 @@ public final class CherenkovRenderer {
             CherenkovClient.clear();
             return;
         }
-        if (volumeShader == null || blurShader == null || compositeShader == null || depthShader == null
-                || BurstRenderTypes.isExternalShaderPackActive()) {
+        if (volumeShader == null || blurShader == null || compositeShader == null || depthShader == null) {
             return;
         }
         RenderTarget main = mc.getMainRenderTarget();
@@ -201,6 +208,11 @@ public final class CherenkovRenderer {
             return;
         }
         depthCopied = false;
+        if (shaderPack) {
+            for (int unit = 0; unit < 4; unit++) {
+                GL33.glBindSampler(unit, 0);
+            }
+        }
 
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double now = CherenkovClient.frameTime(level, partialTick);
@@ -319,7 +331,7 @@ public final class CherenkovRenderer {
         BlockPos lightOrigin = light.origin;
         AABB bounds = new AABB(lightOrigin.getX(), lightOrigin.getY(), lightOrigin.getZ(),
                 lightOrigin.getX() + light.sizeX, lightOrigin.getY() + light.sizeY, lightOrigin.getZ() + light.sizeZ);
-        return new ReactorShape(radius, height, surface, hasFluid, bottom, coreTop, plume, texture,
+        return new ReactorShape(radius, reactor.shape.bevel(), height, surface, hasFluid, bottom, coreTop, plume, texture,
                 reactor.lightTexture,
                 new Vector3f(lightOrigin.getX() - origin.getX() - 0.5F, lightOrigin.getY() - origin.getY() - 1.0F,
                         lightOrigin.getZ() - origin.getZ() - 0.5F),
@@ -371,13 +383,18 @@ public final class CherenkovRenderer {
                     double ox = column.dx() - dx;
                     double oz = column.dz() - dz;
                     double distance = Math.sqrt(ox * ox + oz * oz);
-                    flux += column.density() * (REACTOR_FLUX_NEAR * Math.exp(-distance / REACTOR_FLUX_NEAR_REACH)
-                            + (1.0D - REACTOR_FLUX_NEAR) * Math.exp(-distance / REACTOR_FLUX_FAR_REACH));
+                    flux = Math.max(flux, shownDensity(column) * (REACTOR_FLUX_NEAR
+                            * Math.exp(-distance / REACTOR_FLUX_NEAR_REACH)
+                            + (1.0D - REACTOR_FLUX_NEAR) * Math.exp(-distance / REACTOR_FLUX_FAR_REACH)));
                 }
                 grid[(dz + radius) * span + dx + radius] = (float) (1.0D - Math.exp(-0.5D * flux));
             }
         }
         return grid;
+    }
+
+    private static float shownDensity(ReactorCore.Column column) {
+        return Math.min(column.density(), MAX_SHOWN_DENSITY);
     }
 
     private static void upload(int texture, int width, int height, int internalFormat, int format, float[] texels) {
@@ -406,7 +423,7 @@ public final class CherenkovRenderer {
         }
         for (ReactorCore.Column column : reactor.core.columns()) {
             int index = ((column.dz() + radius) * span + column.dx() + radius) * 4;
-            texels[index + 1] = column.density();
+            texels[index + 1] = shownDensity(column);
             texels[index + 2] = column.bottom();
             texels[index + 3] = column.top();
         }
@@ -577,6 +594,7 @@ public final class CherenkovRenderer {
         volumeShader.safeGetUniform("ColumnLength").set(REACTOR_LIGHT_REACH);
         volumeShader.safeGetUniform("PlumeHeight").set(shape.plumeHeight());
         volumeShader.safeGetUniform("Radius").set(radius);
+        volumeShader.safeGetUniform("Bevel").set((float) shape.bevel());
         volumeShader.safeGetUniform("CoreSpan").set(shape.coreBottom(), shape.coreTop());
         volumeShader.safeGetUniform("Ignition").set(reactor.ignitedAt == Long.MIN_VALUE ? NO_IGNITION
                 : (float) Math.max(0.0D, (now - reactor.ignitedAt) / 20.0D));

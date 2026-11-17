@@ -51,6 +51,7 @@ public final class RadiationConfig {
     private static final ModConfigSpec.DoubleValue W_CONCRETE;
     private static final ModConfigSpec.DoubleValue W_METAL;
     private static final ModConfigSpec.DoubleValue CONTAINER_SHIELD;
+    private static final ModConfigSpec.DoubleValue WASTE_DRUM_SHIELD;
 
     private static final ModConfigSpec.DoubleValue ITEM_SCALE;
     private static final ModConfigSpec.DoubleValue BLOCK_SCALE;
@@ -152,6 +153,7 @@ public final class RadiationConfig {
                 .defineInRange("metalWeight", 2.2D, 0.0D, 10.0D);
         CONTAINER_SHIELD = b.comment("Share of radiation that passes through a shulker box carried in the inventory.")
                 .defineInRange("carriedContainerTransmission", 0.4D, 0.0D, 1.0D);
+        WASTE_DRUM_SHIELD = b.defineInRange("wasteDrumTransmission", 0.05D, 0.0D, 1.0D);
         b.pop();
 
         b.comment("Radioactive items, blocks and machines").push("sources");
@@ -408,6 +410,10 @@ public final class RadiationConfig {
 
     public static double containerTransmission() {
         return num(CONTAINER_SHIELD);
+    }
+
+    public static double wasteDrumTransmission() {
+        return num(WASTE_DRUM_SHIELD);
     }
 
     public static double itemScale() {

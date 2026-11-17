@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIS",
+    "I I",
+    "SIS"
+  ],
+  "key": {
+    "S": {
+      "item": "create:sturdy_sheet"
+    },
+    "I": {
+      "item": "sta:steel_sheet"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "sta:nuclear_waste_drum"
+  }
+}

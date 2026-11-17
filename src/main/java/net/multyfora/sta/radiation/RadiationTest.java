@@ -23,8 +23,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.List;
 import java.util.UUID;
@@ -953,16 +955,42 @@ public class RadiationTest {
         helper.succeed();
     }
 
+    private static WasteDrumBlockEntity drum(GameTestHelper helper, BlockPos pos, int waste) {
+        helper.setBlock(pos, SplittheAtom.NUCLEAR_WASTE_DRUM.get());
+        WasteDrumBlockEntity drum = (WasteDrumBlockEntity) helper.getBlockEntity(pos);
+        drum.setWaste(waste);
+        return drum;
+    }
+
+    private static ItemStack drumItem(int waste) {
+        ItemStack stack = new ItemStack(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get());
+        stack.set(DeviceComponents.WASTE_DRUM_FILL.get(), waste);
+        return stack;
+    }
+
     @GameTest(template = TEMPLATE, batch = "radiation40")
     public static void waste_aPlacedDrumRadiates(GameTestHelper helper) {
         ServerPlayer player = survivor(helper, new Vec3(8, 2, 8));
-        helper.setBlock(new BlockPos(10, 2, 8), SplittheAtom.NUCLEAR_WASTE_BLOCK.get());
+        WasteDrumBlockEntity drum = drum(helper, new BlockPos(10, 2, 8), 0);
+        SourceCache.clear();
+        double empty = RadiationExposure.measure(player).world;
+        drum.setWaste(64);
         SourceCache.clear();
         double near = RadiationExposure.measure(player).world;
-        helper.assertTrue(near > 1.0E-3D, "a waste drum two blocks away read only " + near);
+        helper.assertTrue(near - empty > 1.0E-3D, "a waste drum two blocks away read only " + near
+                + " over an empty one at " + empty);
+        helper.assertTrue(helper.getBlockState(new BlockPos(10, 2, 8)).getValue(WasteDrumBlock.FILLED),
+                "a drum with waste in it should look filled");
+        double sealed = RadiationSources.stack(drumItem(64), helper.getLevel().getGameTime()).total();
+        double loose = RadiationSources.stack(new ItemStack(SplittheAtom.NUCLEAR_WASTE.get(), 64),
+                helper.getLevel().getGameTime()).total();
+        helper.assertTrue(sealed > 0.0D && sealed < loose * 0.2D, "a drum should shield its waste: " + sealed
+                + " vs " + loose);
         helper.assertTrue(SplittheAtom.NUCLEAR_WASTE.get().getEntityLifespan(
                 new ItemStack(SplittheAtom.NUCLEAR_WASTE.get()), helper.getLevel()) == Integer.MAX_VALUE,
-                "a dropped drum must not despawn");
+                "dropped waste must not despawn");
+        helper.assertTrue(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get().getEntityLifespan(drumItem(5),
+                helper.getLevel()) == Integer.MAX_VALUE, "a dropped filled drum must not despawn");
         helper.succeed();
     }
 
@@ -972,7 +1000,14 @@ public class RadiationTest {
         FalloutSavedData data = FalloutSavedData.get(level);
         int before = data.plumes().size();
         Vec3 at = helper.absoluteVec(new Vec3(8.5, 2.2, 8.5));
-        ItemEntity drum = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(SplittheAtom.NUCLEAR_WASTE.get(), 2));
+        ItemEntity empty = new ItemEntity(level, at.x, at.y, at.z,
+                new ItemStack(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get()));
+        level.addFreshEntity(empty);
+        for (int i = 0; i < 10 && empty.isAlive(); i++) {
+            empty.hurt(level.damageSources().lava(), 4.0F);
+        }
+        helper.assertTrue(data.plumes().size() == before, "an empty drum has nothing to spill");
+        ItemEntity drum = new ItemEntity(level, at.x, at.y, at.z, drumItem(64));
         level.addFreshEntity(drum);
         for (int i = 0; i < 10 && drum.isAlive(); i++) {
             drum.hurt(level.damageSources().lava(), 4.0F);
@@ -991,14 +1026,15 @@ public class RadiationTest {
         FalloutSavedData data = FalloutSavedData.get(level);
         int before = data.plumes().size();
         BlockPos pos = new BlockPos(8, 2, 8);
-        helper.setBlock(pos, SplittheAtom.NUCLEAR_WASTE_BLOCK.get());
+        drum(helper, pos, 64);
         Vec3 at = helper.absoluteVec(new Vec3(8.5, 2.5, 8.5));
         level.explode(null, at.x, at.y, at.z, 2.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
-        helper.assertTrue(!helper.getBlockState(pos).is(SplittheAtom.NUCLEAR_WASTE_BLOCK.get()), "the drum survived");
+        helper.assertTrue(!helper.getBlockState(pos).is(SplittheAtom.NUCLEAR_WASTE_DRUM.get()), "the drum survived");
         helper.assertTrue(data.plumes().size() >= before + 1, "the blast spread nothing");
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(at, at)
                 .inflate(4.0D))) {
-            helper.assertTrue(!item.getItem().is(SplittheAtom.NUCLEAR_WASTE.get()), "a ruptured drum should not drop");
+            helper.assertTrue(!item.getItem().is(SplittheAtom.NUCLEAR_WASTE.get())
+                    && !item.getItem().is(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get()), "a ruptured drum should not drop");
         }
         tidy(helper);
         helper.succeed();
@@ -1011,16 +1047,55 @@ public class RadiationTest {
         int before = data.plumes().size();
         ServerPlayer player = survivor(helper, new Vec3(8, 2, 6));
         BlockPos pos = new BlockPos(8, 2, 8);
-        helper.setBlock(pos, SplittheAtom.NUCLEAR_WASTE_BLOCK.get());
+        WasteDrumBlockEntity drum = drum(helper, pos, 64);
         BlockPos absolute = helper.absolutePos(pos);
         var state = level.getBlockState(absolute);
-        state.getBlock().playerDestroy(level, player, absolute, state, null, ItemStack.EMPTY);
+        state.getBlock().playerDestroy(level, player, absolute, state, drum, ItemStack.EMPTY);
         helper.assertTrue(data.plumes().size() == before + 1, "smashing a drum by hand should spill it");
         ItemStack pick = new ItemStack(Items.IRON_PICKAXE);
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pick);
-        state.getBlock().playerDestroy(level, player, absolute, state, null, pick);
+        state.getBlock().playerDestroy(level, player, absolute, state, drum, pick);
         helper.assertTrue(data.plumes().size() == before + 1, "a pickaxe should lift the drum out intact");
         tidy(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = "radiation92")
+    public static void waste_aDrumHoldsMoreThanAChestOfWasteOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = new BlockPos(8, 2, 8);
+        WasteDrumBlockEntity drum = drum(helper, pos, 0);
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), null);
+        helper.assertTrue(handler != null, "the drum exposes no item handler");
+        ItemStack stone = new ItemStack(Items.COBBLESTONE, 64);
+        helper.assertTrue(handler.insertItem(0, stone, false).getCount() == 64, "a drum must refuse anything but waste");
+        helper.assertTrue(handler.insertItem(0, new ItemStack(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get()), false)
+                .getCount() == 1, "a drum must refuse other drums");
+        int chest = 27 * 64;
+        for (int i = 0; i < 40; i++) {
+            handler.insertItem(0, new ItemStack(SplittheAtom.NUCLEAR_WASTE.get(), 64), false);
+        }
+        helper.assertTrue(drum.waste() == WasteDrumBlockEntity.CAPACITY && drum.waste() > chest,
+                "a drum should fill to " + WasteDrumBlockEntity.CAPACITY + ", held " + drum.waste());
+        helper.assertTrue(handler.insertItem(0, new ItemStack(SplittheAtom.NUCLEAR_WASTE.get()), false).getCount() == 1,
+                "a full drum must refuse more");
+        ItemStack out = handler.extractItem(0, 100, false);
+        helper.assertTrue(out.is(SplittheAtom.NUCLEAR_WASTE.get()) && out.getCount() == 64,
+                "extraction should hand out one stack, got " + out);
+        drum.insert(64, false);
+        BlockPos absolute = helper.absolutePos(pos);
+        List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(absolute), level,
+                absolute, drum, null, new ItemStack(Items.IRON_PICKAXE));
+        helper.assertTrue(drops.size() == 1 && WasteDrumItem.contents(drops.get(0)) == WasteDrumBlockEntity.CAPACITY,
+                "a mined drum should keep its waste, dropped " + drops);
+        helper.assertTrue(drops.get(0).getMaxStackSize() == 1, "filled drums must not stack");
+        helper.assertTrue(new ItemStack(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get()).getMaxStackSize() == 16,
+                "empty drums should stack");
+        drum.setWaste(0);
+        List<ItemStack> empty = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(absolute), level,
+                absolute, drum, null, new ItemStack(Items.IRON_PICKAXE));
+        helper.assertTrue(empty.size() == 1 && WasteDrumItem.contents(empty.get(0)) == 0
+                && !helper.getBlockState(pos).getValue(WasteDrumBlock.FILLED), "an emptied drum should drop empty");
         helper.succeed();
     }
 

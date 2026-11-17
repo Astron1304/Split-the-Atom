@@ -8,6 +8,9 @@
   },
   "mixins": [
     "RecipeApplierMixin",
+    "BeltDeployerCallbacksMixin",
+    "FillingBySpoutMixin",
+    "MechanicalCraftingRecipeMixin",
     "CrushingWheelControllerMixin",
     "ContraptionMixin",
     "ContraptionColliderMixin",

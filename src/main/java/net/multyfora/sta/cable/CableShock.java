@@ -43,24 +43,32 @@ public final class CableShock {
     }
 
     public static void touch(ServerLevel level, BlockPos pos, BlockState state, Entity entity) {
-        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isSpectator()) {
-            return;
-        }
-        long now = level.getGameTime();
-        Long next = NEXT_TOUCH.get(entity);
-        if (next != null && now < next && next - now <= CableTuning.SHOCK_COOLDOWN) {
+        if (!(entity instanceof LivingEntity living) || !ready(level, living)) {
             return;
         }
         Vec3 contact = contact(level, pos, state, living);
         if (contact == null) {
             return;
         }
-        float power = power(level, pos, state);
+        strike(level, living, contact, power(level, pos, state));
+    }
+
+    public static boolean ready(ServerLevel level, LivingEntity living) {
+        if (!living.isAlive() || living.isSpectator()) {
+            return false;
+        }
+        long now = level.getGameTime();
+        Long next = NEXT_TOUCH.get(living);
+        return next == null || now >= next || next - now > CableTuning.SHOCK_COOLDOWN;
+    }
+
+    public static void strike(ServerLevel level, LivingEntity living, Vec3 contact, float power) {
+        long now = level.getGameTime();
         if (power < 0.0F) {
-            NEXT_TOUCH.put(entity, now + CableTuning.IDLE_COOLDOWN);
+            NEXT_TOUCH.put(living, now + CableTuning.IDLE_COOLDOWN);
             return;
         }
-        NEXT_TOUCH.put(entity, now + CableTuning.SHOCK_COOLDOWN);
+        NEXT_TOUCH.put(living, now + CableTuning.SHOCK_COOLDOWN);
         float damage = Math.min(CableTuning.SHOCK_MAX_DAMAGE, CableTuning.SHOCK_BASE_DAMAGE
                 + CableTuning.SHOCK_DAMAGE_PER_DECADE * (float) Math.log10(1.0D + power));
         if (living.hurt(damage(level), damage)) {

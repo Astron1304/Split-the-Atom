@@ -130,6 +130,8 @@ public class ReactorPlantTest {
         for (int y = 1; y <= 3; y++) {
             helper.setBlock(CENTER.offset(0, y, 0), SplittheAtom.FUEL_ROD.get());
         }
+        helper.setBlock(CENTER.offset(1, 3, 0), SplittheAtom.CONTROL_ROD.get());
+        double rods = 3.0D - ReactorTuning.CONTROL_ABSORPTION_SIDE;
         BlockPos hotLeg = CENTER.offset(0, 1, 3);
         BlockPos generator = hotLeg.south();
         helper.setBlock(hotLeg, SplittheAtom.REACTOR_HEAT_PIPE.get());
@@ -139,7 +141,7 @@ public class ReactorPlantTest {
 
         double kPa = 2000.0D;
         double settled = WaterPhysics.boilingPointKelvin(kPa)
-                + 3.0D * ReactorTuning.ROD_POWER / (ReactorTuning.STEAM_GENERATOR_CONDUCTANCE * 2.0D);
+                + rods * ReactorTuning.ROD_POWER / (ReactorTuning.STEAM_GENERATOR_CONDUCTANCE * 2.0D);
         long[] drawn = { 0L };
         long[] counting = { 0L };
         helper.onEachTick(() -> {
@@ -173,12 +175,12 @@ public class ReactorPlantTest {
         helper.runAfterDelay(900L, () -> {
             SteelVatBlockEntity vat = controller(helper);
             double rate = drawn[0] / (double) (counting[0] - 1);
-            double expected = 3.0D * ROD_STEAM;
+            double expected = rods * ROD_STEAM;
             helper.assertTrue(vat.getCore().active(), "the core should be running");
             helper.assertTrue(tankAt(helper, generator).isSteamGenerator(),
                     "the tank on the heat pipe should have been fitted with a tube bundle");
             helper.assertTrue(rate > expected * 0.75D && rate < expected * 1.25D,
-                    String.format(Locale.ROOT, "three rods should raise about %.0f mB of steam a tick, made %.1f "
+                    String.format(Locale.ROOT, "three rods, one damped, should raise about %.0f mB of steam a tick, made %.1f "
                             + "with the core at %s", expected, rate, celsius(vat.getTemperature())));
             helper.assertTrue(vat.getTank().getFluidAmount() + vat.getLoopWater() == full(),
                     "and the core's water only ever leaves it to fill its loop, it holds "
@@ -381,9 +383,12 @@ public class ReactorPlantTest {
                     "the coolant pump should drive the reactor water round, back cooler than it left: " + report);
             helper.assertTrue(inlet.steam().hoodPressure() < 15.0D,
                     "the condenser should hold the turbine's exhaust at a vacuum: " + report);
-            helper.assertTrue(vat.isSealed() && ControlRodGuideBlock.acceptsRod(helper.getLevel().getBlockState(
-                    origin.above(ReactorPlantDemo.VAT_LID))), "the lid should be sealed round an empty control "
-                            + "rod guide: " + report);
+            helper.assertTrue(vat.isSealed() && ControlRodGuideBlock.holdsRod(helper.getLevel().getBlockState(
+                    origin.above(ReactorPlantDemo.VAT_LID))), "the lid should be sealed round a control rod "
+                            + "guide with a rod through it: " + report);
+            helper.assertTrue(helper.getLevel().getBlockState(origin.above(ReactorPlantDemo.VAT_LID - 1)).getBlock()
+                    instanceof ControlRodBlock && vat.getExcursion() == 0,
+                    "its tip dipped into the top of the core so the core never runs away: " + report);
             helper.assertTrue(helper.getLevel().getBlockState(origin.above(ReactorPlantDemo.VAT_LID + 1)).getBlock()
                     instanceof ControlRodBlock && helper.getLevel().getBlockState(origin.above(
                             2 * ReactorPlantDemo.VAT_LID + 1)).is(AllBlocks.STICKY_MECHANICAL_PISTON.get()),

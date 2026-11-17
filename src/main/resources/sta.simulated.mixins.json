@@ -1,0 +1,22 @@
+{
+  "required": false,
+  "minVersion": "0.8.7",
+  "package": "net.multyfora.sta.compat.simulated.mixin",
+  "plugin": "net.multyfora.sta.compat.simulated.SimulatedMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "CableConnectorBlockEntityMixin",
+    "CableConnectorBlockMixin",
+    "RopeStrandHolderBehaviorMixin",
+    "RopeItemMixin"
+  ],
+  "client": [
+    "RopeStrandRendererMixin",
+    "RopeConnectorRendererMixin",
+    "RopeWinchRendererMixin",
+    "ClientRopeItemHandlerMixin"
+  ]
+}

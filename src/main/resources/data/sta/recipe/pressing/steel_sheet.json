@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "sta:steel_ingot"
+    }
+  ],
+  "results": [
+    {
+      "id": "sta:steel_sheet"
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import net.multyfora.sta.fuel.Enrichment;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -88,7 +90,8 @@ public class NuclearBombItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         if (!tier.isStand()) {
-            tooltip.add(Component.translatable("tooltip.sta.nuclear_bomb.yield", Math.round(tier.power()))
+            tooltip.add(Component.translatable("tooltip.sta.nuclear_bomb.yield",
+                    Math.round(tier.power(stack.get(Enrichment.ENRICHMENT.get()))))
                     .withStyle(ChatFormatting.GOLD));
         }
         tooltip.add(Component.translatable("tooltip.sta.nuclear_bomb.size", tier.length(), tier.height(), tier.width())

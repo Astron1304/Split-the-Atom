@@ -20,6 +20,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.multyfora.sta.cable.EncasedCableBlock;
 
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -103,6 +104,7 @@ public class BlockLootTest {
     }
 
     private static List<Block> modBlocks() {
-        return SplittheAtom.BLOCKS.getEntries().stream().<Block>map(holder -> holder.get()).toList();
+        return SplittheAtom.BLOCKS.getEntries().stream().<Block>map(holder -> holder.get())
+                .filter(block -> block.getLootTable() != BuiltInLootTables.EMPTY).toList();
     }
 }

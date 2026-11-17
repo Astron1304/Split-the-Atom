@@ -36,17 +36,17 @@
     "X": {
       "item": "create:sturdy_sheet"
     },
-    "Y": {
-      "item": "minecraft:nether_star"
+    "P": {
+      "item": "sta:uranium_pit"
     }
   },
   "pattern": [
     "XXBCCCBXX",
     "XBCLLLCBX",
     "BCLRURLCB",
-    "CLRFYFRLC",
+    "CLRFPFRLC",
     "CLUNMNULC",
-    "CLRFYFRLC",
+    "CLRFPFRLC",
     "BCLRIRLCB",
     "XBCLLLCBX",
     "XXBCGCBXX"

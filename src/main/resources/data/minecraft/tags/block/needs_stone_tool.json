@@ -26,7 +26,7 @@
     "sta:turbine_steam_exhaust",
     "sta:turbine_hp_vanes",
     "sta:turbine_lp_vanes",
-    "sta:nuclear_waste",
+    "sta:nuclear_waste_drum",
     "sta:electric_generator",
     "sta:cable",
     "sta:insulated_cable",
@@ -37,6 +37,12 @@
     "sta:copper_encased_cable",
     "sta:brass_encased_cable",
     "sta:steel_encased_cable",
-    "sta:accumulator"
+    "sta:accumulator",
+    "sta:system_link",
+    "sta:readout_screen",
+    "sta:analogue_gauge",
+    "sta:level_meter",
+    "sta:warning_light",
+    "sta:annunciator_panel"
   ]
 }

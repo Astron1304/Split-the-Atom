@@ -52,12 +52,13 @@ public class SteelVatItem extends BlockItem {
             return;
         }
         BlockPos ringCenter = base.center().above(base.height());
-        if (pos.getY() != ringCenter.getY() || !onRing(pos, ringCenter, base.radius())) {
+        if (pos.getY() != ringCenter.getY()
+                || !base.isWall(pos.getX() - ringCenter.getX(), pos.getZ() - ringCenter.getZ())) {
             return;
         }
 
         List<BlockPos> missing = new ArrayList<>();
-        for (BlockPos target : ring(ringCenter, base.radius())) {
+        for (BlockPos target : ring(ringCenter, base)) {
             BlockState state = level.getBlockState(target);
             if (SteelVatStructure.isVat(level, target)) {
                 continue;
@@ -97,23 +98,20 @@ public class SteelVatItem extends BlockItem {
             }
             BlockPos wallBelow = layer.center().offset(-layer.radius() - 1, -1, 0);
             layer = SteelVatStructure.isVat(level, wallBelow) ? SteelVatStructure.layerAt(level, wallBelow) : null;
-            if (layer == null || layer.radius() != top.radius()
+            if (layer == null || layer.radius() != top.radius() || layer.bevel() != top.bevel()
                     || layer.center().getX() != top.center().getX() || layer.center().getZ() != top.center().getZ()) {
                 return null;
             }
         }
-        return new SteelVatStructure.Shape(layer.center(), top.radius(), height);
+        return new SteelVatStructure.Shape(layer.center(), top.radius(), top.bevel(), height);
     }
 
-    private static boolean onRing(BlockPos pos, BlockPos ringCenter, int radius) {
-        return SteelVatStructure.isWall(pos.getX() - ringCenter.getX(), pos.getZ() - ringCenter.getZ(), radius);
-    }
-
-    private static List<BlockPos> ring(BlockPos ringCenter, int radius) {
+    private static List<BlockPos> ring(BlockPos ringCenter, SteelVatStructure.Shape base) {
         List<BlockPos> cells = new ArrayList<>();
+        int radius = base.radius();
         for (int dx = -radius - 1; dx <= radius + 1; dx++) {
             for (int dz = -radius - 1; dz <= radius + 1; dz++) {
-                if (SteelVatStructure.isWall(dx, dz, radius)) {
+                if (base.isWall(dx, dz)) {
                     cells.add(ringCenter.offset(dx, 0, dz));
                 }
             }

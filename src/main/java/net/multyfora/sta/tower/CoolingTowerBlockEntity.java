@@ -346,6 +346,10 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
         }
     }
 
+    public DraftSite getSite() {
+        return site;
+    }
+
     public int getWater() {
         return water;
     }

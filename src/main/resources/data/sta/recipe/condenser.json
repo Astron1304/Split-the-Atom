@@ -14,7 +14,7 @@
       "item": "create:fluid_pipe"
     },
     "I": {
-      "item": "create:iron_sheet"
+      "item": "sta:steel_sheet"
     },
     "X": {
       "item": "sta:steel_casing"

@@ -120,6 +120,13 @@ public final class SourceCache {
         for (BlockEntity entity : chunk.getBlockEntities().values()) {
             BlockPos pos = entity.getBlockPos();
             Emission emission = new Emission();
+            if (entity instanceof WasteDrumBlockEntity drum) {
+                RadiationSources.wasteDrum(drum, emission, now);
+                if (!emission.isEmpty()) {
+                    points.add(new Point(Vec3.atCenterOf(pos), emission));
+                }
+                continue;
+            }
             if (entity instanceof FuelRodBlockEntity rod) {
                 if (RadiationConfig.blockSources() && !ReactorContainment.sealed(level, pos)) {
                     RadiationSources.fuelRod(rod, emission, now);

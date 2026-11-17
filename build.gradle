@@ -32,6 +32,10 @@ repositories {
         name = 'JEI'
         url = 'https://maven.blamejared.com/'
     }
+    maven {
+        name = 'Ryanhcode'
+        url = 'https://maven.ryanhcode.dev/releases'
+    }
     exclusiveContent {
         forRepository {
             maven {
@@ -105,6 +109,7 @@ neoForge {
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    simulatedExtracted
 
     dependencySources {
         canBeConsumed = false
@@ -131,6 +136,30 @@ dependencies {
     compileOnly "net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7"
     annotationProcessor "net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7"
 
+    compileOnly("maven.modrinth:sable:${sable_version}") { transitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
+    compileOnly("foundry.veil:veil-neoforge-${minecraft_version}:${veil_version}") { transitive = false }
+    simulatedExtracted("maven.modrinth:create-aeronautics:${aeronautics_version}") { transitive = false }
+    compileOnly files(layout.buildDirectory.file("tmp/simulated-jar/dev.simulated_team.simulated.simulated-neoforge-1.21.1-${simulated_version}.jar"))
+    if (project.findProperty('enableAeronautics') != 'false') {
+        localRuntime("maven.modrinth:sable:${sable_version}") { transitive = false }
+        localRuntime("maven.modrinth:create-aeronautics:${aeronautics_version}") { transitive = false }
+    }
+}
+
+def extractSimulatedJar = tasks.register("extractSimulatedJar", Sync) {
+    from {
+        configurations.simulatedExtracted.collect { jar ->
+            zipTree(jar).matching { include "META-INF/jarjar/dev.simulated_team.simulated*.jar" }
+        }
+    }
+    into layout.buildDirectory.dir("tmp/simulated-jar")
+    eachFile { fcp -> fcp.relativePath = new RelativePath(!fcp.isDirectory(), fcp.name) }
+    includeEmptyDirs = false
+}
+
+tasks.named("compileJava") {
+    dependsOn(extractSimulatedJar)
 }
 
 tasks.register('copyDependencySources', Copy) {

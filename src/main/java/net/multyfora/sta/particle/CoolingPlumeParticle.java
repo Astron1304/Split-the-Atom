@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.multyfora.sta.tower.CoolingTowerBlockEntity;
 import net.multyfora.sta.tower.DraftField;
 import net.multyfora.sta.tower.DraftSite;
+import net.multyfora.sta.tower.SteamEmitterBlockEntity;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -21,6 +22,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -51,6 +53,9 @@ public class CoolingPlumeParticle extends Particle {
     private static final float DRAG = 0.9955F;
     private static final float WIND = 0.05F;
     private static final float WIND_PULL = 0.006F;
+    private static final float PACK_TONE = 0.86F;
+    private static final float PACK_TONE_TOP = 0.12F;
+    private static final float PACK_ALPHA = 1.15F;
 
     private final DraftSite site;
     private long lastTick;
@@ -173,9 +178,9 @@ public class CoolingPlumeParticle extends Particle {
         List<Float> vapour = new ArrayList<>();
         double total = 0.0D;
         for (BlockPos pos : site.sprays()) {
-            if (level.getBlockEntity(pos) instanceof CoolingTowerBlockEntity spray
-                    && spray.getEvaporation() > LIVE_VAPOUR) {
-                total += spray.getEvaporation();
+            double given = vapourAt(pos);
+            if (given > LIVE_VAPOUR) {
+                total += given;
                 emitters.add(pos);
                 vapour.add((float) total);
             }
@@ -193,6 +198,17 @@ public class CoolingPlumeParticle extends Particle {
         float wanted = Math.min((MAX_PUFFS - 40) * Math.min(1.0F, quality / 1.45F),
                 (BASE_PUFFS + PUFFS_PER_SPRAY * emitters.size()) * quality * strength);
         rate = wanted / (LIFE + LIFE_SPREAD * 0.5F);
+    }
+
+    private double vapourAt(BlockPos pos) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        if (entity instanceof CoolingTowerBlockEntity spray) {
+            return spray.getEvaporation();
+        }
+        if (entity instanceof SteamEmitterBlockEntity emitter) {
+            return emitter.getEvaporation();
+        }
+        return 0.0D;
     }
 
     private void emit() {
@@ -416,6 +432,7 @@ public class CoolingPlumeParticle extends Particle {
         float camUpZ = upVec.z;
         float axisX = (float) site.centreX();
         float axisZ = (float) site.centreZ();
+        boolean pack = BurstRenderTypes.isExternalShaderPackActive();
 
         for (int s = 0; s < count; s++) {
             int i = (int) (sortKeys[s] & 0xFFFF);
@@ -462,6 +479,17 @@ public class CoolingPlumeParticle extends Particle {
             float opticalDepth = clamp01(alpha * (1.9F - 0.6F * u));
             float height01 = clamp01(0.5F + 0.4F * ny + 0.2F * u);
             int light = pLight[i];
+
+            if (pack) {
+                float tone = PACK_TONE + PACK_TONE_TOP * height01;
+                flipbookPuff(buffer, rx, ry, rz,
+                        camRightX, camRightY, camRightZ,
+                        camUpX, camUpY, camUpZ,
+                        size, pRoll[i] + pRollSpeed[i] * partialTicks, pFrame[i],
+                        tone, tone, tone, tone, tone, tone,
+                        Math.min(1.0F, alpha * PACK_ALPHA), light);
+                continue;
+            }
 
             StaVolumetricLighting.shadeVolumetricPuff(envLight, vDirX, vDirY, vDirZ,
                     nx, Math.max(0.25F, ny), nz,

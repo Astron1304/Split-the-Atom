@@ -4,12 +4,16 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 
 import net.multyfora.sta.cherenkov.CherenkovCommands;
+import net.multyfora.sta.fuel.FuelRodCommands;
+import net.multyfora.sta.vat.VatCommands;
 import net.multyfora.sta.heat.HeatCommands;
 import net.multyfora.sta.nuke.NukeCommands;
 import net.multyfora.sta.pipe.PipeCommands;
+import net.multyfora.sta.ponder.PonderExport;
 import net.multyfora.sta.radiation.RadiationCommands;
 import net.multyfora.sta.tank.TankCommands;
 import net.multyfora.sta.tower.CoolingTowerDemo;
+import net.multyfora.sta.tower.SteamEmitterCommands;
 import net.multyfora.sta.turbine.TurbineCommands;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -60,9 +64,13 @@ public final class StaCommands {
                 .then(Commands.literal("reactorplant").executes(StaCommands::reactorPlant))
                 .then(Commands.literal("bigreactorplant").executes(StaCommands::bigReactorPlant))
                 .then(CoolingTowerDemo.node())
+                .then(SteamEmitterCommands.steamNode())
                 .then(UraniumFactoryCommands.factoryNode())
                 .then(CherenkovCommands.cherenkovNode())
+                .then(VatCommands.vatNode())
+                .then(FuelRodCommands.fuelRodNode())
                 .then(NukeCommands.nukeNode())
-                .then(RadiationCommands.radiationNode()));
+                .then(RadiationCommands.radiationNode())
+                .then(PonderExport.node()));
     }
 }

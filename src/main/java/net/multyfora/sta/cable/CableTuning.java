@@ -19,6 +19,7 @@ public final class CableTuning {
     public static final float SHOCK_MAX_DAMAGE = 8.0F;
     public static final double SHOCK_KNOCKBACK = 0.45D;
     public static final double TOUCH_REACH = 0.05D;
+    public static final double STEEL_REACH = 0.1D;
 
     private CableTuning() {
     }

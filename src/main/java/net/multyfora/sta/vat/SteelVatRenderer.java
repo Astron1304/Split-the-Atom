@@ -37,6 +37,7 @@ public class SteelVatRenderer extends SafeBlockEntityRenderer<SteelVatBlockEntit
         }
 
         int radius = vat.getRadius();
+        int bevel = vat.getBevel();
         int height = vat.getHeight();
         float fill = Math.min(1.0F, tank.getFluidAmount() / (float) tank.getCapacity());
         boolean gas = fluid.getFluidType().isLighterThanAir();
@@ -54,7 +55,7 @@ public class SteelVatRenderer extends SafeBlockEntityRenderer<SteelVatBlockEntit
 
         VertexConsumer builder = FluidRenderHelper.getFluidBuilder(buffer);
         for (int dz = -radius; dz <= radius; dz++) {
-            int reach = radius - Math.abs(dz);
+            int reach = Math.min(radius, 2 * radius - bevel - Math.abs(dz));
             FluidRenderHelper.renderStillTiledFace(facing, -reach, dz, reach + 1, dz + 1, surface, builder, ms,
                     surfaceLight, color, sprite);
         }
@@ -65,14 +66,14 @@ public class SteelVatRenderer extends SafeBlockEntityRenderer<SteelVatBlockEntit
             return;
         }
         for (int dz = -radius; dz <= radius; dz++) {
-            int reach = radius - Math.abs(dz);
+            int reach = Math.min(radius, 2 * radius - bevel - Math.abs(dz));
             FluidRenderHelper.renderStillTiledFace(Direction.WEST, dz, bottom, dz + 1, top, -reach + WALL_INSET,
                     builder, ms, surfaceLight, color, sprite);
             FluidRenderHelper.renderStillTiledFace(Direction.EAST, dz, bottom, dz + 1, top, reach + 1 - WALL_INSET,
                     builder, ms, surfaceLight, color, sprite);
         }
         for (int dx = -radius; dx <= radius; dx++) {
-            int reach = radius - Math.abs(dx);
+            int reach = Math.min(radius, 2 * radius - bevel - Math.abs(dx));
             FluidRenderHelper.renderStillTiledFace(Direction.NORTH, dx, bottom, dx + 1, top, -reach + WALL_INSET,
                     builder, ms, surfaceLight, color, sprite);
             FluidRenderHelper.renderStillTiledFace(Direction.SOUTH, dx, bottom, dx + 1, top, reach + 1 - WALL_INSET,

@@ -16,6 +16,7 @@ public final class RadiationSpills {
 
     private static final double REFERENCE_PER_INTENSITY = 50.0D;
     private static final double BASE_RADIUS = 8.0D;
+    private static final double MAX_RADIUS = 48.0D;
     private static final DustParticleOptions DUST =
             new DustParticleOptions(new Vector3f(0.5F, 0.53F, 0.36F), 3.0F);
 
@@ -27,7 +28,7 @@ public final class RadiationSpills {
         if (emission.isEmpty() || !emission.contaminates()) {
             return false;
         }
-        double radius = BASE_RADIUS + 2.0D * Math.sqrt(stack.getCount());
+        double radius = Math.min(MAX_RADIUS, BASE_RADIUS + 2.0D * Math.sqrt(stack.getCount()));
         Fallout.spill(level, at, emission.total() * REFERENCE_PER_INTENSITY, radius,
                 Math.max(1.0D, emission.halfLifeDays()));
         int puffs = 12 + Math.min(48, stack.getCount() * 6);

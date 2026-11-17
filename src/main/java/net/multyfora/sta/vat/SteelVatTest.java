@@ -117,7 +117,37 @@ public class SteelVatTest {
     }
 
     @GameTest(template = "empty16x32x16")
-    public static void squareCupDoesNotForm(GameTestHelper helper) {
+    public static void everyBevelFromDiamondToSquareForms(GameTestHelper helper) {
+        int[] interiors = { 49, 45, 37, 25 };
+        for (int bevel = 0; bevel <= 3; bevel++) {
+            build(helper, CENTER.above(5 * bevel), 3, bevel, 4);
+        }
+
+        helper.runAfterDelay(5L, () -> {
+            for (int bevel = 0; bevel <= 3; bevel++) {
+                BlockPos floor = CENTER.above(5 * bevel);
+                SteelVatBlockEntity controller = vatAt(helper, floor);
+                helper.assertTrue(controller != null && controller.isController(),
+                        "a radius 3 vat with bevel " + bevel + " should form");
+                helper.assertTrue(controller.getRadius() == 3 && controller.getBevel() == bevel,
+                        "and read its shape back, radius " + controller.getRadius() + " bevel "
+                                + controller.getBevel() + " for bevel " + bevel);
+                int capacity = interiors[bevel] * 3 * FluidTankBlockEntity.getCapacityMultiplier();
+                helper.assertTrue(controller.getTank().getCapacity() == capacity,
+                        "bevel " + bevel + " should hold " + capacity + " got " + controller.getTank().getCapacity());
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockPos middle = floor.relative(side, 4);
+                    helper.assertTrue(handlerAt(helper, middle.above(1)) != null
+                                    && handlerAt(helper, middle.above(2)) != null,
+                            "bevel " + bevel + " should have both ports on its " + side + " side");
+                }
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void squareCupForms(GameTestHelper helper) {
         BlockPos corner = CENTER.offset(-2, 0, -2);
         for (int y = 0; y < 4; y++) {
             for (int x = 0; x < 5; x++) {
@@ -131,7 +161,30 @@ public class SteelVatTest {
         }
 
         helper.runAfterDelay(5L, () -> {
-            helper.assertTrue(!vatAt(helper, corner).isFormed(), "the old square cup is not a vat any more");
+            SteelVatBlockEntity controller = vatAt(helper, CENTER);
+            helper.assertTrue(controller != null && controller.isController() && controller.getBevel() == 0,
+                    "a plain square cup is a vat with no bevel");
+            helper.assertTrue(controller.getTank().getCapacity() == 9 * 3 * FluidTankBlockEntity.getCapacityMultiplier(),
+                    "holding its three by three inside, got " + controller.getTank().getCapacity());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void wallsMustKeepTheFloorsBevel(GameTestHelper helper) {
+        build(helper, CENTER, 3, 3, 5);
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                BlockPos ring = CENTER.offset(dx, 2, dz);
+                boolean wall = SteelVatStructure.isWall(dx, dz, 3, 2);
+                helper.setBlock(ring, wall ? SplittheAtom.STEEL_VAT.get().defaultBlockState()
+                        : Blocks.AIR.defaultBlockState());
+            }
+        }
+
+        helper.runAfterDelay(5L, () -> {
+            helper.assertTrue(!vatAt(helper, CENTER).isFormed(),
+                    "a ring with a different bevel from the floor should not form");
             helper.succeed();
         });
     }
@@ -250,6 +303,28 @@ public class SteelVatTest {
     }
 
     @GameTest(template = "empty16x32x16")
+    public static void ringsFollowABeveledFloor(GameTestHelper helper) {
+        build(helper, CENTER, 2, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(SplittheAtom.STEEL_VAT_ITEM.get(), 64);
+
+        placeOnTop(helper, player, stack, CENTER.offset(3, 0, 2));
+        helper.assertTrue(stack.getCount() == 64 - 24, "a radius 2 ring with bevel 1 is 24 blocks, "
+                + stack.getCount() + " left");
+        helper.assertTrue(SteelVatStructure.isVat(helper.getLevel(), helper.absolutePos(CENTER.offset(-3, 1, -2))),
+                "the ring should keep the floor's corners");
+        placeOnTop(helper, player, stack, CENTER.offset(-3, 1, 0));
+        stack.setCount(64);
+        placeOnTop(helper, player, stack, CENTER.offset(0, 2, 3));
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity controller = vatAt(helper, CENTER);
+            helper.assertTrue(controller.isController() && controller.getHeight() == 4 && controller.getBevel() == 1,
+                    "the floor and three rings should form a beveled vat four high");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
     public static void tooFewBlocksPlacesJustOne(GameTestHelper helper) {
         build(helper, CENTER, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -357,19 +432,28 @@ public class SteelVatTest {
     }
 
     private static void build(GameTestHelper helper, BlockPos center, int radius, int height) {
-        build(helper, center, radius, height, (dx, y, dz) -> false);
+        build(helper, center, radius, radius, height, (dx, y, dz) -> false);
+    }
+
+    private static void build(GameTestHelper helper, BlockPos center, int radius, int bevel, int height) {
+        build(helper, center, radius, bevel, height, (dx, y, dz) -> false);
+    }
+
+    private static void build(GameTestHelper helper, BlockPos center, int radius, int height, GlassAt glassAt) {
+        build(helper, center, radius, radius, height, glassAt);
     }
 
     private interface GlassAt {
         boolean test(int dx, int y, int dz);
     }
 
-    private static void build(GameTestHelper helper, BlockPos center, int radius, int height, GlassAt glassAt) {
+    private static void build(GameTestHelper helper, BlockPos center, int radius, int bevel, int height,
+            GlassAt glassAt) {
         for (int y = 0; y < height; y++) {
             for (int dx = -radius - 1; dx <= radius + 1; dx++) {
                 for (int dz = -radius - 1; dz <= radius + 1; dz++) {
-                    boolean part = y == 0 ? SteelVatStructure.inFootprint(dx, dz, radius)
-                            : SteelVatStructure.isWall(dx, dz, radius);
+                    boolean part = y == 0 ? SteelVatStructure.inFootprint(dx, dz, radius, bevel)
+                            : SteelVatStructure.isWall(dx, dz, radius, bevel);
                     if (part) {
                         Block block = glassAt.test(dx, y, dz) ? SplittheAtom.REACTOR_GLASS_CASING.get()
                                 : SplittheAtom.STEEL_VAT.get();

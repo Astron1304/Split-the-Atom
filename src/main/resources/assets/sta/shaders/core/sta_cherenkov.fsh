@@ -30,6 +30,7 @@ uniform int ColumnSteps;
 uniform int PlumeSteps;
 uniform int Octaves;
 uniform float Radius;
+uniform float Bevel;
 uniform vec2 CoreSpan;
 uniform vec3 LightOrigin;
 uniform vec3 LightSize;
@@ -67,7 +68,15 @@ const float REACTOR_GAIN = 0.8;
 const float REACTOR_SPILL = 2.4;
 const float REACTOR_HAZE = 0.1;
 const float REACTOR_ACCENTS = 0.9;
+const float ROD_GLOW_CAP = 1.0;
+const float SCATTER_CAP = 0.4;
+const float HAZE_CAP = 0.25;
+const float SPILL_CAP = 0.6;
+const float SURFACE_CAP = 0.4;
+const float GLOW_CAP = 1.5;
 const float FIELD_FALLOFF = 1.15;
+const float CLOSE_DIM = 0.6;
+const float CLOSE_RANGE = 6.0;
 
 float hash11(float p) {
     p = fract(p * 0.1031);
@@ -260,6 +269,10 @@ float caustic(vec2 p, float t) {
     return clamp(pow(abs(c), 8.0), 0.0, 1.0);
 }
 
+float softCap(float x, float cap) {
+    return cap * (1.0 - exp(-x / cap));
+}
+
 float columnLight(float y) {
     return exp(-abs(y) / ColumnLength);
 }
@@ -288,7 +301,8 @@ vec2 cellOf(vec2 xz) {
 }
 
 bool interiorCell(vec2 cell) {
-    return abs(cell.x) + abs(cell.y) <= Radius + 0.01;
+    return max(abs(cell.x), abs(cell.y)) <= Radius + 0.01
+        && abs(cell.x) + abs(cell.y) <= 2.0 * Radius - Bevel + 0.01;
 }
 
 float fluxAt(vec2 xz) {
@@ -414,8 +428,9 @@ float reactorVolume(vec3 ro, vec3 rd, float tA, float tB, float ign, out vec3 ac
         }
         scattered += light * (0.85 + 0.3 * stillShimmer(p * 0.8)) * dt;
     }
-    float glow = scattered * 0.55 * (1.0 + surge) + front;
+    float glow = softCap(scattered * 0.55, SCATTER_CAP) * (1.0 + surge) + front;
 
+    float rods = 0.0;
     for (int dz = -MAX_RADIUS; dz <= MAX_RADIUS; dz++) {
         for (int dx = -MAX_RADIUS; dx <= MAX_RADIUS; dx++) {
             vec2 cell = vec2(float(dx), float(dz));
@@ -434,9 +449,10 @@ float reactorVolume(vec3 ro, vec3 rd, float tA, float tB, float ign, out vec3 ac
             float halo = segmentGlow(ro, rd, a, b, ROD_HALO, haloRay, haloS);
             float haloSeen = smoothstep(-0.45, 0.0, tB - haloRay) * step(tA - 1.0, haloRay);
             float shimmer = 0.92 + 0.16 * stillShimmer(vec3(cell * 3.1, (c.b + s * (c.a - c.b)) * 2.3));
-            glow += (sheath * 1.1 * seen + halo * 0.35 * haloSeen) * shimmer * c.g * (1.0 + surge);
+            rods += (sheath * 1.1 * seen + halo * 0.35 * haloSeen) * shimmer * c.g;
         }
     }
+    glow += softCap(rods, ROD_GLOW_CAP) * (1.0 + surge);
 
     for (int i = 0; i < TRACKS; i++) {
         if (i >= Tracks) {
@@ -791,8 +807,8 @@ void main() {
                             : CAUSTIC_MEAN;
                     float grazing = 1.0 / max(abs(rd.y), 0.25);
                     if (reactor) {
-                        glow += (0.75 + 0.3 * c + 0.2 * c2) * surfaceLight * grazing * 0.3 * footprint
-                                * (1.0 + surge);
+                        glow += softCap((0.75 + 0.3 * c + 0.2 * c2) * surfaceLight * grazing * 0.3 * footprint,
+                                SURFACE_CAP) * (1.0 + surge);
                     } else {
                         E += (K_CYAN * (0.35 + 1.6 * c + 0.9 * c2) + K_HALO * 0.8) * surfaceLight * grazing * 0.16;
                     }
@@ -807,6 +823,7 @@ void main() {
             if (h1 > h0) {
                 float dt = (h1 - h0) / float(PlumeSteps);
                 float haze = 0.0;
+                float hazeFront = 0.0;
                 for (int i = 0; i < PLUME_STEPS; i++) {
                     if (i >= PlumeSteps) {
                         break;
@@ -819,10 +836,10 @@ void main() {
                     if (light < 1e-3) {
                         continue;
                     }
-                    haze += light * (0.8 + 0.4 * stillShimmer(p * 0.6)) * (1.0 + 4.0 * surge) * dt;
-                    haze += light * ignitionFront(length(p - coreCenter())) * 6.0 * dt;
+                    haze += light * (0.8 + 0.4 * stillShimmer(p * 0.6)) * dt;
+                    hazeFront += light * ignitionFront(length(p - coreCenter())) * 6.0 * dt;
                 }
-                glow += haze * REACTOR_HAZE;
+                glow += softCap(haze * REACTOR_HAZE, HAZE_CAP) * (1.0 + 4.0 * surge) + hazeFront * REACTOR_HAZE;
             }
         }
 
@@ -861,6 +878,7 @@ void main() {
     }
 
     if (reactor) {
+        glow = softCap(glow, GLOW_CAP * (1.0 + surge));
         E = cherenkovColor(glow * Intensity * flicker * REACTOR_GAIN) + accents * Intensity * REACTOR_ACCENTS;
     } else {
         E *= Intensity * flicker;
@@ -896,7 +914,7 @@ void main() {
                 } else if (reactor) {
                     vec3 toCore = normalize(vec3(0.0, (CoreSpan.x + CoreSpan.y) * 0.5, 0.0) - p);
                     float facing = 0.35 + 1.3 * max(dot(n, toCore), 0.0);
-                    light = fieldAt(p + n * 0.45) * REACTOR_SPILL * facing * (1.0 + surge)
+                    light = softCap(fieldAt(p + n * 0.45) * REACTOR_SPILL * facing, SPILL_CAP) * (1.0 + surge)
                             + fieldAt(p + n * 0.45) * ignitionFront(length(p - coreCenter())) * 4.0;
                 } else {
                     light *= escapes(p);
@@ -913,6 +931,10 @@ void main() {
             E += -log(1.0 - min(spill, vec3(0.95)));
         }
     }
+
+    vec3 nearest = vessel ? clamp(ro, VesselMin, VesselMax) : vec3(0.0);
+    float camDist = vessel ? length(ro - nearest) * Scale : max(length(ro) - R_CORE, 0.0) * Scale;
+    E *= mix(CLOSE_DIM, 1.0, smoothstep(0.0, CLOSE_RANGE, camDist));
 
     if (max(E.r, max(E.g, E.b)) <= 0.0) {
         discard;

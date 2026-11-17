@@ -206,6 +206,10 @@ public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggl
         return head == null ? 0.0D : head.coolantFlow;
     }
 
+    public double getCondensingRate() {
+        return condensingRate;
+    }
+
     public int getSteam() {
         CondenserBlockEntity head = controller();
         return head == null ? 0 : head.steam;

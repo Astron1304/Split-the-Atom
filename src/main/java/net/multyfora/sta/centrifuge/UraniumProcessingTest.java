@@ -84,8 +84,10 @@ public class UraniumProcessingTest {
                     "expected hexafluoride in the product slot, reading " + product);
             helper.assertTrue(Math.abs(Enrichment.get(product) - CentrifugeTuning.firstPass()) < 0.01F,
                     "first pass should be enriched one step, reading " + Enrichment.get(product));
-            helper.assertTrue(centrifuge.getStackInSlot(BasicCentrifugeBlockEntity.WASTE)
-                    .is(SplittheAtom.NUCLEAR_WASTE.get()), "every operation should leave a waste");
+            ItemStack waste = centrifuge.getStackInSlot(BasicCentrifugeBlockEntity.WASTE);
+            helper.assertTrue(waste.is(SplittheAtom.NUCLEAR_WASTE.get()) && waste.getCount() >= CentrifugeTuning.MIN_WASTE
+                    && waste.getCount() <= CentrifugeTuning.MAX_WASTE, "one operation should leave 3 to 15 waste, left "
+                    + waste);
             helper.assertTrue(!centrifuge.extractItem(BasicCentrifugeBlockEntity.PRODUCT, 1, true).isEmpty(),
                     "automation should be able to pull the product");
         });

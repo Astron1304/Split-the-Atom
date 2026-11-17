@@ -16,7 +16,8 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 final class ReactorLightField {
 
-    static final int MARGIN = 7;
+    static final int MARGIN = 10;
+    static final int BELOW = 4;
     private static final float AIR_STEP = 0.86F;
     private static final float THROUGH_STEP = 0.7F;
     private static final double SIDEWAYS_KEEP = 0.6D;
@@ -41,9 +42,10 @@ final class ReactorLightField {
         int radius = shape.radius();
         int reach = radius + 1 + MARGIN;
         BlockPos center = shape.center();
-        ReactorLightField field = new ReactorLightField(center.offset(-reach, 0, -reach), 2 * reach + 1,
-                shape.height() + MARGIN, 2 * reach + 1);
+        ReactorLightField field = new ReactorLightField(center.offset(-reach, -BELOW, -reach), 2 * reach + 1,
+                shape.height() + MARGIN + BELOW, 2 * reach + 1);
         field.flood(level, shape, flux, surface, coreMid, profile);
+        field.fadeToEdges(shape);
         return field;
     }
 
@@ -72,15 +74,15 @@ final class ReactorLightField {
         int span = 2 * radius + 1;
         int centerX = shape.center().getX() - origin.getX();
         int centerZ = shape.center().getZ() - origin.getZ();
-        double coreY = 1.0D + coreMid;
+        double coreY = BELOW + 1.0D + coreMid;
         for (int dz = -radius; dz <= radius; dz++) {
             for (int dx = -radius; dx <= radius; dx++) {
-                if (!SteelVatStructure.isInterior(dx, dz, radius)) {
+                if (!shape.isInterior(dx, dz)) {
                     continue;
                 }
                 float columnFlux = flux[(dz + radius) * span + dx + radius];
                 for (int y = 1; y < shape.height() && y - 0.5F < surface; y++) {
-                    int cell = index(centerX + dx, y, centerZ + dz);
+                    int cell = index(centerX + dx, y + BELOW, centerZ + dz);
                     float source = columnFlux * (float) profile.applyAsDouble(y - 0.5D);
                     if (step[cell] > 0.0F && source > values[cell]) {
                         values[cell] = source;
@@ -127,6 +129,28 @@ final class ReactorLightField {
                         queued[next] = true;
                         queue[(head + count++) % queue.length] = next;
                     }
+                }
+            }
+        }
+    }
+
+    private void fadeToEdges(SteelVatStructure.Shape shape) {
+        int wall = shape.radius() + 1;
+        int centerX = shape.center().getX() - origin.getX();
+        int centerZ = shape.center().getZ() - origin.getZ();
+        double reach = MARGIN + 0.5D;
+        double belowScale = reach / (BELOW + 0.5D);
+        for (int y = 0; y < sizeY; y++) {
+            int layer = y - BELOW;
+            double above = Math.max(layer - shape.height(), 0);
+            double below = Math.max(-layer, 0) * belowScale;
+            for (int z = 0; z < sizeZ; z++) {
+                double oz = Math.max(Math.abs(z - centerZ) - wall, 0);
+                for (int x = 0; x < sizeX; x++) {
+                    double ox = Math.max(Math.abs(x - centerX) - wall, 0);
+                    double d2 = (ox * ox + oz * oz + above * above + below * below) / (reach * reach);
+                    double window = Math.max(1.0D - d2, 0.0D);
+                    values[index(x, y, z)] *= (float) (window * window);
                 }
             }
         }

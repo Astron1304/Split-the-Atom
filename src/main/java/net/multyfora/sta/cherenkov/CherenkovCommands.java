@@ -2,14 +2,23 @@ package net.multyfora.sta.cherenkov;
 
 import java.util.OptionalInt;
 
+import javax.annotation.Nullable;
+
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
+import net.multyfora.sta.reactor.ReactorCore;
+import net.multyfora.sta.vat.SteelVatBlockEntity;
+import net.multyfora.sta.vat.VatCommands;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -55,7 +64,39 @@ public final class CherenkovCommands {
                                 .executes(context -> stop(context, IntegerArgumentType.getInteger(context, "id")))))
                 .then(Commands.literal("list")
                         .executes(CherenkovCommands::list))
+                .then(Commands.literal("reactor")
+                        .then(glowMode("on", SteelVatBlockEntity.GlowMode.ON))
+                        .then(glowMode("off", SteelVatBlockEntity.GlowMode.OFF))
+                        .then(glowMode("auto", SteelVatBlockEntity.GlowMode.AUTO)))
                 .build();
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> glowMode(String name,
+            SteelVatBlockEntity.GlowMode mode) {
+        return Commands.literal(name)
+                .executes(context -> setGlow(context, null, mode))
+                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .executes(context -> setGlow(context, BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                mode)));
+    }
+
+    private static int setGlow(CommandContext<CommandSourceStack> context, @Nullable BlockPos pos,
+            SteelVatBlockEntity.GlowMode mode) {
+        CommandSourceStack source = context.getSource();
+        SteelVatBlockEntity vat = VatCommands.target(source, pos);
+        if (vat == null) {
+            source.sendFailure(Component.translatable("commands.sta.vat.no_vat"));
+            return 0;
+        }
+        ReactorCore.Snapshot shown = vat.setGlowMode(mode);
+        BlockPos at = vat.getBlockPos();
+        String key = switch (mode) {
+            case ON -> shown.active() ? "commands.sta.cherenkov.reactor.on" : "commands.sta.cherenkov.reactor.no_fuel";
+            case OFF -> "commands.sta.cherenkov.reactor.off";
+            case AUTO -> "commands.sta.cherenkov.reactor.auto";
+        };
+        source.sendSuccess(() -> Component.translatable(key, at.getX(), at.getY(), at.getZ()), true);
+        return shown.active() ? 1 : 0;
     }
 
     private static int start(CommandContext<CommandSourceStack> context, Vec3 pos, float scale, int seconds) {

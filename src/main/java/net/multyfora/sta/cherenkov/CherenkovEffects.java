@@ -97,7 +97,7 @@ public final class CherenkovEffects {
             }
             BlockPos center = vat.getBlockPos();
             boolean inside = SteelVatStructure.isInterior(Mth.floor(pos.x) - center.getX(),
-                    Mth.floor(pos.z) - center.getZ(), vat.getRadius())
+                    Mth.floor(pos.z) - center.getZ(), vat.getRadius(), vat.getBevel())
                     && pos.y > center.getY() + 1 && pos.y <= center.getY() + vat.getHeight();
             return inside ? vat : null;
         }

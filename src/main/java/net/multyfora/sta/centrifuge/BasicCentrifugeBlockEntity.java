@@ -141,7 +141,8 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
 
     private boolean fits(ItemStack product) {
         return inventory.insertItem(PRODUCT, product, true).isEmpty()
-                && inventory.insertItem(WASTE, new ItemStack(SplittheAtom.NUCLEAR_WASTE.get()), true).isEmpty();
+                && inventory.insertItem(WASTE, new ItemStack(SplittheAtom.NUCLEAR_WASTE.get(), CentrifugeTuning.MAX_WASTE),
+                        true).isEmpty();
     }
 
     private void operate() {
@@ -155,7 +156,8 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
             inventory.extractItem(FLUORIDE, 1, false);
         }
         inventory.insertItem(PRODUCT, product, false);
-        inventory.insertItem(WASTE, new ItemStack(SplittheAtom.NUCLEAR_WASTE.get()), false);
+        inventory.insertItem(WASTE, new ItemStack(SplittheAtom.NUCLEAR_WASTE.get(),
+                Mth.nextInt(level.random, CentrifugeTuning.MIN_WASTE, CentrifugeTuning.MAX_WASTE)), false);
     }
 
     private static ItemStack product(float enrichment) {

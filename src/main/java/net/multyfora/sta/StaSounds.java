@@ -16,6 +16,9 @@ public final class StaSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CENTRIFUGE_UNSEAL = register("block.centrifuge.unseal");
     public static final DeferredHolder<SoundEvent, SoundEvent> CABLE_ZAP = register("block.cable.zap");
     public static final DeferredHolder<SoundEvent, SoundEvent> TURBINE_RUN = register("block.turbine.run");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REACTOR_STARTUP = register("block.reactor.startup");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REACTOR_STARTUP_RUMBLE =
+            register("block.reactor.startup_rumble");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOMB_ARMED = register("block.nuclear_bomb.armed");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOMB_BEEP = register("block.nuclear_bomb.beep");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_SEISMIC = register("nuke.seismic");

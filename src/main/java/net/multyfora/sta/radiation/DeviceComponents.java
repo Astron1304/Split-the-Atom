@@ -37,6 +37,11 @@ public final class DeviceComponents {
                     .persistent(Codec.DOUBLE)
                     .networkSynchronized(ByteBufCodecs.DOUBLE));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WASTE_DRUM_FILL =
+            COMPONENTS.registerComponentType("waste_drum_fill", builder -> builder
+                    .persistent(Codec.intRange(1, Integer.MAX_VALUE))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private DeviceComponents() {
     }
 

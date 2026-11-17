@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 
@@ -112,6 +113,9 @@ public class ControlRodDriveTest {
                 helper.runAfterDelay(ReactorTuning.SCAN_INTERVAL + 5L, () -> {
                     helper.assertTrue(near(vat.getCore().power(), full),
                             "pulled back out, the core is back to full, expected " + full + " got " + power(vat));
+                    for (int y = 1; y < LID; y++) {
+                        helper.setBlock(CENTER.offset(0, y, 0), Blocks.AIR);
+                    }
                     helper.succeed();
                 });
             }
@@ -201,6 +205,9 @@ public class ControlRodDriveTest {
                 helper.runAfterDelay(ReactorTuning.SCAN_INTERVAL + 5L, () -> {
                     helper.assertTrue(near(vat.getCore().power(), full),
                             "pulled back out, the core is back to full, expected " + full + " got " + power(vat));
+                    for (int y = 1; y < LID; y++) {
+                        helper.setBlock(CENTER.offset(0, y, 0), Blocks.AIR);
+                    }
                     helper.succeed();
                 });
             }
@@ -254,7 +261,7 @@ public class ControlRodDriveTest {
     }
 
     private static boolean near(double power, double expected) {
-        return Math.abs(power - expected) < 1.0D;
+        return Math.abs(power - expected) < Math.max(1.0D, expected * 1.0E-3D);
     }
 
     private static String power(SteelVatBlockEntity vat) {

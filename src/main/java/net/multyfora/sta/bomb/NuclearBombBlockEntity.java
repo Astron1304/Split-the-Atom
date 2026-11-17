@@ -9,12 +9,14 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.StaSounds;
+import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.nuke.NukeEffects;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -31,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleInformation {
 
     private static final String KEY_FUSE = "Fuse";
+    private static final String KEY_ENRICHMENT = "Enrichment";
+    private static final String KEY_PELLETS = "Pellets";
     private static final int SAFE = -1;
 
     private static final float ALARM_VOLUME = 6.0F;
@@ -38,6 +42,10 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
     private static final int LAST_MOMENTS = 20;
 
     private int fuse = SAFE;
+    @Nullable
+    private Float enrichment;
+    @Nullable
+    private Integer pellets;
 
     public NuclearBombBlockEntity(BlockPos pos, BlockState state) {
         super(SplittheAtom.NUCLEAR_BOMB_ENTITY.get(), pos, state);
@@ -113,7 +121,7 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
         NuclearBombTier tier = tier();
         Vec3 burst = Vec3.atCenterOf(worldPosition);
         server.removeBlock(worldPosition, false);
-        NukeEffects.detonate(server, burst, tier.power(), true);
+        NukeEffects.detonate(server, burst, tier.power(enrichment), true);
     }
 
     private void sync() {
@@ -127,7 +135,7 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         NuclearBombTier tier = tier();
         StaGoggles.header(tooltip, "nuclear_bomb");
-        StaGoggles.stat(tooltip, "bomb_yield", ChatFormatting.GOLD, "bomb_kilotons", StaGoggles.whole(tier.power()));
+        StaGoggles.stat(tooltip, "bomb_yield", ChatFormatting.GOLD, "bomb_kilotons", StaGoggles.whole(tier.power(enrichment)));
         if (armed()) {
             StaGoggles.stat(tooltip, "bomb_fuse", ChatFormatting.RED, "bomb_seconds",
                     StaGoggles.whole(Math.ceil(fuse / 20.0D)));
@@ -142,12 +150,44 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt(KEY_FUSE, fuse);
+        if (enrichment != null) {
+            tag.putFloat(KEY_ENRICHMENT, enrichment);
+        }
+        if (pellets != null) {
+            tag.putInt(KEY_PELLETS, pellets);
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         fuse = tag.contains(KEY_FUSE) ? tag.getInt(KEY_FUSE) : SAFE;
+        enrichment = tag.contains(KEY_ENRICHMENT) ? tag.getFloat(KEY_ENRICHMENT) : null;
+        pellets = tag.contains(KEY_PELLETS) ? tag.getInt(KEY_PELLETS) : null;
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        enrichment = input.get(Enrichment.ENRICHMENT.get());
+        pellets = input.get(Enrichment.PELLETS.get());
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (enrichment != null) {
+            components.set(Enrichment.ENRICHMENT.get(), enrichment);
+        }
+        if (pellets != null) {
+            components.set(Enrichment.PELLETS.get(), pellets);
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove(KEY_ENRICHMENT);
+        tag.remove(KEY_PELLETS);
     }
 
     @Override

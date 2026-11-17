@@ -6,6 +6,7 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import net.multyfora.sta.StaSounds;
 import net.multyfora.sta.reactor.ReactorCore;
 import net.multyfora.sta.reactor.ReactorTuning;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
@@ -15,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 
@@ -183,9 +183,8 @@ public final class CherenkovClient {
         double x = floor.getX() + 0.5D;
         double y = floor.getY() + 1.0D + reactor.shape.height() * 0.5D;
         double z = floor.getZ() + 0.5D;
-        level.playLocalSound(x, y, z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.5F, 0.55F, false);
-        level.playLocalSound(x, y, z, SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 2.0F, 0.75F, false);
-        level.playLocalSound(x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.45F, 0.5F, false);
+        level.playLocalSound(x, y, z, StaSounds.REACTOR_STARTUP.get(), SoundSource.BLOCKS, 3.0F, 1.0F, false);
+        level.playLocalSound(x, y, z, StaSounds.REACTOR_STARTUP_RUMBLE.get(), SoundSource.BLOCKS, 6.0F, 1.0F, false);
     }
 
     public static void idleReactor(BlockPos pos) {

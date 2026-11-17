@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.compat.simulated.SteelCableLinks;
 import net.multyfora.sta.generator.GeneratorBlockEntity;
 import net.multyfora.sta.StaGoggles;
 
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.createmod.catnip.math.VecHelper;
 
@@ -47,6 +49,9 @@ public class CableConnectorBlockEntity extends CableEndpointBlockEntity {
         mode = new ScrollOptionBehaviour<>(ConnectorMode.class, Component.translatable("sta.cable.mode"), this,
                 new ModeBox());
         behaviours.add(mode);
+        if (SteelCables.LOADED) {
+            SteelCableLinks.addHolder(this, behaviours);
+        }
     }
 
     public ConnectorMode mode() {
@@ -60,7 +65,19 @@ public class CableConnectorBlockEntity extends CableEndpointBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide() || busy) {
+        if (level == null) {
+            return;
+        }
+        if (level.isClientSide()) {
+            if (SteelCables.LOADED) {
+                invalidateRenderBoundingBox();
+            }
+            return;
+        }
+        if (SteelCables.LOADED) {
+            SteelCableLinks.zap(this);
+        }
+        if (busy) {
             return;
         }
         ConnectorMode current = mode();
@@ -96,6 +113,23 @@ public class CableConnectorBlockEntity extends CableEndpointBlockEntity {
         } finally {
             busy = false;
         }
+    }
+
+    @Override
+    public CableNet.End farEnd(Direction face) {
+        if (SteelCables.LOADED && face == facing().getOpposite()) {
+            CableConnectorBlockEntity other = SteelCableLinks.partner(this);
+            if (other != null) {
+                return new CableNet.End(other.getBlockPos(), other.facing().getOpposite(), true, 0);
+            }
+        }
+        return super.farEnd(face);
+    }
+
+    @Override
+    protected AABB createRenderBoundingBox() {
+        AABB rope = SteelCables.LOADED ? SteelCableLinks.renderBounds(this) : null;
+        return rope != null ? rope : super.createRenderBoundingBox();
     }
 
     private boolean balances() {

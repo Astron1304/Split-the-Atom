@@ -11,6 +11,7 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 
 import net.multyfora.sta.pump.IndustrialPumpBlock;
+import net.multyfora.sta.reactor.ControlRodGuideBlock;
 import net.multyfora.sta.vat.SteelVatStructure;
 
 import net.minecraft.core.BlockPos;
@@ -120,7 +121,8 @@ public final class PlantBuilder {
 
     public void controlRodDrive(int x, int lid, int z) {
         int stroke = lid;
-        set(x, lid, z, SplittheAtom.CONTROL_ROD_GUIDE.get().defaultBlockState());
+        set(x, lid, z, ControlRodGuideBlock.rodPlaced(SplittheAtom.CONTROL_ROD_GUIDE.get().defaultBlockState()));
+        set(x, lid - 1, z, SplittheAtom.CONTROL_ROD.get().defaultBlockState());
         for (int y = lid + 1; y <= lid + stroke; y++) {
             set(x, y, z, SplittheAtom.CONTROL_ROD.get().defaultBlockState());
         }
@@ -128,7 +130,7 @@ public final class PlantBuilder {
         set(x, piston, z, AllBlocks.STICKY_MECHANICAL_PISTON.getDefaultState()
                 .setValue(BlockStateProperties.FACING, Direction.DOWN)
                 .setValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, true));
-        for (int y = piston + 1; y <= piston + stroke; y++) {
+        for (int y = piston + 1; y <= piston + stroke - 2; y++) {
             set(x, y, z, AllBlocks.PISTON_EXTENSION_POLE.getDefaultState()
                     .setValue(BlockStateProperties.FACING, Direction.DOWN));
         }
