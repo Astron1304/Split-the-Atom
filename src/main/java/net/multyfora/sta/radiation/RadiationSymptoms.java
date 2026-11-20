@@ -1,6 +1,7 @@
 package net.multyfora.sta.radiation;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaSounds;
 
 import net.minecraft.core.Holder;
@@ -122,6 +123,11 @@ public final class RadiationSymptoms {
         };
         if (key != null) {
             say(player, key);
+        }
+        if (phase == Physiology.Phase.PRODROMAL) {
+            StaAdvancements.award(player, StaAdvancements.SICK);
+        } else if (phase == Physiology.Phase.HEALTHY && previous == Physiology.Phase.RECOVERY) {
+            StaAdvancements.award(player, StaAdvancements.RECOVERED);
         }
     }
 

@@ -1,0 +1,118 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/horizontal_accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        1
+      ],
+      "name": "wall",
+      "faces": {
+        "north": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            7.8125,
+            5.25,
+            7.875
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        0
+      ],
+      "to": [
+        7,
+        16,
+        1
+      ],
+      "name": "liner",
+      "faces": {
+        "east": {
+          "uv": [
+            7.1875,
+            4.0,
+            7.25,
+            5.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        0
+      ],
+      "to": [
+        9,
+        16,
+        1
+      ],
+      "name": "liner",
+      "faces": {
+        "west": {
+          "uv": [
+            7.1875,
+            4.0,
+            7.25,
+            5.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "roof",
+      "faces": {
+        "up": {
+          "uv": [
+            11.375,
+            4.0,
+            12.375,
+            4.9375
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

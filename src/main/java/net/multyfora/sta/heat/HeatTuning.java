@@ -42,8 +42,8 @@ public final class HeatTuning {
     public static final int TANK_HEAT_SCAN_INTERVAL = 20;
     public static final int TANK_BOIL_ONSET_TICKS = 10;
     public static final double TANK_BOIL_RATE_MBT_PER_TICK = 10.0D;
-    public static final double TANK_BOIL_WEIGHT_HEATED = 1.5D;
-    public static final double TANK_BOIL_WEIGHT_SUPERHEATED = 3.0D;
+    public static final double TANK_BOIL_WEIGHT_HEATED = 1.13D;
+    public static final double TANK_BOIL_WEIGHT_SUPERHEATED = 1.34D;
     public static final int TANK_BOIL_DRAIN_INTERVAL = 1;
     public static final int TANK_CONDENSE_ONSET_TICKS = 40;
     public static final double TANK_CONDENSE_RATE_MBT_PER_TICK = 48.0D;
@@ -74,7 +74,7 @@ public final class HeatTuning {
     public static final double TANK_STEAM_PRESSURE_GAIN = 0.25D;
     public static final int PRESSURISER_INTERVAL = 20;
     public static final double PRESSURISER_GAIN = 200.0D;
-    public static final double PRESSURISER_MAX_PRESSURE = TANK_MAX_PRESSURE;
+    public static final double PRESSURISER_MAX_PRESSURE = 20000.0D;
     public static final double PRESSURISER_REFERENCE_RPM = 32.0D;
     public static final double PRESSURISER_FULL_RPM = 256.0D;
     public static final double PRESSURISER_VENT_FRACTION = 0.3D;

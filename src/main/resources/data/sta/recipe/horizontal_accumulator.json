@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ZZC",
+    "ZB ",
+    "ZZC"
+  ],
+  "key": {
+    "C": {
+      "item": "sta:cable"
+    },
+    "Z": {
+      "item": "create:zinc_ingot"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "sta:horizontal_accumulator"
+  }
+}

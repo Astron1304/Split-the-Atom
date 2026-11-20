@@ -60,10 +60,24 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SplittheAtom.ACCUMULATOR_ENTITY.get(),
                 (be, side) -> be.access);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SplittheAtom.HORIZONTAL_ACCUMULATOR_ENTITY.get(),
+                (be, side) -> be.access);
     }
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    private BlockPos cell(int along, int a, int b) {
+        return switch (getMainConnectionAxis()) {
+            case X -> worldPosition.offset(along, a, b);
+            case Y -> worldPosition.offset(a, along, b);
+            case Z -> worldPosition.offset(a, b, along);
+        };
+    }
+
+    private Iterable<BlockPos> cells() {
+        return BlockPos.betweenClosed(worldPosition, cell(height - 1, width - 1, width - 1));
     }
 
     public int blocks() {
@@ -97,9 +111,7 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
             return;
         }
         int share = head.energy / head.blocks();
-        BlockPos origin = head.getBlockPos();
-        for (BlockPos cell : BlockPos.betweenClosed(origin,
-                origin.offset(head.width - 1, head.height - 1, head.width - 1))) {
+        for (BlockPos cell : head.cells()) {
             if (level.getBlockEntity(cell) instanceof AccumulatorBlockEntity part) {
                 part.energy = share;
                 part.setChanged();
@@ -141,20 +153,16 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
     }
 
     private void refreshCharge() {
-        double filled = capacity() <= 0 ? 0.0D : (double) energy / capacity() * height;
-        for (int y = 0; y < height; y++) {
-            double layer = Mth.clamp(filled - y, 0.0D, 1.0D);
+        int rise = getMainConnectionAxis() == Axis.Y ? height : width;
+        double filled = capacity() <= 0 ? 0.0D : (double) energy / capacity() * rise;
+        for (BlockPos cell : cells()) {
+            double layer = Mth.clamp(filled - (cell.getY() - worldPosition.getY()), 0.0D, 1.0D);
             int charge = layer <= 0.0D ? 0
                     : Mth.clamp((int) Math.ceil(layer * AccumulatorTuning.CHARGE_STEPS - 1.0E-6D), 1,
                             AccumulatorTuning.CHARGE_STEPS);
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < width; z++) {
-                    BlockPos cell = worldPosition.offset(x, y, z);
-                    BlockState state = level.getBlockState(cell);
-                    if (AccumulatorBlock.isAccumulator(state) && state.getValue(AccumulatorBlock.CHARGE) != charge) {
-                        level.setBlock(cell, state.setValue(AccumulatorBlock.CHARGE, charge), 2);
-                    }
-                }
+            BlockState state = level.getBlockState(cell);
+            if (AccumulatorBlock.isAccumulator(state) && state.getValue(AccumulatorBlock.CHARGE) != charge) {
+                level.setBlock(cell, state.setValue(AccumulatorBlock.CHARGE, charge), 2);
             }
         }
     }
@@ -177,23 +185,14 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
             return;
         }
         BlockState state = level.getBlockState(worldPosition);
-        if (!AccumulatorBlock.isAccumulator(state)) {
+        if (!(state.getBlock() instanceof AccumulatorBlock block)) {
             return;
         }
         AccumulatorBlockEntity head = getControllerBE();
         if (head == null) {
             return;
         }
-        BlockPos origin = head.getBlockPos();
-        int dy = worldPosition.getY() - origin.getY();
-        BlockState wanted = state
-                .setValue(AccumulatorBlock.WIDTH, Mth.clamp(head.width, 1, AccumulatorTuning.MAX_WIDTH))
-                .setValue(AccumulatorBlock.X,
-                        Mth.clamp(worldPosition.getX() - origin.getX(), 0, AccumulatorTuning.MAX_WIDTH - 1))
-                .setValue(AccumulatorBlock.Z,
-                        Mth.clamp(worldPosition.getZ() - origin.getZ(), 0, AccumulatorTuning.MAX_WIDTH - 1))
-                .setValue(AccumulatorBlock.BOTTOM, dy == 0)
-                .setValue(AccumulatorBlock.TOP, dy == head.height - 1);
+        BlockState wanted = block.shaped(state, worldPosition.subtract(head.getBlockPos()), head.width, head.height);
         if (wanted != state) {
             level.setBlock(worldPosition, wanted, 2);
         }
@@ -201,8 +200,7 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
 
     private void gatherEnergy() {
         long total = energy;
-        for (BlockPos cell : BlockPos.betweenClosed(worldPosition,
-                worldPosition.offset(width - 1, height - 1, width - 1))) {
+        for (BlockPos cell : cells()) {
             if (level.getBlockEntity(cell) instanceof AccumulatorBlockEntity part && part != this) {
                 total += part.energy;
                 part.energy = 0;
@@ -281,8 +279,7 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
         stateStale = true;
         if (isController()) {
             gatherEnergy();
-            for (BlockPos cell : BlockPos.betweenClosed(worldPosition,
-                    worldPosition.offset(width - 1, height - 1, width - 1))) {
+            for (BlockPos cell : cells()) {
                 if (level.getBlockEntity(cell) instanceof AccumulatorBlockEntity part) {
                     part.stateStale = true;
                 }
@@ -294,12 +291,13 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
 
     @Override
     public Axis getMainConnectionAxis() {
-        return Axis.Y;
+        BlockState state = getBlockState();
+        return state.getBlock() instanceof AccumulatorBlock block ? block.axis(state) : Axis.Y;
     }
 
     @Override
     public int getMaxLength(Axis longAxis, int width) {
-        return longAxis == Axis.Y ? AccumulatorTuning.MAX_HEIGHT : AccumulatorTuning.MAX_WIDTH;
+        return longAxis == getMainConnectionAxis() ? AccumulatorTuning.MAX_HEIGHT : AccumulatorTuning.MAX_WIDTH;
     }
 
     @Override

@@ -1,0 +1,30 @@
+{
+  "parent": "sta:power/need_for_speed",
+  "display": {
+    "icon": {
+      "id": "sta:electric_generator"
+    },
+    "title": {
+      "translate": "advancements.sta.power.its_alive.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.its_alive.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sta:electric_generator"
+          }
+        ]
+      }
+    }
+  }
+}

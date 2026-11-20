@@ -1,0 +1,6564 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w1_0_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "1",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_0_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w2_1_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "2",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_0_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_1_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w3_2_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "3",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_0_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_1_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_2_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w4_3_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "4",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_0_4_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "0",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_1_4_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "1",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_2_4_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "2",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_3_4_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "3",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_0_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "0",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_1_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "1",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_2_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "2",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_3_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "3",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "false",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "false",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4_f"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4_f",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "true",
+        "back": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4_f_b"
+      },
+      "when": {
+        "axis": "x",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/w5_4_4_f_b",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "width": "5",
+        "column": "4",
+        "row": "4",
+        "front": "true",
+        "back": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_0"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_0",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_1"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_1",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_2"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_2",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_3"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_3",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_4"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_north_4",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "column": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_0"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_0",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "0"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_1"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_1",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "1"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_2"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_2",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "2"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_3"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_3",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "3"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_4"
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "x"
+          },
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/horizontal_accumulator/gauge_south_4",
+        "y": 90
+      },
+      "when": {
+        "AND": [
+          {
+            "axis": "z"
+          },
+          {
+            "charge": "4"
+          },
+          {
+            "OR": [
+              {
+                "width": "1",
+                "column": "0"
+              },
+              {
+                "width": "2",
+                "column": "1"
+              },
+              {
+                "width": "3",
+                "column": "2"
+              },
+              {
+                "width": "4",
+                "column": "3"
+              },
+              {
+                "width": "5",
+                "column": "4"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -244,7 +244,7 @@ public final class NukeRenderer {
             return;
         }
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double now = NukeClient.frameTime(level, partialTick);
+        double now = NukeClient.frameTime(partialTick);
         NukeClient.prune(level, now);
         if (NukeClient.isEmpty()) {
             return;

@@ -33,7 +33,7 @@ final class NukeCamera {
             return;
         }
         Vec3 camera = event.getCamera().getPosition();
-        double now = mc.level.getGameTime() + event.getPartialTick();
+        double now = NukeClient.frameTime((float) event.getPartialTick());
         double pitch = 0.0D;
         double yaw = 0.0D;
         double roll = 0.0D;
@@ -91,7 +91,7 @@ final class NukeCamera {
             return;
         }
         Vec3 camera = event.getCamera().getPosition();
-        double now = mc.level.getGameTime() + event.getPartialTick();
+        double now = NukeClient.frameTime((float) event.getPartialTick());
         double delta = 0.0D;
         for (NukeClient.Blast blast : NukeClient.blasts()) {
             double hit = blast.age(now) - NukeScale.shockArrival(blast.power, camera.distanceTo(blast.pos));

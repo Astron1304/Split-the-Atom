@@ -144,6 +144,20 @@ public class PressuriserTest {
         });
     }
 
+    @GameTest(template = "empty3x3x4", timeoutTicks = 600)
+    public static void flatOutItBurstsTheTankUnderIt(GameTestHelper helper) {
+        BlockPos vessel = new BlockPos(1, 1, 1);
+        BlockPos pressuriser = new BlockPos(1, 2, 1);
+        helper.setBlock(vessel, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        place(helper, pressuriser, Direction.NORTH, 256);
+        helper.assertTrue(PressuriserBlockEntity.targetFor(256.0F) > HeatTuning.TANK_MAX_PRESSURE,
+                "full speed should ask for more than a tank is rated for");
+
+        helper.succeedWhen(() -> helper.assertTrue(helper.getBlockState(vessel).isAir(),
+                "the tank should have burst once the pressuriser pushed it past "
+                        + Math.round(HeatTuning.TANK_MAX_PRESSURE) + " kPa"));
+    }
+
     @GameTest(template = "empty3x3x4", timeoutTicks = 300)
     public static void oneWithNoPipeAttachedDoesNothing(GameTestHelper helper) {
         BlockPos pressuriser = new BlockPos(1, 2, 1);

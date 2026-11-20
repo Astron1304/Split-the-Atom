@@ -1,0 +1,30 @@
+{
+  "parent": "sta:fuel/my_precious",
+  "display": {
+    "icon": {
+      "id": "sta:control_rod"
+    },
+    "title": {
+      "translate": "advancements.sta.reactor.you_shall_not_pass.title"
+    },
+    "description": {
+      "translate": "advancements.sta.reactor.you_shall_not_pass.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sta:control_rod"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "sta:root",
+  "display": {
+    "icon": {
+      "id": "sta:geiger_counter"
+    },
+    "title": {
+      "translate": "advancements.sta.radiation.stalker.title"
+    },
+    "description": {
+      "translate": "advancements.sta.radiation.stalker.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sta:geiger_counter",
+              "sta:dosimeter"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

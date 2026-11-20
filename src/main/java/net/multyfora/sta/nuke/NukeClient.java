@@ -14,6 +14,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @OnlyIn(Dist.CLIENT)
@@ -26,7 +27,7 @@ public final class NukeClient {
         final float power;
         final double groundY;
         final double solidY;
-        final long startTick;
+        final double clientStart;
         final double scale;
         final double cloudTimeScale;
         final double lifetimeSeconds;
@@ -40,14 +41,14 @@ public final class NukeClient {
         double adapt;
         long adaptNanos;
 
-        Blast(NukeStartPayload payload) {
+        Blast(NukeStartPayload payload, double clientStart) {
             this.id = payload.id();
             this.dimension = payload.dimension();
             this.pos = new Vec3(payload.x(), payload.y(), payload.z());
             this.power = payload.power();
             this.groundY = payload.groundY();
             this.solidY = payload.solidY();
-            this.startTick = payload.startTick();
+            this.clientStart = clientStart;
             this.scale = NukeScale.scale(power);
             this.cloudTimeScale = NukeScale.cloudTimeScale(power);
             this.lifetimeSeconds = NukeEffects.visibleSeconds(power);
@@ -59,7 +60,7 @@ public final class NukeClient {
         }
 
         double age(double now) {
-            return (now - startTick) / 20.0D;
+            return (now - clientStart) / 20.0D;
         }
 
         double burstHeight() {
@@ -76,7 +77,9 @@ public final class NukeClient {
     }
 
     private static final Map<Integer, Blast> BLASTS = new LinkedHashMap<>();
-    private static double lastNow = Double.NEGATIVE_INFINITY;
+    private static final double RESYNC_TOLERANCE_TICKS = 40.0D;
+    private static long ticks;
+    private static double lastNow;
 
     private NukeClient() {
     }
@@ -88,12 +91,18 @@ public final class NukeClient {
         NeoForge.EVENT_BUS.addListener(NukeCamera::onComputeCameraAngles);
         NeoForge.EVENT_BUS.addListener(NukeCamera::onComputeFov);
         NeoForge.EVENT_BUS.addListener(NukeClient::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(NukeClient::onClientTick);
         NukeNoise.prepare();
         NukeLodDepth.init();
     }
 
     public static void handleStart(NukeStartPayload payload) {
-        Blast blast = new Blast(payload);
+        double clientStart = ticks - (payload.serverTick() - payload.startTick());
+        Blast known = BLASTS.get(payload.id());
+        if (known != null && Math.abs(known.clientStart - clientStart) <= RESYNC_TOLERANCE_TICKS) {
+            return;
+        }
+        Blast blast = new Blast(payload, clientStart);
         BLASTS.put(blast.id, blast);
         NukeAudio.track(blast);
     }
@@ -111,13 +120,20 @@ public final class NukeClient {
         return BLASTS.values();
     }
 
-    static double frameTime(ClientLevel level, float partialTick) {
-        double now = level.getGameTime() + partialTick;
-        if (now < lastNow && lastNow - now < 100.0D) {
-            now = lastNow;
+    static double frameTime(float partialTick) {
+        lastNow = Math.max(lastNow, ticks + partialTick);
+        return lastNow;
+    }
+
+    static double tickTime() {
+        return Math.max(lastNow, ticks);
+    }
+
+    private static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
+            ticks++;
         }
-        lastNow = now;
-        return now;
     }
 
     static void prune(ClientLevel level, double now) {
@@ -127,7 +143,6 @@ public final class NukeClient {
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         BLASTS.clear();
-        lastNow = Double.NEGATIVE_INFINITY;
         NukeAudio.stopAll();
         NukeRenderer.releaseTargets();
     }

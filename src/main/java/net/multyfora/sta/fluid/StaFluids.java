@@ -89,6 +89,44 @@ public final class StaFluids {
     public static final DeferredItem<BucketItem> URANIUM_SOLUTION_BUCKET = ITEMS.registerItem("uranium_solution_bucket",
             properties -> new BucketItem(URANIUM_SOLUTION.get(), properties.craftRemainder(Items.BUCKET).stacksTo(1)));
 
+    public static final ResourceLocation MINERAL_BRINE_STILL =
+            ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "block/mineral_brine_still");
+    public static final ResourceLocation MINERAL_BRINE_FLOW =
+            ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "block/mineral_brine_flow");
+    public static final int MINERAL_BRINE_TINT = 0xFFFFFFFF;
+
+    public static final DeferredHolder<FluidType, FluidType> MINERAL_BRINE_TYPE = FLUID_TYPES.register(
+            "mineral_brine", () -> new FluidType(FluidType.Properties.create()
+                    .temperature((int) Math.round(HeatTuning.AMBIENT_TEMPERATURE))
+                    .canConvertToSource(true)
+                    .canDrown(true)
+                    .canSwim(true)
+                    .canExtinguish(true)
+                    .canHydrate(true)
+                    .supportsBoating(true)
+                    .fallDistanceModifier(0.0F)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+                    .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)));
+
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MINERAL_BRINE =
+            FLUIDS.register("mineral_brine", () -> new BaseFlowingFluid.Source(mineralBrineProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_MINERAL_BRINE =
+            FLUIDS.register("flowing_mineral_brine", () -> new BaseFlowingFluid.Flowing(mineralBrineProperties()));
+
+    public static final DeferredBlock<LiquidBlock> MINERAL_BRINE_BLOCK = BLOCKS.register("mineral_brine",
+            () -> new LiquidBlock(MINERAL_BRINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+                    .mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)));
+
+    public static final DeferredItem<BucketItem> MINERAL_BRINE_BUCKET = ITEMS.registerItem("mineral_brine_bucket",
+            properties -> new BucketItem(MINERAL_BRINE.get(), properties.craftRemainder(Items.BUCKET).stacksTo(1)));
+
+    private static BaseFlowingFluid.Properties mineralBrineProperties() {
+        return new BaseFlowingFluid.Properties(MINERAL_BRINE_TYPE, MINERAL_BRINE, FLOWING_MINERAL_BRINE)
+                .block(MINERAL_BRINE_BLOCK)
+                .bucket(MINERAL_BRINE_BUCKET);
+    }
+
     private static BaseFlowingFluid.Properties uraniumSolutionProperties() {
         return new BaseFlowingFluid.Properties(URANIUM_SOLUTION_TYPE, URANIUM_SOLUTION, FLOWING_URANIUM_SOLUTION)
                 .block(URANIUM_SOLUTION_BLOCK)

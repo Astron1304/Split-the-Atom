@@ -33,6 +33,10 @@ repositories {
         url = 'https://maven.blamejared.com/'
     }
     maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+    maven {
         name = 'Ryanhcode'
         url = 'https://maven.ryanhcode.dev/releases'
     }
@@ -129,7 +133,14 @@ dependencies {
     implementation "dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:${flywheel_version}"
     runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-1.21.1:${flywheel_version}"
 
-    localRuntime "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
+    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+    if (project.findProperty('recipeViewer') != 'emi') {
+        localRuntime "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    }
+    if (project.findProperty('recipeViewer') in ['emi', 'both']) {
+        localRuntime "dev.emi:emi-neoforge:${emi_version}"
+    }
 
     compileOnly "maven.modrinth:distanthorizonsapi:${dh_api_version}"
 

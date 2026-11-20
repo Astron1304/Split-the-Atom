@@ -264,5 +264,31 @@
         "stream": false
       }
     ]
+  },
+  "item.flashlight.crank": {
+    "subtitle": "subtitles.sta.item.flashlight.crank",
+    "sounds": [
+      "sta:flashlight/crank1",
+      "sta:flashlight/crank2",
+      "sta:flashlight/crank3"
+    ]
+  },
+  "block.siren.wail": {
+    "subtitle": "subtitles.sta.block.siren.wail",
+    "sounds": [
+      {
+        "name": "sta:siren/wail",
+        "stream": true,
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "music_disc.geiger": {
+    "sounds": [
+      {
+        "name": "sta:music_disc/geiger",
+        "stream": true
+      }
+    ]
   }
 }

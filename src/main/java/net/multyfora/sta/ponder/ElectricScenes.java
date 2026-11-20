@@ -445,10 +445,10 @@ final class ElectricScenes {
             scene.idle(6);
         }
         scene.idle(10);
-        PonderFx.line(scene, "Accumulators store FE. Like Fluid Tanks they join into one bank, up to 3x3 wide "
+        PonderFx.line(scene, "Accumulators store FE. Like Fluid Tanks they join into one bank, up to 5x5 wide "
                         + "and 16 blocks tall")
                 .key().at(front).show();
-        PonderFx.line(scene, "Every block holds 2,000,000 FE, so a full 3x3x16 bank holds 288 million")
+        PonderFx.line(scene, "Every block holds 2,000,000 FE, so a full 5x5x16 bank holds 800 million")
                 .at(front).show();
         PonderFx.line(scene, "Placing one on top of a wide bank fills the whole layer. Sneak to place just one")
                 .at(front).show();

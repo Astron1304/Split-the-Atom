@@ -97,7 +97,7 @@ public class ReactorPlantTest {
         build(helper, true);
         helper.onEachTick(() -> {
             if (controller(helper) != null) {
-                controller(helper).charge(HeatTuning.PRESSURISER_MAX_PRESSURE);
+                controller(helper).charge(HeatTuning.TANK_MAX_PRESSURE);
             }
         });
         helper.runAfterDelay(5L, () -> {
@@ -150,7 +150,7 @@ public class ReactorPlantTest {
             if (vat == null || tank == null) {
                 return;
             }
-            vat.charge(HeatTuning.PRESSURISER_MAX_PRESSURE);
+            vat.charge(HeatTuning.TANK_MAX_PRESSURE);
             ReinforcedFluidTank contents = tank.vesselInventory();
             int taken = contents.drainSteam(Integer.MAX_VALUE, FluidAction.EXECUTE).getAmount();
             tank.setPressure(kPa);
@@ -412,61 +412,94 @@ public class ReactorPlantTest {
             double flow = admitted[0] / 100.0D;
             double perMb = suPerMb(helper, TurbineSize.STANDARD, flow);
             double rod = perMb * ROD_STEAM;
-            helper.assertTrue(rod > 65000.0D && rod < 140000.0D,
+            helper.assertTrue(rod > 130000.0D && rod < 280000.0D,
                     "one rod's " + Math.round(ROD_STEAM) + " mB/t of reactor steam through a turbine into a condenser "
-                            + "should make well over 65k SU, it would make " + Math.round(rod) + " (" + Math.round(perMb)
+                            + "should make well over 130k SU, it would make " + Math.round(rod) + " (" + Math.round(perMb)
                             + " SU per mB/t on " + Math.round(flow) + " mB/t)");
             helper.succeed();
         });
     }
 
+    private static final double CREATE_SU_PER_HEAT = 16384.0D;
+    private static final double BURNER_BONUS = 1.2D;
+    private static final double SEETHING_BOILER_KPA = 210.0D;
+    private static final double LIT_BOILER_KPA = 125.0D;
+
     @GameTest(template = "empty3x3x4", timeoutTicks = 600)
-    public static void aSeethingBurnerIsWorthAPairOfSteamEngines(GameTestHelper helper) {
+    public static void aSeethingBurnerBoilsWhatItsTurbineTakes(GameTestHelper helper) {
+        long[] drawn = firedBoiler(helper, HeatLevel.SEETHING, HeatTuning.TANK_SUPERHEATED_TEMPERATURE,
+                SEETHING_BOILER_KPA);
+        helper.runAfterDelay(500L, () -> {
+            double rate = drawn[0] / 400.0D;
+            helper.assertTrue(rate > 18.0D && rate < 24.0D,
+                    "a seething column should boil about the 21 mB/t a low pressure turbine takes at "
+                            + Math.round(SEETHING_BOILER_KPA) + " kPa, it made " + rate);
+            helper.assertTrue(ROD_STEAM > 2.5D * rate,
+                    "and a reference rod should be worth several of them, " + Math.round(ROD_STEAM)
+                            + " against " + Math.round(rate) + " mB/t");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 600)
+    public static void aLitBurnerBoilsWhatItsTurbineTakes(GameTestHelper helper) {
+        long[] drawn = firedBoiler(helper, HeatLevel.KINDLED, HeatTuning.TANK_HEATED_TEMPERATURE, LIT_BOILER_KPA);
+        helper.runAfterDelay(500L, () -> {
+            double rate = drawn[0] / 400.0D;
+            helper.assertTrue(rate > 10.0D && rate < 15.0D,
+                    "a lit column should boil about the 12.5 mB/t a low pressure turbine takes at "
+                            + Math.round(LIT_BOILER_KPA) + " kPa, it made " + rate);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 600)
+    public static void aSeethingBurnerBeatsTwoCreateEnginesByAFifth(GameTestHelper helper) {
+        burnerTurbine(helper, SEETHING_BOILER_KPA, 2, "seething");
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 600)
+    public static void aLitBurnerBeatsOneCreateEngineByAFifth(GameTestHelper helper) {
+        burnerTurbine(helper, LIT_BOILER_KPA, 1, "lit");
+    }
+
+    private static long[] firedBoiler(GameTestHelper helper, HeatLevel heat, double kelvin, double kPa) {
         BlockPos burnerPos = new BlockPos(1, 1, 1);
         BlockPos boilerPos = new BlockPos(1, 2, 1);
         helper.setBlock(burnerPos, AllBlocks.BLAZE_BURNER.get().defaultBlockState()
-                .setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.SEETHING));
+                .setValue(BlazeBurnerBlock.HEAT_LEVEL, heat));
         if (helper.getBlockEntity(burnerPos) instanceof BlazeBurnerBlockEntity burner) {
             burner.isCreative = true;
         }
         helper.setBlock(boilerPos, SplittheAtom.REINFORCED_TANK.get());
         ReinforcedTankBlockEntity boiler = tankAt(helper, boilerPos);
         boiler.vesselInventory().fill(new FluidStack(Fluids.WATER, 6000), FluidAction.EXECUTE);
-        boiler.setTemperature(HeatTuning.TANK_SUPERHEATED_TEMPERATURE);
+        boiler.setTemperature(kelvin);
 
         long[] drawn = { 0L };
         helper.onEachTick(() -> {
             ReinforcedFluidTank contents = boiler.vesselInventory();
             drawn[0] += contents.drainSteam(Integer.MAX_VALUE, FluidAction.EXECUTE).getAmount();
-            boiler.setPressure(600.0D);
+            boiler.setPressure(kPa);
             contents.fill(new FluidStack(Fluids.WATER, Math.max(0, 6000 - contents.getFluidAmount())),
                     FluidAction.EXECUTE);
         });
         helper.runAfterDelay(100L, () -> drawn[0] = 0L);
-        helper.runAfterDelay(500L, () -> {
-            double rate = drawn[0] / 400.0D;
-            double perEngineMb = rate / 2.0D;
-            helper.assertTrue(rate > 25.0D && rate < 50.0D,
-                    "a seething column should boil a few dozen mB a tick, it made " + rate);
-            helper.assertTrue(ROD_STEAM > 1.5D * rate,
-                    "and a reference rod should be worth well over one of them, " + Math.round(ROD_STEAM)
-                            + " against " + Math.round(rate) + " mB/t, " + Math.round(perEngineMb) + " per engine");
-            helper.succeed();
-        });
+        return drawn;
     }
 
-    @GameTest(template = "empty16x32x16", timeoutTicks = 600)
-    public static void aBurnersSteamMatchesCreatesEngines(GameTestHelper helper) {
-        long[] admitted = turbineOn(helper, TurbineSize.LOW_PRESSURE, 900.0D);
+    private static void burnerTurbine(GameTestHelper helper, double kPa, int createHeat, String burner) {
+        long[] admitted = turbineOn(helper, TurbineSize.LOW_PRESSURE, kPa);
         helper.runAfterDelay(400L, () -> admitted[0] = 0L);
         helper.runAfterDelay(500L, () -> {
             double flow = admitted[0] / 100.0D;
-            double burner = suPerMb(helper, TurbineSize.LOW_PRESSURE, flow) * 36.0D;
-            helper.assertTrue(flow > 30.0D, "a low pressure turbine should swallow a seething burner's 36 mB/t at a "
-                    + "fired boiler's 900 kPa, it took " + Math.round(flow));
-            helper.assertTrue(burner > 28000.0D && burner < 52000.0D,
-                    "a seething burner's steam through a low pressure turbine should make about the 32k SU two Create "
-                            + "engines would, it would make " + Math.round(burner));
+            double su = suPerMb(helper, TurbineSize.LOW_PRESSURE, flow) * flow;
+            double create = CREATE_SU_PER_HEAT * createHeat;
+            double target = create * BURNER_BONUS;
+            helper.assertTrue(su > target * 0.92D && su < target * 1.08D,
+                    "a " + burner + " burner's boiler through a low pressure turbine at " + Math.round(kPa)
+                            + " kPa should make about 20% more than the " + Math.round(create)
+                            + " SU Create's engines would, it made " + Math.round(su) + " on " + flow + " mB/t");
             helper.succeed();
         });
     }

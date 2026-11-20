@@ -64,11 +64,11 @@ public final class StaClientConfig {
 
         QUALITY = builder
                 .comment("Visual quality preset for high-pressure steam plumes, vessel explosions and Cherenkov glows (LOW, MEDIUM, HIGH, CINEMATIC). LOW falls back to the original simple steam rendering and a cheap, reduced-resolution Cherenkov glow; CINEMATIC renders everything in full.")
-                .defineEnum("quality", Quality.CINEMATIC);
+                .defineEnum("quality", Quality.HIGH);
 
         NUKE_QUALITY = builder
                 .comment("Visual quality preset for nuclear detonations (LOW, MEDIUM, HIGH, CINEMATIC). CINEMATIC is the full volumetric cloud at full rate; HIGH and MEDIUM march the same cloud at reduced resolution with coarser lighting and less detail; LOW draws a blocky, Minecraft-style voxel cloud with no volumetric rendering at all.")
-                .defineEnum("nukeQuality", Quality.CINEMATIC);
+                .defineEnum("nukeQuality", Quality.MEDIUM);
 
         CAMERA_SHAKE = builder
                 .comment("Enable distance-attenuated camera shake, FOV punch, and overexposure flash during tank explosions.")
@@ -114,7 +114,7 @@ public final class StaClientConfig {
         try {
             return QUALITY.get();
         } catch (IllegalStateException e) {
-            return Quality.CINEMATIC;
+            return Quality.HIGH;
         }
     }
 
@@ -122,7 +122,7 @@ public final class StaClientConfig {
         try {
             return NUKE_QUALITY.get();
         } catch (IllegalStateException e) {
-            return Quality.CINEMATIC;
+            return Quality.MEDIUM;
         }
     }
 

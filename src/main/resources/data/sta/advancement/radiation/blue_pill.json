@@ -1,0 +1,23 @@
+{
+  "parent": "sta:radiation/mr_stark",
+  "display": {
+    "icon": {
+      "id": "sta:prussian_blue"
+    },
+    "title": {
+      "translate": "advancements.sta.radiation.blue_pill.title"
+    },
+    "description": {
+      "translate": "advancements.sta.radiation.blue_pill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "sta:bomb/stop_worrying",
+  "display": {
+    "icon": {
+      "id": "sta:explosive_lens"
+    },
+    "title": {
+      "translate": "advancements.sta.bomb.double_o_seven.title"
+    },
+    "description": {
+      "translate": "advancements.sta.bomb.double_o_seven.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

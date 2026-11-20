@@ -8,6 +8,8 @@
     "sta:cable_merger",
     "sta:andesite_encased_cable",
     "sta:brass_encased_cable",
-    "sta:accumulator"
+    "sta:accumulator",
+    "sta:horizontal_accumulator",
+    "sta:siren_pole"
   ]
 }

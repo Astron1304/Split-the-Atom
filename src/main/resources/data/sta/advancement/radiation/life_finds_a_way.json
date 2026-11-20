@@ -1,0 +1,23 @@
+{
+  "parent": "sta:radiation/mr_stark",
+  "display": {
+    "icon": {
+      "id": "sta:marrow_stimulant"
+    },
+    "title": {
+      "translate": "advancements.sta.radiation.life_finds_a_way.title"
+    },
+    "description": {
+      "translate": "advancements.sta.radiation.life_finds_a_way.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

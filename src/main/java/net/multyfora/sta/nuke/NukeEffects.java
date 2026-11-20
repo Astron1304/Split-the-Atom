@@ -13,9 +13,12 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.radiation.Fallout;
+import net.multyfora.sta.siren.NukeWarnings;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +27,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -94,8 +99,8 @@ public final class NukeEffects {
             return destruction != null;
         }
 
-        NukeStartPayload toPayload() {
-            return new NukeStartPayload(id, dimension, pos.x, pos.y, pos.z, power, groundY, solidY, startTick);
+        NukeStartPayload toPayload(long now) {
+            return new NukeStartPayload(id, dimension, pos.x, pos.y, pos.z, power, groundY, solidY, startTick, now);
         }
     }
 
@@ -121,7 +126,8 @@ public final class NukeEffects {
         ACTIVE.put(detonation.id, detonation);
         Fallout.prompt(level, pos, power);
         Fallout.depositBurst(level, pos, power, detonation.groundY);
-        PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload());
+        NukeWarnings.report(level, pos, power, NukeWarnings.AFTERMATH_TICKS);
+        PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload(level.getGameTime()));
         return detonation;
     }
 
@@ -166,7 +172,7 @@ public final class NukeEffects {
             }
             detonation.startTick = level.getGameTime() - Math.round(seconds * 20.0D);
             detonation.flashed |= seconds >= THERMAL_PULSE_SECONDS;
-            PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload());
+            PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload(level.getGameTime()));
         }
         return ACTIVE.size();
     }
@@ -231,6 +237,9 @@ public final class NukeEffects {
             float heat = (float) (1.0D - distance / radius);
             entity.igniteForSeconds(4.0F + 14.0F * heat);
             entity.hurt(level.damageSources().inFire(), 2.0F + 18.0F * heat * heat);
+            if (entity instanceof Player player && player.isAlive()) {
+                StaAdvancements.award(player, StaAdvancements.NUKE_FLASH);
+            }
         }
     }
 
@@ -278,6 +287,20 @@ public final class NukeEffects {
         return true;
     }
 
+    private static boolean irradiateDisc(ItemEntity item) {
+        ItemStack stack = item.getItem();
+        if (!stack.has(DataComponents.JUKEBOX_PLAYABLE) || stack.is(SplittheAtom.MUSIC_DISC_GEIGER.get())) {
+            return false;
+        }
+        item.setItem(new ItemStack(SplittheAtom.MUSIC_DISC_GEIGER.get(), stack.getCount()));
+        item.setInvulnerable(true);
+        item.setUnlimitedLifetime();
+        item.clearFire();
+        item.setDeltaMovement(item.getDeltaMovement().add(0.0D, 0.2D, 0.0D));
+        item.hurtMarked = true;
+        return true;
+    }
+
     private static void strikeEntities(ServerLevel level, Detonation detonation, double front) {
         double radius = Math.min(front, reach(detonation));
         List<Entity> reached = new ArrayList<>();
@@ -292,10 +315,16 @@ public final class NukeEffects {
             Vec3 offset = entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D).subtract(detonation.pos);
             double distance = Math.max(offset.length(), 0.5D);
             double pressure = NukeScale.overpressure(detonation.power, distance);
+            if (entity instanceof ItemEntity item && irradiateDisc(item)) {
+                continue;
+            }
             if (entity instanceof Player player && player.getAbilities().invulnerable) {
                 pressure *= 0.6D;
             } else if (entity instanceof LivingEntity) {
                 entity.hurt(level.damageSources().explosion(null, null), (float) (LETHAL_DAMAGE * pressure));
+                if (entity instanceof Player player && player.isAlive()) {
+                    StaAdvancements.award(player, StaAdvancements.NUKE_SURVIVED);
+                }
             } else if (distance < NukeScale.FIREBALL * NukeScale.scale(detonation.power)) {
                 entity.discard();
                 continue;
@@ -333,7 +362,7 @@ public final class NukeEffects {
         ResourceKey<Level> dimension = player.level().dimension();
         for (Detonation detonation : ACTIVE.values()) {
             if (detonation.dimension == dimension) {
-                PacketDistributor.sendToPlayer(player, detonation.toPayload());
+                PacketDistributor.sendToPlayer(player, detonation.toPayload(player.serverLevel().getGameTime()));
             }
         }
     }
@@ -351,5 +380,6 @@ public final class NukeEffects {
         ACTIVE.clear();
         LINGERING.clear();
         nextId = 1;
+        NukeWarnings.clear();
     }
 }

@@ -10,8 +10,11 @@ import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
+import net.minecraft.world.phys.Vec3;
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaGoggles;
+import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.SteamSink;
 import net.multyfora.sta.pipe.SteamVents;
@@ -597,6 +600,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
                     x + (level.random.nextDouble() - 0.5D) * 0.3D, y + rise,
                     z + (level.random.nextDouble() - 0.5D) * 0.3D, 1, 0.02D, 0.0D, 0.02D, 0.0D);
         }
+        SteamBurns.puff(level, x, y, z);
         ventPhase = (ventPhase + 1) % HeatTuning.TANK_VENT_RISE;
     }
 
@@ -755,6 +759,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
         double centreX = worldPosition.getX() + width / 2.0D;
         double centreY = worldPosition.getY() + height / 2.0D;
         double centreZ = worldPosition.getZ() + width / 2.0D;
+        StaAdvancements.awardNear(level, new Vec3(centreX, centreY, centreZ), 24.0D, StaAdvancements.TANK_BURST);
         float radius = (float) Mth.clamp(
                 HeatTuning.TANK_BURST_RADIUS_BASE + doomed.size() * HeatTuning.TANK_BURST_RADIUS_PER_BLOCK,
                 HeatTuning.TANK_BURST_RADIUS_BASE, HeatTuning.TANK_BURST_RADIUS_MAX);
@@ -787,6 +792,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
                 glowOptions, glowOptions, SoundEvents.GENERIC_EXPLODE);
         level.sendParticles(new BurstParticleOptions(radius, width, height, tempK, steamRatio, liquidRatio),
                 centreX, worldPosition.getY() + 0.5D, centreZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        SteamBurns.cloud(level, new Vec3(centreX, centreY, centreZ), radius + Math.max(width, height) / 2.0D);
         level.sendParticles(ParticleTypes.CLOUD, centreX, centreY, centreZ,
                 HeatTuning.TANK_BURST_CLOUD_PARTICLES, spreadX, spreadY, spreadZ, 0.02D);
         level.sendParticles(StaParticles.STEAM.get(), centreX, centreY, centreZ,
@@ -1023,6 +1029,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
                             (float) getTemperature(),
                             -1.0F),
                     lx, seamY, lz, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            SteamBurns.jet(level, lx, seamY, lz, face, leakReach, leakSize, strain * 0.5D);
             if (s == 0 && level.random.nextFloat() < 0.45F + 0.45F * (float) strain) {
                 level.playSound(null, lx, seamY, lz, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
                         0.18F + 0.25F * (float) strain, 1.75F + level.random.nextFloat() * 0.25F);

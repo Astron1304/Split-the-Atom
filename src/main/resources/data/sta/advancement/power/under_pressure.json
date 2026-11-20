@@ -1,0 +1,23 @@
+{
+  "parent": "sta:power/man_of_steel",
+  "display": {
+    "icon": {
+      "id": "sta:reinforced_tank"
+    },
+    "title": {
+      "translate": "advancements.sta.power.under_pressure.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.under_pressure.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

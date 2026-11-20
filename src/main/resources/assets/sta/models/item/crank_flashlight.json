@@ -6,8 +6,8 @@
 		32
 	],
 	"textures": {
-		"0": "crank_flashlight",
-		"particle": "crank_flashlight"
+		"0": "sta:item/crank_flashlight",
+		"particle": "sta:item/crank_flashlight"
 	},
 	"elements": [
 		{

@@ -3,7 +3,9 @@ package net.multyfora.sta.cable;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import net.minecraft.world.entity.player.Player;
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaSounds;
 import net.multyfora.sta.particle.StaParticles;
 
@@ -72,6 +74,9 @@ public final class CableShock {
         float damage = Math.min(CableTuning.SHOCK_MAX_DAMAGE, CableTuning.SHOCK_BASE_DAMAGE
                 + CableTuning.SHOCK_DAMAGE_PER_DECADE * (float) Math.log10(1.0D + power));
         if (living.hurt(damage(level), damage)) {
+            if (living instanceof Player player && player.isAlive()) {
+                StaAdvancements.award(player, StaAdvancements.SHOCKED);
+            }
             double dx = contact.x - living.getX();
             double dz = contact.z - living.getZ();
             if (dx * dx + dz * dz < 1.0E-4D) {

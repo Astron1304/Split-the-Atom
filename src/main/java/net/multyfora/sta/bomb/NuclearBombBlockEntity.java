@@ -6,11 +6,14 @@ import javax.annotation.Nullable;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 
+import net.minecraft.world.entity.player.Player;
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.StaSounds;
 import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.nuke.NukeEffects;
+import net.multyfora.sta.siren.NukeWarnings;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -40,6 +43,8 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
     private static final float ALARM_VOLUME = 6.0F;
     private static final int FINAL_SECONDS = 60;
     private static final int LAST_MOMENTS = 20;
+    private static final int DOUBLE_O_SEVEN = 7 * 20;
+    private static final double WITNESS_RADIUS = 32.0D;
 
     private int fuse = SAFE;
     @Nullable
@@ -77,10 +82,16 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
         fuse = tier().fuseTicks();
         level.setBlock(worldPosition, getBlockState().setValue(NuclearBombBlock.ARMED, true), Block.UPDATE_ALL);
         level.playSound(null, worldPosition, StaSounds.BOMB_ARMED.get(), SoundSource.BLOCKS, ALARM_VOLUME, 1.0F);
+        if (level instanceof ServerLevel server) {
+            StaAdvancements.awardNear(server, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS, StaAdvancements.BOMB_ARMED);
+        }
         sync();
     }
 
-    void disarm() {
+    void disarm(@Nullable Player player) {
+        if (player != null && armed() && fuse <= DOUBLE_O_SEVEN) {
+            StaAdvancements.award(player, StaAdvancements.BOMB_DEFUSED_LATE);
+        }
         fuse = SAFE;
         if (level != null) {
             level.setBlock(worldPosition, getBlockState().setValue(NuclearBombBlock.ARMED, false), Block.UPDATE_ALL);
@@ -103,6 +114,10 @@ public class NuclearBombBlockEntity extends BlockEntity implements IHaveGoggleIn
             detonate();
         } else {
             alarm();
+            if (level instanceof ServerLevel server && fuse % 10 == 0) {
+                NukeWarnings.report(server, Vec3.atCenterOf(worldPosition), tier().power(enrichment),
+                        NukeWarnings.HOLD_TICKS);
+            }
         }
     }
 

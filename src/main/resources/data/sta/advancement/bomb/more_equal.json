@@ -1,0 +1,30 @@
+{
+  "parent": "sta:bomb/become_death",
+  "display": {
+    "icon": {
+      "id": "sta:nuclear_bomb_large"
+    },
+    "title": {
+      "translate": "advancements.sta.bomb.more_equal.title"
+    },
+    "description": {
+      "translate": "advancements.sta.bomb.more_equal.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sta:nuclear_bomb_large"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "sta:power/spice_must_flow",
+  "display": {
+    "icon": {
+      "id": "sta:turbine_lp_stage"
+    },
+    "title": {
+      "translate": "advancements.sta.power.need_for_speed.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.need_for_speed.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sta:turbine_lp_stage",
+              "sta:turbine_hp_stage"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

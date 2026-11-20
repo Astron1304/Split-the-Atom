@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "sta:raw_uranium"
+    },
+    "title": {
+      "translate": "advancements.sta.root.title"
+    },
+    "description": {
+      "translate": "advancements.sta.root.description"
+    },
+    "background": "sta:textures/block/steel_casing.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sta:raw_uranium",
+              "sta:uranium_ore",
+              "sta:deepslate_uranium_ore"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

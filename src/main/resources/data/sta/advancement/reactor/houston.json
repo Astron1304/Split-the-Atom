@@ -1,0 +1,23 @@
+{
+  "parent": "sta:reactor/doctor_manhattan",
+  "display": {
+    "icon": {
+      "id": "sta:control_rod_guide"
+    },
+    "title": {
+      "translate": "advancements.sta.reactor.houston.title"
+    },
+    "description": {
+      "translate": "advancements.sta.reactor.houston.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

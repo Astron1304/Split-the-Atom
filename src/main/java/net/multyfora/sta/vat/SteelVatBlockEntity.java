@@ -10,6 +10,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.StaSounds;
 import net.multyfora.sta.cherenkov.CherenkovClient;
@@ -18,6 +19,7 @@ import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.TankHeat;
 import net.multyfora.sta.heat.WaterPhysics;
 import net.multyfora.sta.nuke.NukeEffects;
+import net.multyfora.sta.siren.NukeWarnings;
 import net.multyfora.sta.particle.StaParticles;
 import net.multyfora.sta.reactor.HeatPipeNetwork;
 import net.multyfora.sta.reactor.ReactorCore;
@@ -52,6 +54,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
 
+    private static final double WITNESS_RADIUS = 48.0D;
     private static final String KEY_CONTROLLER = "Controller";
     private static final String KEY_RADIUS = "Radius";
     private static final String KEY_BEVEL = "Bevel";
@@ -250,6 +253,8 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
             if (!next.equals(core) || !shown.equals(glow)) {
                 if (!glow.active() && shown.active()) {
                     ignitedAt = level.getGameTime();
+                    StaAdvancements.awardNear(level, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS,
+                            StaAdvancements.REACTOR_LIT);
                 }
                 core = next;
                 glow = shown;
@@ -281,10 +286,15 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
             if (excursion > 0) {
                 excursion = 0;
                 excursionPeak = 0.0D;
+                StaAdvancements.awardNear(level, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS,
+                        StaAdvancements.EXCURSION_SAVED);
                 setChanged();
                 notifyUpdate();
             }
             return false;
+        }
+        if (excursion == 0) {
+            StaAdvancements.awardNear(level, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS, StaAdvancements.EXCURSION);
         }
         excursion = Math.min(excursion + ReactorTuning.SCAN_INTERVAL, ReactorTuning.MELTDOWN_TICKS);
         excursionPeak = Math.max(excursionPeak, next.power());
@@ -295,6 +305,10 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private void warnOfMeltdown(ServerLevel level) {
         double progress = excursion / (double) ReactorTuning.MELTDOWN_TICKS;
         long now = level.getGameTime();
+        if (now % 10 == 0) {
+            NukeWarnings.report(level, Vec3.atCenterOf(worldPosition), ReactorTuning.meltdownYield(excursionPeak),
+                    NukeWarnings.HOLD_TICKS);
+        }
         int interval = progress > 0.85D ? 4 : progress > 0.6D ? 10 : 20;
         if (now % interval == 0) {
             level.playSound(null, worldPosition, StaSounds.BOMB_BEEP.get(), SoundSource.BLOCKS, ALARM_VOLUME,
@@ -329,6 +343,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (NukeEffects.detonate(level, burst, ReactorTuning.meltdownYield(excursionPeak), true) == null) {
             return false;
         }
+        StaAdvancements.awardNear(level, burst, WITNESS_RADIUS * 4.0D, StaAdvancements.MELTDOWN);
         excursion = 0;
         excursionPeak = 0.0D;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();

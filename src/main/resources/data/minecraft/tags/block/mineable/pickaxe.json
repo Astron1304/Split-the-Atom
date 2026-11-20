@@ -49,11 +49,15 @@
     "sta:brass_encased_cable",
     "sta:steel_encased_cable",
     "sta:accumulator",
+    "sta:horizontal_accumulator",
     "sta:system_link",
     "sta:readout_screen",
     "sta:analogue_gauge",
     "sta:level_meter",
     "sta:warning_light",
-    "sta:annunciator_panel"
+    "sta:annunciator_panel",
+    "sta:civil_defense_siren",
+    "sta:siren_pole",
+    "sta:pegmatite"
   ]
 }

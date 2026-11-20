@@ -1,5 +1,6 @@
 package net.multyfora.sta.radiation;
 
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaSounds;
 
 import net.minecraft.core.particles.ParticleTypes;
@@ -66,6 +67,7 @@ public class DeconSoapItem extends Item {
             double remaining = wet ? WET : DRY;
             wash(player, RadiationRegistry.data(player), remaining);
             scrubHeld(player, remaining);
+            StaAdvancements.award(player, StaAdvancements.WASHED);
             player.displayClientMessage(Component.translatable(wet ? "message.sta.radiation.washed"
                     : "message.sta.radiation.wiped"), true);
             if (wet) {

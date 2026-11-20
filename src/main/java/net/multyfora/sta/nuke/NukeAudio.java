@@ -78,7 +78,7 @@ final class NukeAudio {
             return;
         }
         Vec3 listener = mc.gameRenderer.getMainCamera().getPosition();
-        double now = mc.level.getGameTime();
+        double now = NukeClient.tickTime();
         for (Iterator<Tracked> it = TRACKED.iterator(); it.hasNext(); ) {
             Tracked tracked = it.next();
             NukeClient.Blast blast = tracked.blast;

@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 public record NukeStartPayload(int id, ResourceKey<Level> dimension, double x, double y, double z, float power,
-        double groundY, double solidY, long startTick) implements CustomPacketPayload {
+        double groundY, double solidY, long startTick, long serverTick) implements CustomPacketPayload {
 
     public static final Type<NukeStartPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "nuke_start"));
@@ -27,10 +27,11 @@ public record NukeStartPayload(int id, ResourceKey<Level> dimension, double x, d
                 buf.writeDouble(payload.groundY());
                 buf.writeDouble(payload.solidY());
                 buf.writeVarLong(payload.startTick());
+                buf.writeVarLong(payload.serverTick());
             },
             buf -> new NukeStartPayload(buf.readVarInt(), buf.readResourceKey(Registries.DIMENSION),
                     buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readDouble(),
-                    buf.readDouble(), buf.readVarLong()));
+                    buf.readDouble(), buf.readVarLong(), buf.readVarLong()));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

@@ -13,6 +13,10 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.multyfora.sta.flashlight.FlashlightBeams;
+import net.multyfora.sta.flashlight.FlashlightClient;
+import net.multyfora.sta.flashlight.FlashlightRegistry;
+import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.bomb.NuclearBombBlock;
 import net.multyfora.sta.ponder.PonderExport;
 import net.multyfora.sta.ponder.StaPonderPlugin;
@@ -27,6 +31,7 @@ import net.multyfora.sta.bomb.NuclearBombTier;
 import net.multyfora.sta.accumulator.AccumulatorBlock;
 import net.multyfora.sta.accumulator.AccumulatorBlockEntity;
 import net.multyfora.sta.accumulator.AccumulatorItem;
+import net.multyfora.sta.accumulator.HorizontalAccumulatorBlock;
 import net.multyfora.sta.cable.CableBlock;
 import net.multyfora.sta.cable.CableClient;
 import net.multyfora.sta.cable.CableConnectorBlock;
@@ -85,11 +90,15 @@ import net.multyfora.sta.tower.CoolingTowerSprayBlock;
 import net.multyfora.sta.tower.SteamEmitterBlock;
 import net.multyfora.sta.tower.SteamEmitterBlockEntity;
 import net.multyfora.sta.tower.DraftSite;
+import net.multyfora.sta.fluid.MineralBrineClientExtensions;
+import net.multyfora.sta.fluid.MineralBrineInteractions;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.fluid.UraniumSolutionClientExtensions;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.instrument.InstrumentClient;
 import net.multyfora.sta.instrument.Instruments;
+import net.multyfora.sta.siren.SirenClient;
+import net.multyfora.sta.siren.Sirens;
 import net.multyfora.sta.heat.WaterHeat;
 import net.multyfora.sta.particle.StaParticleRegistration;
 import net.multyfora.sta.particle.StaParticles;
@@ -140,6 +149,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.JukeboxSong;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -249,15 +261,28 @@ public class SplittheAtom {
 
     public static final DeferredItem<BlockItem> URANIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(URANIUM_ORE);
 
+    public static final DeferredBlock<Block> PEGMATITE = BLOCKS.register("pegmatite",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.GRANITE).mapColor(MapColor.TERRACOTTA_WHITE)));
+
+    public static final DeferredItem<BlockItem> PEGMATITE_ITEM = ITEMS.registerSimpleBlockItem(PEGMATITE);
+
+    public static final DeferredItem<Item> HEAVY_MINERAL_GRIT = ITEMS.registerSimpleItem("heavy_mineral_grit");
+
+    public static final DeferredItem<Item> URANINITE_TRACES = ITEMS.registerSimpleItem("uraninite_traces");
+
     public static final DeferredBlock<Block> FLUORITE_ORE = BLOCKS.register("fluorite_ore",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
 
     public static final DeferredItem<BlockItem> FLUORITE_ORE_ITEM = ITEMS.registerSimpleBlockItem(FLUORITE_ORE);
 
+    public static final DeferredItem<Item> RAW_FLUORITE = ITEMS.registerSimpleItem("raw_fluorite");
+
     public static final DeferredBlock<Block> ZIRCONIUM_ORE = BLOCKS.register("zirconium_ore",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
 
     public static final DeferredItem<BlockItem> ZIRCONIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(ZIRCONIUM_ORE);
+
+    public static final DeferredItem<Item> RAW_ZIRCONIUM = ITEMS.registerSimpleItem("raw_zirconium");
 
     public static final DeferredItem<DispersibleItem> CRUSHED_URANIUM_ORE = ITEMS.registerItem("crushed_uranium_ore",
             DispersibleItem::new);
@@ -535,6 +560,19 @@ public class SplittheAtom {
                             SplittheAtom.ACCUMULATOR_ENTITY.get(), pos, state), ACCUMULATOR.get())
                     .build(null));
 
+    public static final DeferredBlock<HorizontalAccumulatorBlock> HORIZONTAL_ACCUMULATOR = BLOCKS.register(
+            "horizontal_accumulator", () -> new HorizontalAccumulatorBlock(junctionProperties().strength(3.0F, 6.0F)
+                    .isRedstoneConductor((state, level, pos) -> false)));
+
+    public static final DeferredItem<AccumulatorItem> HORIZONTAL_ACCUMULATOR_ITEM = ITEMS.registerItem(
+            "horizontal_accumulator", properties -> new AccumulatorItem(HORIZONTAL_ACCUMULATOR.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AccumulatorBlockEntity>> HORIZONTAL_ACCUMULATOR_ENTITY =
+            BLOCK_ENTITIES.register("horizontal_accumulator", () -> BlockEntityType.Builder
+                    .<AccumulatorBlockEntity>of((pos, state) -> new AccumulatorBlockEntity(
+                            SplittheAtom.HORIZONTAL_ACCUMULATOR_ENTITY.get(), pos, state), HORIZONTAL_ACCUMULATOR.get())
+                    .build(null));
+
     public static final DeferredBlock<NuclearBombBlock> NUCLEAR_BOMB_SMALL = BLOCKS.register("nuclear_bomb_small",
             () -> new NuclearBombBlock(NuclearBombTier.SMALL, bombProperties()));
 
@@ -574,6 +612,12 @@ public class SplittheAtom {
     public static final DeferredItem<NuclearBombItem> NUCLEAR_BOMB_STAND_LARGE_ITEM = ITEMS.registerItem("nuclear_bomb_stand_large",
             properties -> new NuclearBombItem(NUCLEAR_BOMB_STAND_LARGE.get(), properties));
 
+    public static final ResourceKey<JukeboxSong> GEIGER_SONG = ResourceKey.create(Registries.JUKEBOX_SONG,
+            ResourceLocation.fromNamespaceAndPath(MODID, "geiger"));
+
+    public static final DeferredItem<Item> MUSIC_DISC_GEIGER = ITEMS.registerSimpleItem("music_disc_geiger",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(GEIGER_SONG));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NuclearBombBlockEntity>> NUCLEAR_BOMB_ENTITY =
             BLOCK_ENTITIES.register("nuclear_bomb", () -> BlockEntityType.Builder
                     .of(NuclearBombBlockEntity::new, NUCLEAR_BOMB_SMALL.get(), NUCLEAR_BOMB_MEDIUM.get(),
@@ -608,6 +652,12 @@ public class SplittheAtom {
                         output.accept(FLUORITE_ORE_ITEM.get());
                         output.accept(ZIRCONIUM_ORE_ITEM.get());
                         output.accept(RAW_URANIUM_ITEM.get());
+                        output.accept(RAW_FLUORITE.get());
+                        output.accept(RAW_ZIRCONIUM.get());
+                        output.accept(StaFluids.MINERAL_BRINE_BUCKET.get());
+                        output.accept(PEGMATITE_ITEM.get());
+                        output.accept(HEAVY_MINERAL_GRIT.get());
+                        output.accept(URANINITE_TRACES.get());
                         output.accept(CRUSHED_URANIUM_ORE.get());
                         output.accept(StaFluids.URANIUM_SOLUTION_BUCKET.get());
                         output.accept(YELLOWCAKE.get());
@@ -646,7 +696,9 @@ public class SplittheAtom {
                             output.accept(INSULATED_STEEL_CABLE.get());
                         }
                         output.accept(ACCUMULATOR_ITEM.get());
+                        output.accept(HORIZONTAL_ACCUMULATOR_ITEM.get());
                         Instruments.addToTab(output);
+                        Sirens.addToTab(output);
                         output.accept(CONDENSER_ITEM.get());
                         output.accept(COOLING_TOWER_SPRAY_ITEM.get());
                         output.accept(COOLING_TOWER_BASIN_ITEM.get());
@@ -666,6 +718,8 @@ public class SplittheAtom {
                         output.accept(NUCLEAR_BOMB_STAND_MEDIUM_ITEM.get());
                         output.accept(NUCLEAR_BOMB_STAND_LARGE_ITEM.get());
                         RadiationRegistry.addToTab(output);
+                        FlashlightRegistry.addToTab(output);
+                        output.accept(MUSIC_DISC_GEIGER.get());
                     })
                     .build());
 
@@ -674,6 +728,7 @@ public class SplittheAtom {
         modContainer.registerConfig(ModConfig.Type.CLIENT, StaClientConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.COMMON, RadiationConfig.SPEC, "sta-radiation.toml");
         if (FMLEnvironment.dist.isClient()) {
+            StaVisualsPrompt.register(modContainer);
             modEventBus.addListener(SplittheAtom::onRegisterRenderers);
             modEventBus.addListener(SplittheAtom::onModelBake);
             modEventBus.addListener(SplittheAtom::onRegisterAdditionalModels);
@@ -682,6 +737,7 @@ public class SplittheAtom {
             CherenkovClient.registerClientHooks(modEventBus);
             NukeClient.registerClientHooks(modEventBus);
             RadiationClient.registerClientHooks(modEventBus);
+            FlashlightClient.registerClientHooks(modEventBus);
             modEventBus.addListener(TurbineClient::onClientSetup);
             modEventBus.addListener(CoolingTowerClient::registerBlockColors);
             modEventBus.addListener(CondenserClient::registerBlockColors);
@@ -696,11 +752,13 @@ public class SplittheAtom {
             }
             modEventBus.addListener(SteelCasingClient::onClientSetup);
             modEventBus.addListener(UraniumSolutionClientExtensions::onClientSetup);
+            modEventBus.addListener(MineralBrineClientExtensions::onClientSetup);
             modEventBus.addListener(NuclearBombClient::onRegisterClientExtensions);
             PonderIndex.addPlugin(new StaPonderPlugin());
         }
 
         Instruments.init();
+        Sirens.init();
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
@@ -716,6 +774,8 @@ public class SplittheAtom {
         Burnup.DATA_COMPONENTS.register(modEventBus);
         EnrichmentShapedRecipe.RECIPE_SERIALIZERS.register(modEventBus);
         RadiationRegistry.register(modEventBus);
+        FlashlightRegistry.register(modEventBus);
+        SteamBurns.register(modEventBus);
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
         modEventBus.addListener(TurbinePortBlockEntity::registerCapabilities);
@@ -734,6 +794,7 @@ public class SplittheAtom {
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelTick);
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(DraftSite::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(SteamBurns::onLevelUnload);
     }
 
     private static BlockBehaviour.Properties coolingTowerProperties() {
@@ -807,6 +868,7 @@ public class SplittheAtom {
         }
         event.registerBlockEntityRenderer(NUCLEAR_BOMB_ENTITY.get(), NuclearBombRenderer::new);
         InstrumentClient.registerRenderers(event);
+        SirenClient.registerRenderers(event);
     }
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
@@ -820,6 +882,7 @@ public class SplittheAtom {
         GeneratorClient.registerAdditionalModels(event);
         NuclearBombRenderer.registerAdditionalModels(event);
         InstrumentClient.registerAdditionalModels(event);
+        SirenClient.registerAdditionalModels(event);
     }
 
     private static void onModelBake(ModelEvent.ModifyBakingResult event) {
@@ -865,11 +928,13 @@ public class SplittheAtom {
             }
         }, StaFluids.STEAM_TYPE.get());
         event.registerFluidType(new UraniumSolutionClientExtensions(), StaFluids.URANIUM_SOLUTION_TYPE.get());
+        event.registerFluidType(new MineralBrineClientExtensions(), StaFluids.MINERAL_BRINE_TYPE.get());
     }
 
     private static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
             WaterHeat.tick(level);
+            SteamBurns.tick(level);
             ReactorPlantDemo.tick(level);
             BigReactorPlantDemo.tick(level);
             CoolingTowerDemo.tick(level);
@@ -887,6 +952,7 @@ public class SplittheAtom {
             ReactorPlantDemo.clear(level);
             BigReactorPlantDemo.clear(level);
             CoolingTowerDemo.clear(level);
+            FlashlightBeams.clear(level);
         }
     }
 
@@ -897,6 +963,7 @@ public class SplittheAtom {
             ControlRodGuideBlock.registerMovementChecks();
             NuclearBombFootprintBlock.registerMovementChecks();
             RadiationSources.bootstrap();
+            MineralBrineInteractions.register();
             BlockStressValues.IMPACTS.register(PRESSURISER.get(), () -> HeatTuning.PRESSURISER_STRESS_IMPACT);
             EncasingRegistry.addVariant(REINFORCED_FLUID_PIPE.get(), ENCASED_REINFORCED_FLUID_PIPE.get());
         });

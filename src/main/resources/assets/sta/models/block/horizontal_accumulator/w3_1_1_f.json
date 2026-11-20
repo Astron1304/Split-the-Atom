@@ -1,0 +1,95 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/horizontal_accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cap",
+      "faces": {
+        "west": {
+          "uv": [
+            1.0,
+            2.0,
+            2.0,
+            3.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        5
+      ],
+      "to": [
+        2,
+        11,
+        11
+      ],
+      "name": "terminal",
+      "faces": {
+        "west": {
+          "uv": [
+            14.0,
+            6.875,
+            14.375,
+            7.25
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            14.75,
+            6.875,
+            14.875,
+            7.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.875,
+            6.875,
+            15.0,
+            7.25
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            15.0,
+            6.875,
+            15.125,
+            7.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.875,
+            6.875,
+            15.0,
+            7.25
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

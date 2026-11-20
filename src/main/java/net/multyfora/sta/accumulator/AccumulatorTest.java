@@ -8,6 +8,7 @@ import net.multyfora.sta.cable.CableShape;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -146,6 +147,77 @@ public class AccumulatorTest {
                 int up = head(helper, lower.above(4)).energy();
                 int down = head(helper, lower).energy();
                 helper.assertTrue(up == 300_000 && down == 300_000, "upper " + up + ", lower " + down);
+                helper.succeed();
+            });
+        });
+    }
+
+    private static void lay(GameTestHelper helper, BlockPos from, Axis axis, int width, int length) {
+        BlockState state = SplittheAtom.HORIZONTAL_ACCUMULATOR.get().defaultBlockState()
+                .setValue(HorizontalAccumulatorBlock.AXIS, axis);
+        for (int along = 0; along < length; along++) {
+            for (int a = 0; a < width; a++) {
+                for (int b = 0; b < width; b++) {
+                    helper.setBlock(axis == Axis.X ? from.offset(along, a, b) : from.offset(a, b, along), state);
+                }
+            }
+        }
+    }
+
+    @GameTest(template = PLOT, timeoutTicks = 100)
+    public static void horizontalBlocksJoinAlongTheirAxis(GameTestHelper helper) {
+        BlockPos from = new BlockPos(3, 2, 3);
+        lay(helper, from, Axis.X, 2, 3);
+        helper.runAfterDelay(8, () -> {
+            AccumulatorBlockEntity head = head(helper, from.offset(2, 1, 1));
+            helper.assertTrue(head != null && head.blocks() == 12, "one bank of twelve");
+            helper.assertTrue(head.getMainConnectionAxis() == Axis.X, "lies along x");
+            BlockState front = helper.getBlockState(from.offset(0, 1, 0));
+            BlockState middle = helper.getBlockState(from.offset(1, 0, 1));
+            helper.assertTrue(front.getValue(HorizontalAccumulatorBlock.FRONT)
+                    && !front.getValue(HorizontalAccumulatorBlock.BACK)
+                    && front.getValue(HorizontalAccumulatorBlock.ROW) == 1
+                    && front.getValue(HorizontalAccumulatorBlock.COLUMN) == 0, "" + front);
+            helper.assertTrue(!middle.getValue(HorizontalAccumulatorBlock.FRONT)
+                    && !middle.getValue(HorizontalAccumulatorBlock.BACK)
+                    && middle.getValue(AccumulatorBlock.WIDTH) == 2
+                    && middle.getValue(HorizontalAccumulatorBlock.COLUMN) == 1, "" + middle);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = PLOT, timeoutTicks = 100)
+    public static void horizontalAndUprightBanksStayApart(GameTestHelper helper) {
+        BlockPos from = new BlockPos(3, 2, 3);
+        fill(helper, from, 1, 1);
+        lay(helper, from.east(), Axis.X, 1, 2);
+        lay(helper, from.east(3), Axis.Z, 1, 1);
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(head(helper, from).blocks() == 1, "the upright one stays alone");
+            helper.assertTrue(head(helper, from.east()).blocks() == 2, "the horizontal pair joins");
+            helper.assertTrue(head(helper, from.east(3)).blocks() == 1, "crossed axes stay apart");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = PLOT, timeoutTicks = 100)
+    public static void horizontalGaugesFillByRow(GameTestHelper helper) {
+        BlockPos from = new BlockPos(3, 2, 3);
+        lay(helper, from, Axis.Z, 2, 2);
+        helper.runAfterDelay(8, () -> {
+            AccumulatorBlockEntity head = head(helper, from);
+            IEnergyStorage end = side(helper, from.offset(1, 1, 1), Direction.SOUTH);
+            helper.assertTrue(end.receiveEnergy(6 * AccumulatorTuning.FE_PER_BLOCK, false)
+                    == 6 * AccumulatorTuning.FE_PER_BLOCK, "charged through an end");
+            helper.assertTrue(head.energy() == 6 * AccumulatorTuning.FE_PER_BLOCK, "" + head.energy());
+            helper.runAfterDelay(AccumulatorTuning.SYNC_INTERVAL + 2, () -> {
+                for (int along = 0; along < 2; along++) {
+                    for (int x = 0; x < 2; x++) {
+                        int low = helper.getBlockState(from.offset(x, 0, along)).getValue(AccumulatorBlock.CHARGE);
+                        int high = helper.getBlockState(from.offset(x, 1, along)).getValue(AccumulatorBlock.CHARGE);
+                        helper.assertTrue(low == 4 && high == 2, "row charges " + low + ", " + high);
+                    }
+                }
                 helper.succeed();
             });
         });

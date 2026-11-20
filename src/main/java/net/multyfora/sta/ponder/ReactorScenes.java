@@ -226,7 +226,7 @@ final class ReactorScenes {
                 .at(glass).show();
 
         PonderFx.line(scene, "One reactor-grade Fuel Rod block, its heat raised as steam and run through a turbine, "
-                        + "is worth roughly 100,000 SU")
+                        + "is worth roughly 250,000 SU")
                 .key().color(PonderPalette.GREEN).at(core).show();
 
         for (int i = 0; i < 6; i++) {
@@ -608,18 +608,18 @@ final class ReactorScenes {
         scene.effects().rotationSpeedIndicator(drive);
         scene.idle(10);
         PonderFx.line(scene, "Drive its upper half with a shaft. The faster it turns, the higher the pressure: "
-                        + "128 RPM holds about 7.5 MPa")
+                        + "128 RPM holds about 10 MPa")
                 .key().at(util.vector().blockSurface(drive, Direction.NORTH)).show();
         scene.world().setKineticSpeed(kinetic, 256);
         scene.effects().rotationSpeedIndicator(drive);
-        PonderFx.line(scene, "256 RPM holds the full 15 MPa. Pressure builds up over about ten seconds, "
-                        + "and it costs 8 SU per RPM")
+        PonderFx.line(scene, "256 RPM holds the full 20 MPa, past the 15 MPa that tanks and reinforced pipes can take. "
+                        + "Pressure builds up over about twelve seconds, and it costs 8 SU per RPM")
                 .at(util.vector().blockSurface(drive, Direction.NORTH)).show();
 
         PonderFx.line(scene, "At 15 MPa water boils at about 342°C, above the 325°C where the core throttles itself, "
                         + "so the core can never boil dry")
                 .key().color(PonderPalette.GREEN).at(lid).show();
-        PonderFx.line(scene, "So run it at full speed. Below about 210 RPM the water can boil before the core "
+        PonderFx.line(scene, "So keep it above about 155 RPM. Below that the water can boil before the core "
                         + "throttles itself")
                 .color(PonderPalette.RED).at(util.vector().blockSurface(drive, Direction.NORTH)).show();
 

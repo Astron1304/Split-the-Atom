@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sta:block/siren/base"
+    },
+    "facing=east": {
+      "model": "sta:block/siren/base",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sta:block/siren/base",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sta:block/siren/base",
+      "y": 270
+    }
+  }
+}

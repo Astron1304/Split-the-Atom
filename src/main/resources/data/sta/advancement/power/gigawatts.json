@@ -1,0 +1,33 @@
+{
+  "parent": "sta:power/its_alive",
+  "display": {
+    "icon": {
+      "id": "sta:accumulator"
+    },
+    "title": {
+      "translate": "advancements.sta.power.gigawatts.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.gigawatts.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sta:accumulator",
+              "sta:horizontal_accumulator"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

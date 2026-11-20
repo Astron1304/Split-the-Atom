@@ -111,7 +111,8 @@ public final class StaPonderTags {
                 SplittheAtom.CABLE_CONNECTOR,
                 SplittheAtom.CABLE_SPLITTER,
                 SplittheAtom.CABLE_MERGER,
-                SplittheAtom.ACCUMULATOR);
+                SplittheAtom.ACCUMULATOR,
+                SplittheAtom.HORIZONTAL_ACCUMULATOR);
         SplittheAtom.ENCASED_CABLES.forEach(block -> items.addToTag(ELECTRICITY).add(block.get()));
         if (SplittheAtom.STEEL_CABLE != null) {
             add(items.addToTag(ELECTRICITY), SplittheAtom.STEEL_CABLE, SplittheAtom.INSULATED_STEEL_CABLE);

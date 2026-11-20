@@ -128,8 +128,8 @@ final class SteamScenes {
         burners(scene, burners, BlazeBurnerBlock.HeatLevel.SEETHING);
         scene.overlay().showOutline(PonderPalette.GREEN, "burners", burners, 120);
         scene.idle(10);
-        PonderFx.line(scene, "Superheated burners, fed Blaze Cakes, boil twice as fast and push it to about 1 MPa, "
-                        + "ten times the pressure of the air")
+        PonderFx.line(scene, "Superheated burners, fed Blaze Cakes, can push it to about 1 MPa and drive twice the power "
+                        + "through a turbine")
                 .color(PonderPalette.GREEN).at(util.vector().blockSurface(util.grid().at(2, 1, 2), Direction.NORTH))
                 .show();
 

@@ -1,0 +1,23 @@
+{
+  "parent": "sta:reactor/houston",
+  "display": {
+    "icon": {
+      "id": "sta:control_rod"
+    },
+    "title": {
+      "translate": "advancements.sta.reactor.failure_is_not_an_option.title"
+    },
+    "description": {
+      "translate": "advancements.sta.reactor.failure_is_not_an_option.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

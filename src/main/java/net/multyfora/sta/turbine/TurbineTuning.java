@@ -20,7 +20,7 @@ public final class TurbineTuning {
     public static final double MECHANICAL_EFFICIENCY = 0.97D;
     public static final double UNVANED_STAGE_EFFICIENCY = 0.3D;
 
-    public static final double SU_PER_KW = 155.0D;
+    public static final double SU_PER_KW = 310.0D;
 
     public static final double MIN_POWER_FRACTION = 0.02D;
     public static final double MIN_RUN_FRACTION = 0.25D;

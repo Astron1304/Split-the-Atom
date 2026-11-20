@@ -21,6 +21,7 @@ public final class StaSounds {
             register("block.reactor.startup_rumble");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOMB_ARMED = register("block.nuclear_bomb.armed");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOMB_BEEP = register("block.nuclear_bomb.beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SIREN_WAIL = register("block.siren.wail");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_SEISMIC = register("nuke.seismic");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_BLAST = register("nuke.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_BLAST_FAR = register("nuke.blast_far");
@@ -43,12 +44,14 @@ public final class StaSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_PILLS = register("item.medical.pills");
     public static final DeferredHolder<SoundEvent, SoundEvent> HAZMAT_EQUIP = register("item.hazmat.equip");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOSIMETER_BEEP = register("item.dosimeter.beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLASHLIGHT_CRANK = register("item.flashlight.crank");
     public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_SCRUB = register("item.medical.scrub");
     public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_SWALLOW = register("item.medical.swallow");
     public static final DeferredHolder<SoundEvent, SoundEvent> WASTE_RUPTURE = register("block.waste.rupture");
     public static final DeferredHolder<SoundEvent, SoundEvent> SICK_RETCH = register("player.sick.retch");
     public static final DeferredHolder<SoundEvent, SoundEvent> SICK_HEARTBEAT = register("player.sick.heartbeat");
     public static final DeferredHolder<SoundEvent, SoundEvent> SICK_BREATH = register("player.sick.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_DISC_GEIGER = register("music_disc.geiger");
 
     private StaSounds() {
     }

@@ -31,6 +31,7 @@ const float STEM_FLARE = 0.5;
 const float VAPOR_R = 5.0;
 const float CRATER_R = 8.8;
 const float CRATER_DEPTH = 0.5;
+#define CAP_PLAIN_OFFSET (hash31(Seed + 41.0) * 37.0)
 
 struct Cloud {
     float ground;
@@ -344,12 +345,15 @@ vec3 capWarp(vec3 p, Cloud c) {
 float capMacro(vec3 p, Cloud c) {
     vec2 tube;
     float d = sdMain(p, c, tube);
-    vec3 w = capWarp(p, c) + c.rollOffA;
-    vec3 qa = rollCoord(p, tube, c.rollA, c) + w;
-    vec3 qp = p * 0.9 - vec3(0.0, Tau * 0.35, 0.0) + w;
+    vec3 w = capWarp(p, c);
+    vec3 qa = rollCoord(p, tube, c.rollA, c) + c.rollOffA + w;
+    vec3 qb = rollCoord(p, tube, c.rollB, c) + c.rollOffB + w;
+    vec3 qp = p * 0.9 - vec3(0.0, Tau * 0.35, 0.0) + CAP_PLAIN_OFFSET + w;
     float f = capFlat(p, tube, c);
-    float lobes = smoothstep(0.35, 0.85, mix(noiseAt(qa * 0.25 + 2.1, LOBE_TILE).g, noiseAt(qp * 0.25 + 2.1, LOBE_TILE).g, f));
-    float big = smoothstep(0.2, 0.8, mix(noiseAt(qa, BILLOW_TILE).r, noiseAt(qp, BILLOW_TILE).r, f));
+    float rollLobes = mix(noiseAt(qa * 0.25 + 2.1, LOBE_TILE).g, noiseAt(qb * 0.25 + 2.1, LOBE_TILE).g, c.rollBlend);
+    float rollBig = mix(noiseAt(qa, BILLOW_TILE).r, noiseAt(qb, BILLOW_TILE).r, c.rollBlend);
+    float lobes = smoothstep(0.35, 0.85, mix(rollLobes, noiseAt(qp * 0.25 + 2.1, LOBE_TILE).g, f));
+    float big = smoothstep(0.2, 0.8, mix(rollBig, noiseAt(qp, BILLOW_TILE).r, f));
     return d - (lobes * 0.55 + big * 0.27 - 0.5) * c.rm * 1.2;
 }
 
@@ -436,7 +440,7 @@ Medium cloudMedium(vec3 q, Cloud c, bool lite, bool shading) {
             vec3 plain = p * 0.9 - vec3(0.0, tau * 0.35, 0.0);
             vec3 qa = mix(rollCoord(p, tube, c.rollA, c) + c.rollOffA, boil, c.fireballW) + warp;
             vec3 qb = mix(rollCoord(p, tube, c.rollB, c) + c.rollOffB, boil * 1.07 + 9.1, c.fireballW) + warp;
-            vec3 qp = plain + c.rollOffA + warp;
+            vec3 qp = plain + CAP_PLAIN_OFFSET + warp;
             if (flat_ > 0.001) {
                 qp += (noiseAt(qp * 0.31 + vec3(1.7, Seed, 4.2), MEDIUM_TILE).rgb - 0.5) * 4.0;
             }

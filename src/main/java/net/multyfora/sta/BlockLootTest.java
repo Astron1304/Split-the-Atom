@@ -3,6 +3,7 @@ package net.multyfora.sta;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
@@ -35,7 +36,7 @@ public class BlockLootTest {
                     || block == SplittheAtom.TURBINE_STEAM_CHEST.get() || block == SplittheAtom.TURBINE_EXHAUST_HOOD.get()
                     || block == SplittheAtom.TURBINE_STEAM_EXHAUST.get() || block == SplittheAtom.NUCLEAR_BOMB_PART.get()
                     || block == SplittheAtom.ENCASED_REINFORCED_FLUID_PIPE.get() || uraniumOres().contains(block)
-                    || block instanceof EncasedCableBlock) {
+                    || rawOres().containsKey(block) || block instanceof EncasedCableBlock) {
                 continue;
             }
             List<ItemStack> drops = drops(helper, block.defaultBlockState(), new ItemStack(Items.IRON_PICKAXE));
@@ -75,9 +76,28 @@ public class BlockLootTest {
     }
 
     @GameTest(template = "empty3x3x4")
+    public static void fluoriteAndZirconiumOresDropRawOreUnlessSilkTouched(GameTestHelper helper) {
+        ItemStack silkTouch = new ItemStack(Items.IRON_PICKAXE);
+        silkTouch.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.SILK_TOUCH), 1);
+        rawOres().forEach((block, item) -> {
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            List<ItemStack> mined = drops(helper, block.defaultBlockState(), new ItemStack(Items.IRON_PICKAXE));
+            helper.assertTrue(mined.stream().anyMatch(stack -> stack.is(item))
+                            && mined.stream().noneMatch(stack -> stack.is(block.asItem())),
+                    id + " should drop " + BuiltInRegistries.ITEM.getKey(item) + ", dropped " + mined);
+            List<ItemStack> silked = drops(helper, block.defaultBlockState(), silkTouch);
+            helper.assertTrue(silked.stream().anyMatch(stack -> stack.is(block.asItem())),
+                    id + " should drop itself to silk touch, dropped " + silked);
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
     public static void everyItemAPlayerMakesHasARecipe(GameTestHelper helper) {
         Set<String> notCrafted = Set.of("uranium_ore", "deepslate_uranium_ore", "fluorite_ore", "zirconium_ore",
-                "raw_uranium", "uranium_hexafluoride", "nuclear_waste", "unfinished_warhead_part");
+                "pegmatite", "heavy_mineral_grit", "uraninite_traces",
+                "raw_uranium", "raw_fluorite", "raw_zirconium", "uranium_hexafluoride", "nuclear_waste", "unfinished_warhead_part", "music_disc_geiger");
         var access = helper.getLevel().registryAccess();
         Set<Item> made = new HashSet<>();
         for (var holder : helper.getLevel().getRecipeManager().getRecipes()) {
@@ -96,6 +116,11 @@ public class BlockLootTest {
 
     private static List<Block> uraniumOres() {
         return List.of(SplittheAtom.URANIUM_ORE.get(), SplittheAtom.DEEPSLATE_URANIUM_ORE.get());
+    }
+
+    private static Map<Block, Item> rawOres() {
+        return Map.of(SplittheAtom.FLUORITE_ORE.get(), SplittheAtom.RAW_FLUORITE.get(),
+                SplittheAtom.ZIRCONIUM_ORE.get(), SplittheAtom.RAW_ZIRCONIUM.get());
     }
 
     private static List<ItemStack> drops(GameTestHelper helper, BlockState state, ItemStack tool) {

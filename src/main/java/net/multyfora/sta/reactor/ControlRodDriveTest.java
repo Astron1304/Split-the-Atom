@@ -80,12 +80,12 @@ public class ControlRodDriveTest {
             if (vat == null) {
                 return;
             }
-            vat.charge(HeatTuning.PRESSURISER_MAX_PRESSURE);
+            vat.charge(HeatTuning.TANK_MAX_PRESSURE);
             if (phase[0] == 0) {
                 return;
             }
             helper.assertTrue(vat.isSealed(), "the vat came unsealed in phase " + phase[0]);
-            helper.assertTrue(vat.getPressure() >= HeatTuning.PRESSURISER_MAX_PRESSURE - 1.0D,
+            helper.assertTrue(vat.getPressure() >= HeatTuning.TANK_MAX_PRESSURE - 1.0D,
                     "and lost its pressure in phase " + phase[0] + ", it is at " + vat.getPressure() + " kPa");
             boolean moving = !helper.getLevel().getEntitiesOfClass(AbstractContraptionEntity.class,
                     vat.getShape().bounds()).isEmpty();
@@ -167,12 +167,12 @@ public class ControlRodDriveTest {
             if (vat == null) {
                 return;
             }
-            vat.charge(HeatTuning.PRESSURISER_MAX_PRESSURE);
+            vat.charge(HeatTuning.TANK_MAX_PRESSURE);
             if (phase[0] == 0 || phase[0] == 4) {
                 return;
             }
             helper.assertTrue(vat.isSealed(), "the vat came unsealed in phase " + phase[0]);
-            helper.assertTrue(vat.getPressure() >= HeatTuning.PRESSURISER_MAX_PRESSURE - 1.0D,
+            helper.assertTrue(vat.getPressure() >= HeatTuning.TANK_MAX_PRESSURE - 1.0D,
                     "and lost its pressure in phase " + phase[0] + ", it is at " + vat.getPressure() + " kPa");
             boolean moving = !helper.getLevel().getEntitiesOfClass(AbstractContraptionEntity.class,
                     vat.getShape().bounds().expandTowards(0, stroke + 2, 0)).isEmpty();

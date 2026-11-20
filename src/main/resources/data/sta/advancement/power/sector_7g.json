@@ -1,0 +1,33 @@
+{
+  "parent": "sta:power/spice_must_flow",
+  "display": {
+    "icon": {
+      "id": "sta:cooling_tower_basin"
+    },
+    "title": {
+      "translate": "advancements.sta.power.sector_7g.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.sector_7g.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sta:cooling_tower_basin",
+              "sta:cooling_tower_spray"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

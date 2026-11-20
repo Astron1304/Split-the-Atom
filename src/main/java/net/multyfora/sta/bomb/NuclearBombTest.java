@@ -132,7 +132,7 @@ public class NuclearBombTest {
             NuclearBombBlockEntity bomb = entity(helper, MASTER);
             helper.assertTrue(bomb.armed(), "a signal at the far end should light the fuse");
             helper.assertTrue(helper.getBlockState(MASTER).getValue(NuclearBombBlock.ARMED), "the state should show armed");
-            bomb.disarm();
+            bomb.disarm(null);
             helper.assertTrue(!bomb.armed(), "a wrench should pull the fuse");
             helper.succeed();
         });

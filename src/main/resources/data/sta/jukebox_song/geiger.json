@@ -1,0 +1,8 @@
+{
+  "sound_event": "sta:music_disc.geiger",
+  "description": {
+    "translate": "jukebox_song.sta.geiger"
+  },
+  "length_in_seconds": 132.0,
+  "comparator_output": 13
+}

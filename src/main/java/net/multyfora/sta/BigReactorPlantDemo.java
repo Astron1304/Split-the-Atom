@@ -134,7 +134,7 @@ public final class BigReactorPlantDemo {
                 .setValue(PressuriserBlock.HORIZONTAL_AXIS, Direction.Axis.Z);
         b.set(LEG_X, HOT_Y + 1, 5, pressuriser);
         b.set(LEG_X, HOT_Y + 2, 5, pressuriser.setValue(PressuriserBlock.HALF, DoubleBlockHalf.UPPER));
-        b.motor(LEG_X, HOT_Y + 2, 4, Direction.SOUTH, RPM);
+        b.motor(LEG_X, HOT_Y + 2, 4, Direction.SOUTH, ReactorPlantDemo.PRESSURISER_RPM);
 
         for (boolean west : SIDES) {
             buildCoolingTower(b.mirrored(west, false));

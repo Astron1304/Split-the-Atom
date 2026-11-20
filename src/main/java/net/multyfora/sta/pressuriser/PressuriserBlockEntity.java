@@ -6,6 +6,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaGoggles;
+import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.WaterPhysics;
 import net.multyfora.sta.particle.SteamJetOptions;
@@ -142,6 +143,7 @@ public class PressuriserBlockEntity extends KineticBlockEntity {
         server.sendParticles(new SteamJetOptions(reach, size, Direction.UP.get3DDataValue(), (float) felt,
                         (float) WaterPhysics.boilingPointKelvin(felt), 32.0F),
                 x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        SteamBurns.jet(server, x, y, z, Direction.UP, reach, size, across);
         if (server.random.nextFloat() < 0.5F) {
             server.playSound(null, x, y, z, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
                     0.25F + 0.45F * (float) across, 1.5F + 0.4F * server.random.nextFloat());

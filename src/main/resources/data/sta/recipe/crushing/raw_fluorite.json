@@ -1,0 +1,18 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "sta:raw_fluorite"
+    }
+  ],
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "sta:crushed_fluorite"
+    },
+    {
+      "chance": 0.25,
+      "id": "sta:crushed_fluorite"
+    }
+  ]
+}

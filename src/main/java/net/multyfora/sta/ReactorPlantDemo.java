@@ -46,7 +46,7 @@ public final class ReactorPlantDemo {
     public static final int GENERATOR_HEIGHT = 5;
     public static final int GENERATOR_WATER = 60000;
     public static final int PUMP_RPM = 256;
-    public static final int PRESSURISER_RPM = 256;
+    public static final int PRESSURISER_RPM = 192;
     private static final int SETTLE_TICKS = 5;
 
     public static final TurbineSize TURBINE = new TurbineSize(2, 2, 4, 4);

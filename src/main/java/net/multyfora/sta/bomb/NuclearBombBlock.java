@@ -84,8 +84,8 @@ public class NuclearBombBlock extends NuclearBombFootprintBlock implements IBE<N
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            bomb.disarm();
             Player player = context.getPlayer();
+            bomb.disarm(player);
             if (player != null) {
                 player.displayClientMessage(Component.translatable("sta.nuclear_bomb.defused")
                         .withStyle(ChatFormatting.GREEN), true);

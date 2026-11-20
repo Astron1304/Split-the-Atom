@@ -1,0 +1,35 @@
+{
+  "parent": "sta:power/its_alive",
+  "display": {
+    "icon": {
+      "id": "sta:readout_screen"
+    },
+    "title": {
+      "translate": "advancements.sta.power.answer_is_42.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.answer_is_42.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sta:readout_screen",
+              "sta:analogue_gauge",
+              "sta:level_meter",
+              "sta:annunciator_panel"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

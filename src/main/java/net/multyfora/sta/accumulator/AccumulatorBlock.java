@@ -7,6 +7,8 @@ import com.simibubi.create.foundation.block.IBE;
 import net.multyfora.sta.SplittheAtom;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -30,8 +32,25 @@ public class AccumulatorBlock extends Block implements IBE<AccumulatorBlockEntit
 
     public AccumulatorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(WIDTH, 1).setValue(X, 0).setValue(Z, 0)
-                .setValue(TOP, true).setValue(BOTTOM, true).setValue(CHARGE, 0));
+        registerDefaultState(initialState(defaultBlockState()));
+    }
+
+    protected BlockState initialState(BlockState state) {
+        return state.setValue(WIDTH, 1).setValue(X, 0).setValue(Z, 0)
+                .setValue(TOP, true).setValue(BOTTOM, true).setValue(CHARGE, 0);
+    }
+
+    public Axis axis(BlockState state) {
+        return Axis.Y;
+    }
+
+    public BlockState shaped(BlockState state, BlockPos offset, int width, int length) {
+        return state
+                .setValue(WIDTH, Mth.clamp(width, 1, AccumulatorTuning.MAX_WIDTH))
+                .setValue(X, Mth.clamp(offset.getX(), 0, AccumulatorTuning.MAX_WIDTH - 1))
+                .setValue(Z, Mth.clamp(offset.getZ(), 0, AccumulatorTuning.MAX_WIDTH - 1))
+                .setValue(BOTTOM, offset.getY() == 0)
+                .setValue(TOP, offset.getY() == length - 1);
     }
 
     public static boolean isAccumulator(BlockState state) {

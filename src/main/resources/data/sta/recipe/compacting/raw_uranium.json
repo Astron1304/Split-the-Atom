@@ -1,0 +1,37 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    },
+    {
+      "item": "sta:uraninite_traces"
+    }
+  ],
+  "results": [
+    {
+      "id": "sta:raw_uranium"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package net.multyfora.sta.radiation;
 
+import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaSounds;
 
 import net.minecraft.network.chat.Component;
@@ -91,6 +92,9 @@ public class TreatmentItem extends Item {
         if (entity instanceof ServerPlayer player) {
             PlayerRadiation data = RadiationRegistry.data(player);
             apply(data, kind);
+            if (kind == Kind.CHELATOR) {
+                StaAdvancements.award(player, StaAdvancements.BLUE_PILL);
+            }
             player.displayClientMessage(
                     Component.translatable("message.sta.radiation.treated." + kind.key()), true);
             sound(player);
