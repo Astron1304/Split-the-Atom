@@ -78,27 +78,40 @@ public final class ReactorCore {
         }
     }
 
-    public static Snapshot scan(Level level, SteelVatStructure.Shape shape, double surfaceY) {
+    public record Rod(BlockPos pos, FuelRodBlockEntity entity, double power, double free, double rated,
+            double cover) {
+    }
+
+    public record Survey(Snapshot snapshot, List<Rod> rods, double free, double multiplication) {
+
+        public static final Survey EMPTY = new Survey(Snapshot.IDLE, List.of(), 0.0D, 0.0D);
+
+        public double held() {
+            return free <= 0.0D ? 0.0D : Math.max(0.0D, 1.0D - snapshot.power() / free);
+        }
+    }
+
+    public static Survey survey(Level level, SteelVatStructure.Shape shape, double surfaceY) {
         return scan(level, shape, surfaceY, true);
     }
 
     public static Snapshot showcase(Level level, SteelVatStructure.Shape shape, double surfaceY) {
-        return scan(level, shape, surfaceY, false);
+        return scan(level, shape, surfaceY, false).snapshot();
     }
 
-    private static Snapshot scan(Level level, SteelVatStructure.Shape shape, double surfaceY, boolean live) {
+    private static Survey scan(Level level, SteelVatStructure.Shape shape, double surfaceY, boolean live) {
         BlockPos center = shape.center();
         int radius = shape.radius();
         int floor = center.getY() + 1;
         int ceiling = center.getY() + shape.height();
-        if (surfaceY <= floor) {
-            return Snapshot.IDLE;
-        }
 
         MovingControlRods moving = live ? MovingControlRods.within(level, shape.bounds()) : MovingControlRods.NONE;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         double total = 0.0D;
+        double free = 0.0D;
+        double bare = 0.0D;
         List<Column> columns = new ArrayList<>();
+        List<Rod> rods = new ArrayList<>();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 if (!shape.isInterior(dx, dz)) {
@@ -108,15 +121,25 @@ public final class ReactorCore {
                 int bottom = Integer.MAX_VALUE;
                 int top = Integer.MIN_VALUE;
                 for (int y = floor; y < ceiling; y++) {
-                    double cover = Mth.clamp(surfaceY - y, 0.0D, 1.0D);
-                    if (cover <= 0.0D) {
-                        break;
-                    }
                     cursor.set(center.getX() + dx, y, center.getZ() + dz);
-                    double power = rodPower(level, cursor, cover, moving, live);
-                    if (live && level.getBlockEntity(cursor) instanceof FuelRodBlockEntity rod) {
-                        rod.irradiate(power / ReactorTuning.ROD_POWER, ReactorTuning.SCAN_INTERVAL);
+                    if (!(level.getBlockState(cursor).getBlock() instanceof FuelRodBlock)) {
+                        continue;
                     }
+                    FuelRodBlockEntity rod = level.getBlockEntity(cursor) instanceof FuelRodBlockEntity found ? found
+                            : null;
+                    double cover = Mth.clamp(surfaceY - y, 0.0D, 1.0D);
+                    double multiplication = 1.0D + ReactorTuning.NEIGHBOUR_MULTIPLICATION * neighbours(level, cursor);
+                    Float enrichment = rod == null ? null : rod.getEnrichment();
+                    double rated = ReactorTuning.ROD_POWER * ReactorTuning.enrichmentFactor(enrichment) * multiplication;
+                    double fuelLeft = rod == null ? 1.0D : Burnup.fuelLeft(rod.getBurnup());
+                    double unabsorbed = rated * fuelLeft * cover;
+                    double absorbed = live ? Math.min(1.0D, absorption(level, cursor, moving)) : 0.0D;
+                    double power = unabsorbed * (1.0D - absorbed);
+                    if (rod != null) {
+                        rods.add(new Rod(cursor.immutable(), rod, power, unabsorbed, rated, cover));
+                    }
+                    free += unabsorbed;
+                    bare += ReactorTuning.ROD_POWER * fuelLeft * cover;
                     if (power <= 0.0D) {
                         continue;
                     }
@@ -131,14 +154,11 @@ public final class ReactorCore {
                 }
             }
         }
-        return total > 0.0D ? new Snapshot(total, List.copyOf(columns)) : Snapshot.IDLE;
+        Snapshot snapshot = total > 0.0D ? new Snapshot(total, List.copyOf(columns)) : Snapshot.IDLE;
+        return new Survey(snapshot, List.copyOf(rods), free, bare > 0.0D ? free / bare : 0.0D);
     }
 
-    private static double rodPower(Level level, BlockPos pos, double cover, MovingControlRods moving,
-            boolean live) {
-        if (!(level.getBlockState(pos).getBlock() instanceof FuelRodBlock)) {
-            return 0.0D;
-        }
+    private static int neighbours(Level level, BlockPos pos) {
         int fuel = 0;
         for (int[] side : SIDES) {
             if (level.getBlockState(pos.offset(side[0], 0, side[1])).getBlock() instanceof FuelRodBlock) {
@@ -150,41 +170,7 @@ public final class ReactorCore {
                 fuel++;
             }
         }
-        double absorbed = live ? absorption(level, pos, moving) : 0.0D;
-        if (absorbed >= 1.0D) {
-            return 0.0D;
-        }
-        FuelRodBlockEntity rod = level.getBlockEntity(pos) instanceof FuelRodBlockEntity found ? found : null;
-        Float enrichment = rod == null ? null : rod.getEnrichment();
-        double fuelLeft = rod == null ? 1.0D : Burnup.fuelLeft(rod.getBurnup());
-        return ReactorTuning.ROD_POWER * ReactorTuning.enrichmentFactor(enrichment) * fuelLeft * cover
-                * (1.0D + ReactorTuning.NEIGHBOUR_MULTIPLICATION * fuel) * (1.0D - absorbed);
-    }
-
-    public static boolean unrestrained(Level level, SteelVatStructure.Shape shape) {
-        BlockPos center = shape.center();
-        int radius = shape.radius();
-        MovingControlRods moving = MovingControlRods.within(level, shape.bounds());
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        boolean fuelled = false;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                if (!shape.isInterior(dx, dz)) {
-                    continue;
-                }
-                for (int y = center.getY() + 1; y < center.getY() + shape.height(); y++) {
-                    cursor.set(center.getX() + dx, y, center.getZ() + dz);
-                    if (!(level.getBlockState(cursor).getBlock() instanceof FuelRodBlock)) {
-                        continue;
-                    }
-                    if (absorption(level, cursor, moving) > 0.0D) {
-                        return false;
-                    }
-                    fuelled = true;
-                }
-            }
-        }
-        return fuelled;
+        return fuel;
     }
 
     private static double absorption(Level level, BlockPos pos, MovingControlRods moving) {

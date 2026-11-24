@@ -11,7 +11,7 @@
       "tag": "minecraft:logs"
     },
     "N": {
-      "item": "create:iron_sheet"
+      "tag": "c:plates/iron"
     }
   },
   "result": {

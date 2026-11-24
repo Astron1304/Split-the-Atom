@@ -1,5 +1,8 @@
 package net.multyfora.sta.pipe;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
@@ -15,6 +18,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
+import com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.minecraft.core.BlockPos;
@@ -360,6 +364,43 @@ public class ReinforcedPipeTest {
             helper.assertTrue(inventory.getSteamAmount() == 4000,
                     "a pump pointed back at the vessel is pushing the wrong way, "
                             + inventory.getSteamAmount() + " mB left");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void aPumpSidewaysToTheTankIsNotPlumbedIn(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 1, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        spinningPump(helper, source.above(), Direction.EAST, 32.0F);
+        BlockPos pump = helper.absolutePos(source.above());
+        BlockPos tank = helper.absolutePos(source);
+        helper.runAfterDelay(2L, () -> {
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a pump touching the tank with its side vents nothing, found " + mouths);
+            helper.assertTrue(!PipePressure.joins(helper.getLevel(), tank, Direction.UP),
+                    "and the vessel does not reach through its side");
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.east(), 16) == null,
+                    "so a pipe run behind it finds no vessel");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void aClosedValveStopsSteamVenting(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 0, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(source.above(), AllBlocks.FLUID_VALVE.get().defaultBlockState()
+                .setValue(FluidValveBlock.FACING, Direction.UP).setValue(FluidValveBlock.ENABLED, false));
+        helper.setBlock(source.above(2), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+        BlockPos valve = helper.absolutePos(source.above());
+        helper.runAfterDelay(2L, () -> {
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), valve, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a shut valve holds the steam back, found " + mouths);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), valve.above(), 16, false) == null,
+                    "and pressure readings stop at it");
             helper.succeed();
         });
     }

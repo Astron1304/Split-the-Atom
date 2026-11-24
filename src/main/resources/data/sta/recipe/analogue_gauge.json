@@ -7,10 +7,10 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:glass_pane"
+      "tag": "c:glass_panes/colorless"
     },
     "B": {
-      "item": "create:brass_sheet"
+      "tag": "c:plates/brass"
     },
     "C": {
       "item": "minecraft:compass"

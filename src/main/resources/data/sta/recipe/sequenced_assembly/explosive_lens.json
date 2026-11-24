@@ -22,7 +22,7 @@
           "item": "sta:unfinished_warhead_part"
         },
         {
-          "item": "create:brass_sheet"
+          "tag": "c:plates/brass"
         }
       ],
       "results": [

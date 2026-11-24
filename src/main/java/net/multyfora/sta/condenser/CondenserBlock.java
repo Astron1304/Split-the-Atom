@@ -1,6 +1,7 @@
 package net.multyfora.sta.condenser;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.multyfora.sta.SplittheAtom;
@@ -12,11 +13,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
@@ -28,7 +31,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class CondenserBlock extends Block implements IBE<CondenserBlockEntity> {
+public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, IWrenchable {
 
     public static final MapCodec<CondenserBlock> CODEC = simpleCodec(CondenserBlock::new);
 
@@ -127,5 +130,24 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity> {
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
         IBE.onRemove(state, level, pos, newState);
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        CondenserStructure.Survey survey = CondenserStructure.survey(level, pos);
+        CondenserStructure.Shape shape = survey.shape();
+        if (!survey.formed() || shape.sizeX() != shape.sizeZ()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            BlockState corner = level.getBlockState(shape.min());
+            Direction.Axis turned = shape.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+            level.setBlock(shape.min(), corner.setValue(AXIS, turned), Block.UPDATE_CLIENTS);
+            CondenserStructure.rebuild(level, pos);
+            IWrenchable.playRotateSound(level, pos);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 }

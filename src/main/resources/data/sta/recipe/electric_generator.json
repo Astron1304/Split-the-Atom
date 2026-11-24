@@ -8,10 +8,10 @@
   ],
   "key": {
     "C": {
-      "item": "create:copper_sheet"
+      "tag": "c:plates/copper"
     },
     "I": {
-      "item": "create:iron_sheet"
+      "tag": "c:plates/iron"
     },
     "S": {
       "item": "create:shaft"

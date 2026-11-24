@@ -61,7 +61,7 @@ public class SystemLinkBlockEntity extends SmartBlockEntity implements IHaveGogg
             return;
         }
         cooldown = INTERVAL;
-        SystemReading next = level.isLoaded(target()) ? SystemProbe.probe(level, target(), memory) : null;
+        SystemReading next = level.isLoaded(target()) ? SystemProbe.probe(level, target(), worldPosition, memory) : null;
         boolean changed = next == null ? reading != null : !next.sameAs(reading);
         reading = next;
         if (changed) {

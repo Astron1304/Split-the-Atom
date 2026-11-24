@@ -12,10 +12,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -117,6 +122,28 @@ public class CondenserTest {
                     && !corner.getValue(CondenserBlock.joined(Direction.DOWN))
                     && !corner.getValue(CondenserBlock.joined(Direction.NORTH)),
                     "and a corner block joins its three neighbours, it reads " + corner);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void aWrenchTurnsASquareCondensersWaterboxes(GameTestHelper helper) {
+        build(helper, 3, 2, 3);
+        helper.runAfterDelay(5L, () -> {
+            CondenserBlockEntity head = at(helper, MIN);
+            helper.assertTrue(head != null && head.isFormed(), "a 3 x 2 x 3 box forms");
+            helper.assertTrue(head.isWaterboxFace(Direction.WEST) && !head.isWaterboxFace(Direction.NORTH),
+                    "a square box starts with its waterboxes east and west");
+            BlockPos pos = helper.absolutePos(MIN);
+            BlockState state = helper.getLevel().getBlockState(pos);
+            ((CondenserBlock) state.getBlock()).onWrenched(state, new UseOnContext(helper.getLevel(), null,
+                    InteractionHand.MAIN_HAND, ItemStack.EMPTY,
+                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+            CondenserBlockEntity turned = at(helper, MIN);
+            helper.assertTrue(turned.isWaterboxFace(Direction.NORTH) && !turned.isWaterboxFace(Direction.WEST),
+                    "the wrench turns them to north and south");
+            helper.assertTrue(helper.getBlockState(MIN).getValue(CondenserBlock.AXIS) == Direction.Axis.Z,
+                    "and the box shows it");
             helper.succeed();
         });
     }

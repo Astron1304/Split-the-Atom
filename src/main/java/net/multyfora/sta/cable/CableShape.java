@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 public final class CableShape {
@@ -67,6 +68,9 @@ public final class CableShape {
     public static BlockState copySides(BlockState from, BlockState to) {
         for (Direction side : Direction.values()) {
             to = to.setValue(SIDES.get(side), connected(from, side));
+        }
+        if (from.hasProperty(BlockStateProperties.WATERLOGGED) && to.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            to = to.setValue(BlockStateProperties.WATERLOGGED, from.getValue(BlockStateProperties.WATERLOGGED));
         }
         return to;
     }

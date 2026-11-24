@@ -18,7 +18,8 @@
               "source": "block_entity",
               "include": [
                 "sta:enrichment",
-                "sta:irradiation"
+                "sta:irradiation",
+                "sta:burnup"
               ]
             }
           ]

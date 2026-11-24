@@ -1,19 +1,29 @@
 package net.multyfora.sta.fuel;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.radiation.Irradiation;
+import net.multyfora.sta.reactor.HydrogenClouds;
+import net.multyfora.sta.reactor.MeltdownTuning;
+import net.multyfora.sta.reactor.ReactorAccidents;
 import net.multyfora.sta.reactor.ReactorTuning;
+import net.multyfora.sta.reactor.corium.CoriumBlock;
+import net.multyfora.sta.reactor.corium.CoriumBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 
 public class FuelRodBlockEntity extends BlockEntity {
 
@@ -21,12 +31,14 @@ public class FuelRodBlockEntity extends BlockEntity {
     private static final String IRRADIATION_KEY = "Irradiation";
     private static final String BURNUP_KEY = "Burnup";
     private static final long ACTIVITY_TIMEOUT = 50L;
+    private static final int LOOSE_INTERVAL = 20;
 
     private Float enrichment;
     private Irradiation irradiation = Irradiation.FRESH;
     private float burnup;
     private double activity;
     private long activityStamp = Long.MIN_VALUE;
+    private final RodThermal thermal = new RodThermal();
 
     public FuelRodBlockEntity(BlockPos pos, BlockState state) {
         super(SplittheAtom.FUEL_ROD_ENTITY.get(), pos, state);
@@ -34,6 +46,11 @@ public class FuelRodBlockEntity extends BlockEntity {
 
     public Float getEnrichment() {
         return enrichment;
+    }
+
+    public void setEnrichment(Float value) {
+        enrichment = value;
+        setChanged();
     }
 
     public Irradiation getIrradiation() {
@@ -50,6 +67,68 @@ public class FuelRodBlockEntity extends BlockEntity {
         setChanged();
         if (level != null && !level.isClientSide && Burnup.shade(burnup) != shade) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    public void leak(ServerLevel level, double fraction) {
+        long now = level.getGameTime();
+        ReactorAccidents.release(level, Vec3.atCenterOf(worldPosition), irradiation.shortGray(now) * fraction,
+                irradiation.longGray(now) * fraction);
+        irradiation = irradiation.decayed(now).scaled(1.0D - fraction);
+        setChanged();
+    }
+
+    public void deplete(double fraction) {
+        irradiation = irradiation.scaled(1.0D - fraction);
+        setChanged();
+    }
+
+    public RodThermal thermal() {
+        return thermal;
+    }
+
+    void tickLoose(ServerLevel level) {
+        if (level.getGameTime() % LOOSE_INTERVAL != worldPosition.asLong() % LOOSE_INTERVAL) {
+            return;
+        }
+        if (!thermal.untended() || !thermal.warm()) {
+            return;
+        }
+        double cover = 0.0D;
+        for (Direction direction : Direction.values()) {
+            if (direction != Direction.DOWN && level.getFluidState(worldPosition.relative(direction)).getType().isSame(Fluids.WATER)) {
+                cover = 1.0D;
+                break;
+            }
+        }
+        RodThermal.Conditions at = new RodThermal.Conditions(cover > 0.0D ? 300.0D : HeatTuning.AMBIENT_TEMPERATURE,
+                HeatTuning.AMBIENT_TEMPERATURE, cover > 0.0D, false, false);
+        thermal.catchUp(level.getGameTime() - LOOSE_INTERVAL);
+        double rated = ReactorTuning.ROD_POWER * ReactorTuning.enrichmentFactor(enrichment);
+        double hydrogen = 0.0D;
+        boolean breached = false;
+        boolean melted = false;
+        for (int i = 0; i < LOOSE_INTERVAL; i++) {
+            RodThermal.Step step = thermal.tick(0.0D, rated, cover, at);
+            hydrogen += step.hydrogen();
+            breached |= step.breached();
+            melted |= step.melted();
+        }
+        thermal.untended();
+        thermal.catchUp(level.getGameTime());
+        setChanged();
+        HydrogenClouds.release(level, worldPosition.above(), hydrogen);
+        if (breached) {
+            leak(level, MeltdownTuning.GAP_RELEASE);
+        }
+        if (melted) {
+            leak(level, MeltdownTuning.MELT_RELEASE);
+            RodThermal kept = thermal;
+            Irradiation dose = irradiation;
+            level.setBlock(worldPosition, CoriumBlock.molten(SplittheAtom.CORIUM.get()), Block.UPDATE_ALL);
+            if (level.getBlockEntity(worldPosition) instanceof CoriumBlockEntity corium) {
+                corium.absorbRod(kept, dose, level.getGameTime());
+            }
         }
     }
 
@@ -113,6 +192,7 @@ public class FuelRodBlockEntity extends BlockEntity {
         if (burnup > 0.0F) {
             tag.putFloat(BURNUP_KEY, burnup);
         }
+        thermal.write(tag);
     }
 
     @Override
@@ -123,6 +203,7 @@ public class FuelRodBlockEntity extends BlockEntity {
                 : Irradiation.FRESH;
         int shade = Burnup.shade(burnup);
         burnup = tag.getFloat(BURNUP_KEY);
+        thermal.read(tag);
         if (level != null && level.isClientSide && Burnup.shade(burnup) != shade) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }

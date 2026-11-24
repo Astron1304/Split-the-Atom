@@ -31,7 +31,7 @@ public final class CondenserStructure {
         }
     }
 
-    public record Shape(BlockPos min, int sizeX, int sizeY, int sizeZ) {
+    public record Shape(BlockPos min, int sizeX, int sizeY, int sizeZ, Direction.Axis square) {
 
         public boolean contains(BlockPos pos) {
             return pos.getX() >= min.getX() && pos.getX() < min.getX() + sizeX && pos.getY() >= min.getY()
@@ -43,7 +43,7 @@ public final class CondenserStructure {
         }
 
         public Direction.Axis axis() {
-            return sizeX >= sizeZ ? Direction.Axis.X : Direction.Axis.Z;
+            return sizeX == sizeZ ? square : sizeX > sizeZ ? Direction.Axis.X : Direction.Axis.Z;
         }
 
         public BlockState stateAt(BlockState state, BlockPos pos) {
@@ -110,7 +110,11 @@ public final class CondenserStructure {
                 }
             }
         }
-        Shape shape = new Shape(new BlockPos(minX, minY, minZ), maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
+        BlockPos min = new BlockPos(minX, minY, minZ);
+        BlockState corner = level.getBlockState(min);
+        Direction.Axis square = corner.getBlock() instanceof CondenserBlock ? corner.getValue(CondenserBlock.AXIS)
+                : Direction.Axis.X;
+        Shape shape = new Shape(min, maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1, square);
         Problem problem = Problem.NONE;
         if (!frontier.isEmpty() || members.size() != shape.volume()) {
             problem = Problem.NOT_A_BOX;
@@ -147,6 +151,9 @@ public final class CondenserStructure {
         }
         if (formed != null && level.getBlockEntity(formed.min()) instanceof CondenserBlockEntity head) {
             head.adopt(held);
+        } else if (!survey.members().isEmpty()
+                && level.getBlockEntity(survey.members().get(0)) instanceof CondenserBlockEntity keeper) {
+            keeper.park(held);
         }
     }
 

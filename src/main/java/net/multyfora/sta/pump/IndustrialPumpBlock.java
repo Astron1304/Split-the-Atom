@@ -2,6 +2,7 @@ package net.multyfora.sta.pump;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.fluids.FluidPropagator;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
@@ -12,11 +13,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.TickPriority;
 
 public class IndustrialPumpBlock extends DirectionalKineticBlock implements ICogWheel, IBE<IndustrialPumpBlockEntity> {
@@ -34,6 +37,38 @@ public class IndustrialPumpBlock extends DirectionalKineticBlock implements ICog
     @Override
     public MapCodec<? extends Block> codec() {
         return CODEC;
+    }
+
+    @Override
+    public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
+        return originalState.setValue(FACING, originalState.getValue(FACING).getOpposite());
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState toPlace = super.getStateForPlacement(context);
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        Direction looking = context.getNearestLookingDirection();
+        Direction target = sneaking ? looking : looking.getOpposite();
+        Direction best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Direction d : Direction.values()) {
+            BlockPos adjacent = pos.relative(d);
+            if (!FluidPipeBlock.canConnectTo(level, adjacent, level.getBlockState(adjacent), d)) {
+                continue;
+            }
+            double distance = Vec3.atLowerCornerOf(d.getNormal()).distanceTo(Vec3.atLowerCornerOf(target.getNormal()));
+            if (distance <= bestDistance) {
+                bestDistance = distance;
+                best = d;
+            }
+        }
+        if (best != null && best.getAxis() != target.getAxis() && !sneaking) {
+            return toPlace.setValue(FACING, best);
+        }
+        return toPlace;
     }
 
     @Override

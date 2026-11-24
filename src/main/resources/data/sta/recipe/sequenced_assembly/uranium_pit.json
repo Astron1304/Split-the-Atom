@@ -46,7 +46,7 @@
           "item": "sta:unfinished_warhead_part"
         },
         {
-          "item": "sta:zirconium_ingot"
+          "tag": "c:ingots/zirconium"
         }
       ],
       "results": [

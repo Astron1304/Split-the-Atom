@@ -8,13 +8,13 @@
   ],
   "key": {
     "C": {
-      "item": "create:copper_sheet"
+      "tag": "c:plates/copper"
     },
     "P": {
       "item": "create:fluid_pipe"
     },
     "I": {
-      "item": "sta:steel_sheet"
+      "tag": "c:plates/steel"
     },
     "X": {
       "item": "sta:steel_casing"

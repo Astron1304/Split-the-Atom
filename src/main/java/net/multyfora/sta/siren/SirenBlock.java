@@ -52,7 +52,8 @@ public class SirenBlock extends HorizontalDirectionalBlock implements IBE<SirenB
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState below = context.getLevel().getBlockState(context.getClickedPos().below());
-        Direction facing = below.getBlock() instanceof SirenPoleBlock ? below.getValue(FACING)
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        Direction facing = below.getBlock() instanceof SirenPoleBlock && !sneaking ? below.getValue(FACING)
                 : context.getHorizontalDirection().getOpposite();
         boolean powered = context.getLevel().hasNeighborSignal(context.getClickedPos());
         return defaultBlockState().setValue(FACING, facing).setValue(POWERED, powered).setValue(ACTIVE, powered);

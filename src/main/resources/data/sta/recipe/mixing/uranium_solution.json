@@ -2,7 +2,7 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "item": "sta:crushed_uranium_ore"
+      "tag": "sta:crushed_uranium"
     },
     {
       "type": "neoforge:single",

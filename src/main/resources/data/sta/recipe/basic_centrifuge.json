@@ -11,7 +11,7 @@
       "item": "create:basin"
     },
     "I": {
-      "item": "sta:steel_sheet"
+      "tag": "c:plates/steel"
     },
     "M": {
       "item": "create:precision_mechanism"

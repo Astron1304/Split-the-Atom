@@ -11,6 +11,7 @@
     "sta:nuclear_bomb_part",
     "sta:condenser",
     "sta:cooling_tower_spray",
-    "sta:cooling_tower_basin"
+    "sta:cooling_tower_basin",
+    "sta:corium"
   ]
 }

@@ -11,7 +11,7 @@
       "item": "minecraft:dried_kelp"
     },
     "L": {
-      "item": "minecraft:leather"
+      "tag": "c:leathers"
     }
   },
   "result": {

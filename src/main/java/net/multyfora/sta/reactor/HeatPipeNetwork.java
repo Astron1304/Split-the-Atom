@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
@@ -29,6 +31,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public final class HeatPipeNetwork {
 
     public static final int MAX_PIPES = 512;
+    private static final int OUTPUT_REACHED = 1;
+    private static final int INPUT_REACHED = 2;
 
     public record Network(List<BlockPos> vats, List<BlockPos> vessels) {
 
@@ -67,8 +71,11 @@ public final class HeatPipeNetwork {
             for (BlockPos nozzle : shape.ports(port)) {
                 for (Direction direction : Direction.values()) {
                     BlockPos pipe = nozzle.relative(direction);
+                    boolean hot = port == SteelVatStructure.Port.OUTPUT;
                     if (!seen.contains(pipe) && isHeatPipe(level, pipe)) {
-                        legs.add(leg(level, pipe, seen, vat, port == SteelVatStructure.Port.OUTPUT));
+                        legs.add(leg(level, pipe, seen, vat, hot, null, direction, port));
+                    } else if (!seen.contains(pipe) && isAlignedPump(level.getBlockState(pipe), direction)) {
+                        legs.add(leg(level, null, seen, vat, hot, pipe, direction, port));
                     }
                 }
             }
@@ -129,7 +136,8 @@ public final class HeatPipeNetwork {
         return 0;
     }
 
-    private static Leg leg(Level level, BlockPos start, Set<BlockPos> seen, BlockPos vat, boolean hot) {
+    private static Leg leg(Level level, @Nullable BlockPos start, Set<BlockPos> seen, BlockPos vat, boolean hot,
+            @Nullable BlockPos entryPump, Direction entry, SteelVatStructure.Port entryPort) {
         Set<BlockPos> pipes = new LinkedHashSet<>();
         Set<BlockPos> vessels = new LinkedHashSet<>();
         boolean output = false;
@@ -138,8 +146,27 @@ public final class HeatPipeNetwork {
         double flow = 0.0D;
         boolean reversed = false;
         Deque<BlockPos> frontier = new ArrayDeque<>();
-        seen.add(start.immutable());
-        frontier.add(start.immutable());
+        if (entryPump != null) {
+            seen.add(entryPump.immutable());
+            pumps++;
+            output |= entryPort == SteelVatStructure.Port.OUTPUT;
+            input |= entryPort == SteelVatStructure.Port.INPUT;
+            double pushed = pumpFlow(level, entryPump, entry, hot);
+            flow = Math.max(flow, pushed);
+            reversed |= pushed < 0.0D;
+            BlockPos beyond = entryPump.relative(entry);
+            if (isHeatPipe(level, beyond)) {
+                start = beyond;
+            } else {
+                int reached = reach(level, beyond, vat, vessels);
+                output |= (reached & OUTPUT_REACHED) != 0;
+                input |= (reached & INPUT_REACHED) != 0;
+            }
+        }
+        if (start != null) {
+            seen.add(start.immutable());
+            frontier.add(start.immutable());
+        }
         while (!frontier.isEmpty() && pipes.size() < MAX_PIPES) {
             BlockPos pipe = frontier.poll();
             pipes.add(pipe);
@@ -155,39 +182,58 @@ public final class HeatPipeNetwork {
                     continue;
                 }
                 BlockState state = level.getBlockState(neighbour);
-                if (isPump(state) && state.getValue(BlockStateProperties.FACING).getAxis() == direction.getAxis()) {
+                if (isAlignedPump(state, direction)) {
                     if (!seen.add(neighbour.immutable())) {
                         continue;
                     }
                     pumps++;
                     BlockPos beyond = neighbour.relative(direction);
-                    if (isHeatPipe(level, beyond) && seen.add(beyond.immutable())) {
-                        frontier.add(beyond.immutable());
-                    }
-                    float speed = level.getBlockEntity(neighbour) instanceof KineticBlockEntity kinetic
-                            ? Math.abs(kinetic.getSpeed()) : 0.0F;
-                    if (speed <= 0.0F) {
-                        continue;
-                    }
-                    Direction pushes = state.getValue(BlockStateProperties.FACING);
-                    if (pushes == (hot ? direction : direction.getOpposite())) {
-                        flow = Math.max(flow, speed * ReactorTuning.COOLANT_FLOW_PER_RPM);
+                    if (isHeatPipe(level, beyond)) {
+                        if (seen.add(beyond.immutable())) {
+                            frontier.add(beyond.immutable());
+                        }
                     } else {
-                        reversed = true;
+                        int reached = reach(level, beyond, vat, vessels);
+                        output |= (reached & OUTPUT_REACHED) != 0;
+                        input |= (reached & INPUT_REACHED) != 0;
                     }
+                    double pushed = pumpFlow(level, neighbour, direction, hot);
+                    flow = Math.max(flow, pushed);
+                    reversed |= pushed < 0.0D;
                     continue;
                 }
-                BlockEntity entity = level.getBlockEntity(neighbour);
-                if (entity instanceof ReinforcedTankBlockEntity tank) {
-                    vessels.add(tank.vessel().getBlockPos().immutable());
-                } else if (entity instanceof SteelVatBlockEntity part && part.getControllerBE() != null
-                        && part.getControllerBE().getBlockPos().equals(vat)) {
-                    output |= part.getPort() == SteelVatStructure.Port.OUTPUT;
-                    input |= part.getPort() == SteelVatStructure.Port.INPUT;
-                }
+                int reached = reach(level, neighbour, vat, vessels);
+                output |= (reached & OUTPUT_REACHED) != 0;
+                input |= (reached & INPUT_REACHED) != 0;
             }
         }
         return new Leg(pipes, pumps, output, input, vessels, flow, reversed);
+    }
+
+    private static int reach(Level level, BlockPos pos, BlockPos vat, Set<BlockPos> vessels) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        if (entity instanceof ReinforcedTankBlockEntity tank) {
+            vessels.add(tank.vessel().getBlockPos().immutable());
+        } else if (entity instanceof SteelVatBlockEntity part && part.getControllerBE() != null
+                && part.getControllerBE().getBlockPos().equals(vat)) {
+            return part.getPort() == SteelVatStructure.Port.OUTPUT ? OUTPUT_REACHED
+                    : part.getPort() == SteelVatStructure.Port.INPUT ? INPUT_REACHED : 0;
+        }
+        return 0;
+    }
+
+    private static boolean isAlignedPump(BlockState state, Direction direction) {
+        return isPump(state) && state.getValue(BlockStateProperties.FACING).getAxis() == direction.getAxis();
+    }
+
+    private static double pumpFlow(Level level, BlockPos pump, Direction away, boolean hot) {
+        float speed = level.getBlockEntity(pump) instanceof KineticBlockEntity kinetic
+                ? Math.abs(kinetic.getSpeed()) : 0.0F;
+        if (speed <= 0.0F) {
+            return 0.0D;
+        }
+        Direction pushes = level.getBlockState(pump).getValue(BlockStateProperties.FACING);
+        return pushes == (hot ? away : away.getOpposite()) ? speed * ReactorTuning.COOLANT_FLOW_PER_RPM : -1.0D;
     }
 
     public static Network trace(Level level, Collection<BlockPos> starts) {
@@ -218,11 +264,20 @@ public final class HeatPipeNetwork {
                     }
                     continue;
                 }
+                if (isAlignedPump(level.getBlockState(neighbour), direction)) {
+                    neighbour = neighbour.relative(direction);
+                    if (isHeatPipe(level, neighbour)) {
+                        if (visited.add(neighbour)) {
+                            frontier.add(neighbour);
+                        }
+                        continue;
+                    }
+                }
                 BlockEntity entity = level.getBlockEntity(neighbour);
                 if (entity instanceof ReinforcedTankBlockEntity tank) {
                     addOnce(vessels, tank.vessel().getBlockPos());
                 } else if (entity instanceof SteelVatBlockEntity part
-                        && part.getPort() == SteelVatStructure.Port.OUTPUT) {
+                        && part.getPort() != SteelVatStructure.Port.NONE) {
                     SteelVatBlockEntity vat = part.getControllerBE();
                     if (vat != null) {
                         addOnce(vats, vat.getBlockPos());

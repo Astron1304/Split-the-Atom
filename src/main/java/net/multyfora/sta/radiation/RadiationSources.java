@@ -8,8 +8,13 @@ import javax.annotation.Nullable;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.fuel.FuelRodBlockEntity;
+import net.multyfora.sta.reactor.MeltdownTuning;
+import net.multyfora.sta.reactor.corium.CoriumBlockEntity;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +35,11 @@ public final class RadiationSources {
     private static final double CORE_GRAY = 15.0D;
     private static final double CORE_RANGE = 48.0D;
     private static final int MAX_DEPTH = 2;
+    private static final TagKey<Item> RADIOACTIVE_ITEMS =
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "radioactive"));
+    private static final TagKey<Block> RADIOACTIVE_BLOCKS =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "radioactive"));
+    private static final SourceSpec TAGGED = SourceSpec.of(2.0E-6D, RadiationType.GAMMA, 10.0D);
 
     private RadiationSources() {
     }
@@ -44,16 +54,18 @@ public final class RadiationSources {
 
     @Nullable
     public static SourceSpec item(Item item) {
-        return ITEMS.get(item);
+        SourceSpec spec = ITEMS.get(item);
+        return spec == null && item.builtInRegistryHolder().is(RADIOACTIVE_ITEMS) ? TAGGED : spec;
     }
 
     @Nullable
     public static SourceSpec block(Block block) {
-        return BLOCKS.get(block);
+        SourceSpec spec = BLOCKS.get(block);
+        return spec == null && block.builtInRegistryHolder().is(RADIOACTIVE_BLOCKS) ? TAGGED : spec;
     }
 
     public static boolean isRadioactive(BlockState state) {
-        return BLOCKS.containsKey(state.getBlock());
+        return BLOCKS.containsKey(state.getBlock()) || state.is(RADIOACTIVE_BLOCKS);
     }
 
     public static boolean hasBlockSources() {
@@ -82,6 +94,8 @@ public final class RadiationSources {
         registerItem(SplittheAtom.URANIUM_PIT.get(), SourceSpec.of(2.0E-5D, RadiationType.GAMMA, 12.0D));
         registerItem(SplittheAtom.NEUTRON_INITIATOR.get(), SourceSpec.of(2.0E-4D, RadiationType.NEUTRON, 10.0D));
         registerItem(SplittheAtom.FUSION_SECONDARY.get(), SourceSpec.of(5.0E-6D, RadiationType.BETA, 3.0D));
+        registerItem(SplittheAtom.CORIUM_ITEM.get(),
+                SourceSpec.of(0.05D, RadiationType.GAMMA, 24.0D).dispersible(30.0D * 365.0D));
         registerItem(SplittheAtom.NUCLEAR_WASTE.get(),
                 SourceSpec.of(0.02D, RadiationType.GAMMA, 32.0D).dispersible(30.0D * 365.0D));
         registerItem(SplittheAtom.NUCLEAR_BOMB_SMALL_ITEM.get(), SourceSpec.of(5.0E-5D, RadiationType.GAMMA, 12.0D));
@@ -112,7 +126,7 @@ public final class RadiationSources {
             return;
         }
         double scale = RadiationConfig.itemScale() * multiplier;
-        SourceSpec spec = ITEMS.get(stack.getItem());
+        SourceSpec spec = item(stack.getItem());
         if (spec != null) {
             double factor = scale * stack.getCount();
             if (Enrichment.has(stack) || stack.is(SplittheAtom.FUEL_PELLET.get())
@@ -158,6 +172,12 @@ public final class RadiationSources {
 
     public static void wasteDrum(WasteDrumBlockEntity drum, Emission emission, long gameTime) {
         accumulate(drum.contents(), emission, RadiationConfig.wasteDrumTransmission(), 0, gameTime);
+    }
+
+    public static void corium(CoriumBlockEntity corium, Emission emission, long gameTime) {
+        double scale = RadiationConfig.blockScale();
+        emission.add(RadiationType.GAMMA, corium.grayPerHour(gameTime) * scale, MeltdownTuning.CORIUM_RANGE);
+        emission.add(RadiationType.NEUTRON, 0.05D * corium.grayPerHour(gameTime) * scale, CORE_RANGE);
     }
 
     public static void fuelRod(FuelRodBlockEntity rod, Emission emission, long gameTime) {

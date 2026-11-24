@@ -1,5 +1,6 @@
 package net.multyfora.sta.vat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -12,18 +13,26 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaGoggles;
-import net.multyfora.sta.StaSounds;
+import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.cherenkov.CherenkovClient;
-import net.multyfora.sta.fuel.FuelRodBlock;
+import net.multyfora.sta.fuel.FuelRodBlockEntity;
+import net.multyfora.sta.fuel.RodThermal;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.TankHeat;
 import net.multyfora.sta.heat.WaterPhysics;
-import net.multyfora.sta.nuke.NukeEffects;
-import net.multyfora.sta.siren.NukeWarnings;
 import net.multyfora.sta.particle.StaParticles;
+import net.multyfora.sta.particle.SteamJetOptions;
+import net.multyfora.sta.radiation.Irradiation;
+import net.multyfora.sta.reactor.ControlRodBlock;
 import net.multyfora.sta.reactor.HeatPipeNetwork;
+import net.multyfora.sta.reactor.HydrogenClouds;
+import net.multyfora.sta.reactor.MeltdownTuning;
+import net.multyfora.sta.reactor.ReactorAccidents;
 import net.multyfora.sta.reactor.ReactorCore;
+import net.multyfora.sta.reactor.ReactorKinetics;
 import net.multyfora.sta.reactor.ReactorTuning;
+import net.multyfora.sta.reactor.corium.CoriumBlock;
+import net.multyfora.sta.reactor.corium.CoriumBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
 import net.minecraft.ChatFormatting;
@@ -35,11 +44,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -71,12 +81,44 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private static final String KEY_COLD_LEG = "ColdLeg";
     private static final String KEY_GLOW_MODE = "GlowMode";
     private static final String KEY_GLOW = "Glow";
-    private static final String KEY_EXCURSION = "Excursion";
-    private static final String KEY_EXCURSION_PEAK = "ExcursionPeak";
-    private static final float ALARM_VOLUME = 6.0F;
+    private static final String KEY_KINETICS = "Kinetics";
+    private static final String KEY_HYDROGEN = "Hydrogen";
+    private static final String KEY_RETAINED = "Retained";
+    private static final String KEY_PENDING = "PendingRelease";
+    private static final String KEY_BREACHED = "BreachedRods";
+    private static final String KEY_MELTED = "MeltedRods";
+    private static final String KEY_EMERGENCY = "Emergency";
+    private static final String KEY_RELIEVING = "Relieving";
+    private static final String KEY_FISSION = "FissionRatio";
+    private static final String KEY_DECAY = "DecayRatio";
+    private static final String KEY_REACTIVITY = "Reactivity";
+    private static final String KEY_PERIOD = "Period";
+    private static final String KEY_PEAK_FUEL = "PeakFuel";
+    private static final String KEY_PEAK_CLAD = "PeakClad";
+    private static final String KEY_HEAT = "CoreHeat";
+    private static final String KEY_RODS = "Rods";
+    private static final int[][] NEIGHBOURS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 },
+            { -1, 1 }, { -1, -1 } };
+    private static final double CRITICAL_KELVIN = 647.1D;
+    private static final double CRITICAL_KPA = 22064.0D;
+    private static final double STUCK_OPEN_CHANCE = 0.05D;
+    private static final double STUCK_RESEAT_KPA = 500.0D;
+    private static final String KEY_STUCK = "ReliefStuck";
+    private static final String KEY_RETAINED_LONG = "RetainedLong";
+    private static final String KEY_PENDING_LONG = "PendingLong";
+    private static final String KEY_RELIEF_FAULT = "ReliefFault";
+    private static final String KEY_BREAK_FLOW = "BreakFlow";
+    private static final String KEY_UNCOVERED = "UncoveredRods";
+    private static final double STUCK_VENT_KPA = 150.0D;
+    private static final double UNCOVERED_SHARE = 0.5D;
+    private static final double LARGE_BREAK_FLOW = 100.0D;
 
     public enum GlowMode {
         AUTO, ON, OFF
+    }
+
+    public enum ReliefFault {
+        NONE, STUCK_OPEN, FAILED_SHUT
     }
 
     private final SmartFluidTank tank;
@@ -106,8 +148,33 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private long ignitedAt = Long.MIN_VALUE;
     private int scanCooldown;
     private int boilCooldown;
-    private int excursion;
-    private double excursionPeak;
+    private final ReactorKinetics kinetics = new ReactorKinetics();
+    private ReactorCore.Survey survey = ReactorCore.Survey.EMPTY;
+    private double hydrogen;
+    private double retainedShort;
+    private double retainedLong;
+    private double pendingShort;
+    private double pendingLong;
+    private int breachedRods;
+    private int meltedRods;
+    private boolean emergency;
+    private boolean relieving;
+    private boolean stuckOpen;
+    private boolean promptLatch;
+    private double boilingPower;
+    private double coreHeat;
+    private double fissionRatio;
+    private double decayRatio;
+    private double reactivityShown;
+    private double periodShown = Double.POSITIVE_INFINITY;
+    private double peakFuelK = HeatTuning.AMBIENT_TEMPERATURE;
+    private double peakCladK = HeatTuning.AMBIENT_TEMPERATURE;
+    private int rodCount;
+    private double meanCladK = HeatTuning.AMBIENT_TEMPERATURE;
+    private int releaseClock;
+    private ReliefFault reliefFault = ReliefFault.NONE;
+    private double breakFlow;
+    private int uncoveredRods;
 
     public SteelVatBlockEntity(BlockPos pos, BlockState state) {
         this(SplittheAtom.STEEL_VAT_ENTITY.get(), pos, state);
@@ -163,9 +230,17 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         return true;
     }
 
+    void broken() {
+        if (isController() && level instanceof ServerLevel server) {
+            dumpAccident(server, Vec3.atCenterOf(worldPosition.above(Math.max(1, height / 2))),
+                    worldPosition.above(Math.max(1, height)));
+        }
+    }
+
     void assign(SteelVatStructure.Shape shape) {
         BlockPos nextController = shape == null ? null : shape.center();
         boolean leading = worldPosition.equals(nextController);
+        boolean wasLeading = isController();
         int nextRadius = shape == null ? 0 : shape.radius();
         int nextBevel = shape == null ? 0 : shape.bevel();
         int nextHeight = shape == null ? 0 : shape.height();
@@ -187,14 +262,17 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         closed = nextClosed;
         tank.setCapacity(capacity);
         if (!leading) {
+            if (wasLeading && level instanceof ServerLevel server) {
+                dumpAccident(server, Vec3.atCenterOf(worldPosition.above(Math.max(1, height / 2))),
+                        worldPosition.above(Math.max(1, height)));
+            }
             tank.setFluid(FluidStack.EMPTY);
             temperature = HeatTuning.AMBIENT_TEMPERATURE;
             core = ReactorCore.Snapshot.IDLE;
             glow = ReactorCore.Snapshot.IDLE;
             glowMode = GlowMode.AUTO;
             pressure = HeatTuning.AMBIENT_PRESSURE;
-            excursion = 0;
-            excursionPeak = 0.0D;
+            resetAccident();
         }
         int overflow = tank.getFluidAmount() - capacity;
         if (overflow > 0) {
@@ -243,35 +321,34 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private void tickReactor(ServerLevel level) {
         if (--scanCooldown <= 0) {
             scanCooldown = ReactorTuning.SCAN_INTERVAL;
-            ReactorCore.Snapshot next = ReactorCore.scan(level, getShape(), surfaceY());
-            if (advanceExcursion(level, next)) {
-                return;
-            }
+            survey = ReactorCore.survey(level, getShape(), surfaceY());
             circulate(level);
-            ReactorCore.Snapshot shown = glowFor(level,
-                    excursion > 0 ? next.scaled(ReactorTuning.runaway(excursion)) : next);
-            if (!next.equals(core) || !shown.equals(glow)) {
-                if (!glow.active() && shown.active()) {
-                    ignitedAt = level.getGameTime();
-                    StaAdvancements.awardNear(level, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS,
-                            StaAdvancements.REACTOR_LIT);
-                }
-                core = next;
-                glow = shown;
-                notifyUpdate();
-            }
+            refreshCore(level);
         }
 
-        if (excursion > 0) {
-            warnOfMeltdown(level);
-        }
         holdPressure(level);
+        if (isRemoved()) {
+            return;
+        }
+        runCore(level);
+        if (isRemoved() || !isController()) {
+            return;
+        }
+        if (emergency) {
+            smokeFromDamage(level);
+        }
+        leak(level);
+        if (isRemoved()) {
+            return;
+        }
+        tickReleases(level);
         double capacity = heatCapacity(tank.getFluidAmount());
         if (capacity <= 0.0D) {
             return;
         }
-        temperature += heatOutput() / capacity;
-        temperature -= (temperature - HeatTuning.AMBIENT_TEMPERATURE) * ReactorTuning.HEAT_LOSS_PER_TICK;
+        temperature += coreHeat / capacity;
+        temperature -= (temperature - HeatTuning.AMBIENT_TEMPERATURE)
+                * (closed ? ReactorTuning.SEALED_HEAT_LOSS_PER_TICK : ReactorTuning.HEAT_LOSS_PER_TICK);
         temperature = Mth.clamp(temperature, HeatTuning.AMBIENT_TEMPERATURE, HeatTuning.MAX_TEMPERATURE);
         feedSteamGenerators(level, capacity);
 
@@ -281,88 +358,447 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         }
     }
 
-    private boolean advanceExcursion(ServerLevel level, ReactorCore.Snapshot next) {
-        if (!(next.active() || excursion > 0) || !ReactorCore.unrestrained(level, getShape())) {
-            if (excursion > 0) {
-                excursion = 0;
-                excursionPeak = 0.0D;
+    private void refreshCore(ServerLevel level) {
+        ReactorCore.Snapshot next = survey.snapshot();
+        double ratio = next.active() ? kinetics.power() / next.power() : 0.0D;
+        ReactorCore.Snapshot live = ratio < 0.02D ? ReactorCore.Snapshot.IDLE
+                : next.scaled(Mth.clamp(ratio, 1.0D, 20.0D));
+        ReactorCore.Snapshot shown = glowFor(level, live);
+        boolean changed = !next.equals(core) || !shown.equals(glow);
+        if (changed) {
+            if (!glow.active() && shown.active()) {
+                ignitedAt = level.getGameTime();
                 StaAdvancements.awardNear(level, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS,
-                        StaAdvancements.EXCURSION_SAVED);
-                setChanged();
-                notifyUpdate();
+                        StaAdvancements.REACTOR_LIT);
             }
-            return false;
+            core = next;
+            glow = shown;
         }
-        if (excursion == 0) {
+        rodCount = survey.rods().size();
+
+        boolean danger = promptLatch || relieving || hydrogen > 1.0D
+                || peakCladK >= MeltdownTuning.CLAD_BURST_K - 100.0D
+                || kinetics.period() > 0.0D && kinetics.period() < 10.0D && kinetics.power() > 1.2D * next.power();
+        promptLatch = false;
+        if (danger && !emergency) {
+            emergency = true;
             StaAdvancements.awardNear(level, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS, StaAdvancements.EXCURSION);
+        } else if (emergency && !danger && recovered()) {
+            emergency = false;
+            StaAdvancements.awardNear(level, Vec3.atCenterOf(worldPosition), WITNESS_RADIUS,
+                    StaAdvancements.EXCURSION_SAVED);
         }
-        excursion = Math.min(excursion + ReactorTuning.SCAN_INTERVAL, ReactorTuning.MELTDOWN_TICKS);
-        excursionPeak = Math.max(excursionPeak, next.power());
-        setChanged();
-        return excursion >= ReactorTuning.MELTDOWN_TICKS && meltDown(level);
-    }
-
-    private void warnOfMeltdown(ServerLevel level) {
-        double progress = excursion / (double) ReactorTuning.MELTDOWN_TICKS;
-        long now = level.getGameTime();
-        if (now % 10 == 0) {
-            NukeWarnings.report(level, Vec3.atCenterOf(worldPosition), ReactorTuning.meltdownYield(excursionPeak),
-                    NukeWarnings.HOLD_TICKS);
-        }
-        int interval = progress > 0.85D ? 4 : progress > 0.6D ? 10 : 20;
-        if (now % interval == 0) {
-            level.playSound(null, worldPosition, StaSounds.BOMB_BEEP.get(), SoundSource.BLOCKS, ALARM_VOLUME,
-                    0.7F + 0.6F * (float) progress);
-        }
-        if (progress > 0.3D && now % 60 == 0) {
-            level.playSound(null, worldPosition, StaSounds.REACTOR_STARTUP_RUMBLE.get(), SoundSource.BLOCKS,
-                    ALARM_VOLUME, 0.6F + 0.3F * (float) progress);
-        }
-        SteelVatStructure.Shape shape = getShape();
-        double top = worldPosition.getY() + shape.layers();
-        int puffs = 1 + (int) (progress * progress * 8.0D);
-        for (int i = 0; i < puffs; i++) {
-            int dx = level.random.nextInt(2 * radius + 1) - radius;
-            int reach = Math.min(radius, 2 * radius - bevel - Math.abs(dx));
-            int dz = level.random.nextInt(2 * reach + 1) - reach;
-            double x = worldPosition.getX() + dx + level.random.nextDouble();
-            double z = worldPosition.getZ() + dz + level.random.nextDouble();
-            level.sendParticles(StaParticles.STEAM.get(), x, top, z, 1, 0.3D, 0.2D, 0.3D, 0.05D + 0.2D * progress);
-            if (progress > 0.6D && level.random.nextInt(3) == 0) {
-                level.sendParticles(ParticleTypes.LARGE_SMOKE, x, top, z, 1, 0.2D, 0.1D, 0.2D, 0.04D);
-            }
-            if (progress > 0.85D && level.random.nextInt(4) == 0) {
-                level.sendParticles(ParticleTypes.LAVA, x, top, z, 1, 0.2D, 0.0D, 0.2D, 0.0D);
-            }
+        if (changed || emergency || next.active() || kinetics.power() > 0.0D || decayRatio > 1.0E-4D) {
+            setChanged();
+            notifyUpdate();
         }
     }
 
-    private boolean meltDown(ServerLevel level) {
-        SteelVatStructure.Shape shape = getShape();
-        Vec3 burst = Vec3.atCenterOf(worldPosition).add(0.0D, shape.height() / 2.0D, 0.0D);
-        if (NukeEffects.detonate(level, burst, ReactorTuning.meltdownYield(excursionPeak), true) == null) {
-            return false;
-        }
-        StaAdvancements.awardNear(level, burst, WITNESS_RADIUS * 4.0D, StaAdvancements.MELTDOWN);
-        excursion = 0;
-        excursionPeak = 0.0D;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                for (int y = 1; y < shape.height(); y++) {
-                    cursor.set(worldPosition.getX() + dx, worldPosition.getY() + y, worldPosition.getZ() + dz);
-                    if (level.getBlockState(cursor).getBlock() instanceof FuelRodBlock) {
-                        level.removeBlock(cursor, false);
-                    }
+    private boolean recovered() {
+        return peakCladK < MeltdownTuning.RECOVERED_K && kinetics.reactivity() < 0.1D && !relieving
+                && kinetics.power() <= 1.1D * Math.max(survey.snapshot().power(), 1.0D);
+    }
+
+    private void runCore(ServerLevel level) {
+        double free = survey.free();
+        double held = survey.snapshot().power();
+        boolean water = holdsWater();
+        double sink = water ? temperature : HeatTuning.AMBIENT_TEMPERATURE;
+        double fuelDoppler = -1.0D;
+        if (free > 0.0D) {
+            double rise = 0.0D;
+            for (ReactorCore.Rod rod : survey.rods()) {
+                if (!rod.entity().isRemoved()) {
+                    rise += rod.cover() * Math.max(0.0D, rod.entity().thermal().fuelK() - sink) * rod.rated();
                 }
             }
+            fuelDoppler = rise / MeltdownTuning.FUEL_RATED_RISE_K / free;
         }
+        double fission = kinetics.step(new ReactorKinetics.Inputs(free, held, moderation(temperature),
+                ReactorKinetics.excess(survey.multiplication(), survey.held()), boilingPower, fuelDoppler));
+        double base = held > 0.0D ? held : free;
+        if (kinetics.burst() > 0.0D) {
+            promptLatch = true;
+            if (promptBurst(level, kinetics.burst(), held > 0.0D, base)) {
+                return;
+            }
+        }
+
+        double drySink = MeltdownTuning.DRY_NEIGHBOUR_SHARE * Math.max(meanCladK, sink)
+                + (1.0D - MeltdownTuning.DRY_NEIGHBOUR_SHARE) * sink;
+        RodThermal.Conditions at = new RodThermal.Conditions(sink, drySink, water,
+                water && temperature >= getBoilingPoint() - 0.5D, loopFlow > 0.0D);
+        long now = level.getGameTime();
+        double cladSum = 0.0D;
+        int counted = 0;
+        int breached = 0;
+        boolean irradiate = scanCooldown == ReactorTuning.SCAN_INTERVAL;
+        double heat = 0.0D;
+        double decay = 0.0D;
+        double made = 0.0D;
+        double hottestFuel = HeatTuning.AMBIENT_TEMPERATURE;
+        double hottestClad = HeatTuning.AMBIENT_TEMPERATURE;
+        int uncovered = 0;
+        double rated = 0.0D;
+        List<ReactorCore.Rod> melting = new ArrayList<>();
+        List<BlockPos> absorbers = new ArrayList<>();
+        for (ReactorCore.Rod rod : survey.rods()) {
+            FuelRodBlockEntity entity = rod.entity();
+            if (entity.isRemoved()) {
+                continue;
+            }
+            double weight = held > 0.0D ? rod.power() : rod.free();
+            double share = base > 0.0D ? fission * weight / base : 0.0D;
+            entity.thermal().catchUp(now);
+            RodThermal.Step step = entity.thermal().tick(share, rod.rated(), rod.cover(), at);
+            cladSum += entity.thermal().cladK();
+            rated += rod.rated();
+            counted++;
+            if (rod.cover() < UNCOVERED_SHARE) {
+                uncovered++;
+            }
+            if (entity.thermal().breached()) {
+                breached++;
+            }
+            heat += step.toCoolant();
+            made += step.hydrogen();
+            decay += entity.thermal().decayHeat();
+            hottestFuel = Math.max(hottestFuel, entity.thermal().fuelK());
+            hottestClad = Math.max(hottestClad, entity.thermal().cladK());
+            if (irradiate) {
+                entity.irradiate(share / ReactorTuning.ROD_POWER, ReactorTuning.SCAN_INTERVAL);
+                entity.setChanged();
+            }
+            if (step.breached()) {
+                onBreach(level, entity);
+            }
+            if (step.melted()) {
+                melting.add(rod);
+            }
+            if (step.absorberMelt()) {
+                absorbers.add(rod.pos());
+            }
+        }
+        coreHeat = water ? heat : 0.0D;
+        meanCladK = counted > 0 ? cladSum / counted : HeatTuning.AMBIENT_TEMPERATURE;
+        breachedRods = breached;
+        uncoveredRods = uncovered;
+        double reference = Math.max(Math.max(free, rated), ReactorTuning.ROD_POWER);
+        fissionRatio = counted > 0 ? fission / reference : 0.0D;
+        decayRatio = decay / reference;
+        reactivityShown = kinetics.reactivity();
+        periodShown = kinetics.period();
+        peakFuelK = hottestFuel;
+        peakCladK = hottestClad;
+        addHydrogen(made);
+        for (BlockPos pos : absorbers) {
+            meltAbsorbers(level, pos);
+        }
+        for (ReactorCore.Rod rod : melting) {
+            meltRod(level, rod);
+        }
+        if (!melting.isEmpty() || !absorbers.isEmpty()) {
+            scanCooldown = 0;
+        }
+    }
+
+    private boolean promptBurst(ServerLevel level, double energy, boolean byHeld, double base) {
+        double fragmentHeat = 0.0D;
+        List<ReactorCore.Rod> fragments = new ArrayList<>();
+        for (ReactorCore.Rod rod : survey.rods()) {
+            FuelRodBlockEntity entity = rod.entity();
+            if (entity.isRemoved() || base <= 0.0D) {
+                continue;
+            }
+            double weight = byHeld ? rod.power() : rod.free();
+            entity.thermal().deposit(energy * weight / base);
+            double enthalpy = MeltdownTuning.enthalpyCalPerGram(entity.thermal().fuelK());
+            if (enthalpy >= MeltdownTuning.RIA_FRAGMENT && rod.cover() > 0.5D) {
+                fragments.add(rod);
+                fragmentHeat += entity.thermal().heatCapacity() * Math.max(0.0D, entity.thermal().fuelK() - temperature);
+            } else if (enthalpy >= MeltdownTuning.failureEnthalpy(entity.getBurnup()) && entity.thermal().breach()) {
+                onBreach(level, entity);
+            }
+        }
+        if (fragments.isEmpty()) {
+            return false;
+        }
+        long now = level.getGameTime();
+        for (ReactorCore.Rod rod : fragments) {
+            release(rod.entity().getIrradiation(), now, MeltdownTuning.EJECTED_RELEASE);
+        }
+        scatterDebris(level, fragments, now);
+        for (ReactorCore.Rod rod : fragments) {
+            level.removeBlock(rod.pos(), false);
+        }
+        double capacity = heatCapacity(tank.getFluidAmount());
+        if (capacity > 0.0D) {
+            temperature = Math.min(HeatTuning.MAX_TEMPERATURE,
+                    temperature + fragmentHeat * (1.0D - MeltdownTuning.FCI_EFFICIENCY) / capacity);
+        }
+        SteelVatStructure.Shape shape = getShape();
+        Vec3 at = Vec3.atCenterOf(worldPosition).add(0.0D, shape.height() / 2.0D, 0.0D);
+        BlockPos vent = ventPos();
+        StaAdvancements.awardNear(level, at, WITNESS_RADIUS * 4.0D, StaAdvancements.MELTDOWN);
+        blowLid(level, shape);
+        ReactorAccidents.steamExplosion(level, at, MeltdownTuning.FCI_EFFICIENCY * fragmentHeat);
+        dumpAccident(level, at, vent);
+        scanCooldown = 0;
         return true;
     }
 
-    public int getExcursion() {
+    private void scatterDebris(ServerLevel level, List<ReactorCore.Rod> fragments, long now) {
+        List<ReactorCore.Rod> pool = new ArrayList<>(fragments);
+        int pieces = Math.max(1, fragments.size() / 3);
+        for (int i = 0; i < pieces && !pool.isEmpty(); i++) {
+            ReactorCore.Rod rod = pool.remove(level.random.nextInt(pool.size()));
+            int x = worldPosition.getX() + level.random.nextInt(17) - 8;
+            int z = worldPosition.getZ() + level.random.nextInt(17) - 8;
+            BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    new BlockPos(x, worldPosition.getY(), z));
+            if (!level.getBlockState(ground).isAir()) {
+                continue;
+            }
+            level.setBlock(ground, CoriumBlock.molten(SplittheAtom.CORIUM.get()), Block.UPDATE_ALL);
+            if (level.getBlockEntity(ground) instanceof CoriumBlockEntity debris) {
+                debris.absorbRod(rod.entity().thermal(), rod.entity().getIrradiation(), now);
+            }
+        }
+    }
+
+    private void onBreach(ServerLevel level, FuelRodBlockEntity rod) {
+        release(rod.getIrradiation(), level.getGameTime(), MeltdownTuning.GAP_RELEASE);
+        rod.deplete(MeltdownTuning.GAP_RELEASE);
+    }
+
+    private void meltRod(ServerLevel level, ReactorCore.Rod rod) {
+        FuelRodBlockEntity entity = rod.entity();
+        if (entity.isRemoved()) {
+            return;
+        }
+        long now = level.getGameTime();
+        RodThermal thermal = entity.thermal();
+        Irradiation irradiation = entity.getIrradiation();
+        release(irradiation, now, MeltdownTuning.MELT_RELEASE);
+        irradiation = irradiation.decayed(now).scaled(1.0D - MeltdownTuning.MELT_RELEASE);
+        level.setBlock(rod.pos(), CoriumBlock.molten(SplittheAtom.CORIUM.get()), Block.UPDATE_ALL);
+        if (level.getBlockEntity(rod.pos()) instanceof CoriumBlockEntity corium) {
+            corium.absorbRod(thermal, irradiation, now);
+        }
+        if (meltedRods++ == 0) {
+            StaAdvancements.awardNear(level, Vec3.atCenterOf(rod.pos()), WITNESS_RADIUS * 4.0D,
+                    StaAdvancements.MELTDOWN);
+        }
+        emergency = true;
+    }
+
+    private void meltAbsorbers(ServerLevel level, BlockPos pos) {
+        for (int[] offset : NEIGHBOURS) {
+            BlockPos near = pos.offset(offset[0], 0, offset[1]);
+            if (getShape().isInterior(near.getX() - worldPosition.getX(), near.getZ() - worldPosition.getZ())
+                    && level.getBlockState(near).getBlock() instanceof ControlRodBlock) {
+                level.setBlock(near, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, near.getX() + 0.5D, near.getY() + 0.5D,
+                        near.getZ() + 0.5D, 6, 0.2D, 0.3D, 0.2D, 0.01D);
+            }
+        }
+    }
+
+    private void release(Irradiation irradiation, long now, double fraction) {
+        double shortLived = irradiation.shortGray(now) * fraction;
+        double longLived = irradiation.longGray(now) * fraction;
+        if (closed) {
+            retainedShort += shortLived;
+            retainedLong += longLived;
+        } else {
+            pendingShort += shortLived;
+            pendingLong += longLived;
+        }
+    }
+
+    private void tickReleases(ServerLevel level) {
+        if (!closed) {
+            pendingShort += retainedShort;
+            pendingLong += retainedLong;
+            retainedShort = 0.0D;
+            retainedLong = 0.0D;
+        }
+        if (++releaseClock < MeltdownTuning.RELEASE_INTERVAL) {
+            return;
+        }
+        releaseClock = 0;
+        if (pendingShort + pendingLong > 1.0E-4D) {
+            ReactorAccidents.release(level, Vec3.atCenterOf(ventPos()), pendingShort, pendingLong);
+            pendingShort = 0.0D;
+            pendingLong = 0.0D;
+        }
+    }
+
+    public void addHydrogen(double moles) {
         SteelVatBlockEntity vat = getControllerBE();
-        return vat == null ? 0 : vat.excursion;
+        if (vat == null || moles <= 0.0D) {
+            return;
+        }
+        if (vat.closed) {
+            vat.hydrogen += moles;
+        } else if (vat.level instanceof ServerLevel server) {
+            HydrogenClouds.release(server, vat.ventPos(), moles);
+        }
+    }
+
+    public void absorbHeat(double heat) {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat == null) {
+            return;
+        }
+        double capacity = heatCapacity(vat.tank.getFluidAmount());
+        if (capacity > 0.0D) {
+            vat.temperature = Mth.clamp(vat.temperature + heat / capacity, HeatTuning.AMBIENT_TEMPERATURE,
+                    HeatTuning.MAX_TEMPERATURE);
+        }
+    }
+
+    public boolean submerges(int y) {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat != null && vat.holdsWater() && vat.surfaceY() > y + 0.5D;
+    }
+
+    private BlockPos ventPos() {
+        SteelVatStructure.Shape shape = getShape();
+        return worldPosition.above(shape == null ? 1 : shape.layers());
+    }
+
+    private void smokeFromDamage(ServerLevel level) {
+        long now = level.getGameTime();
+        boolean damaged = peakCladK >= MeltdownTuning.CLAD_BURST_K;
+        if (!damaged || closed || now % 4 != 0) {
+            return;
+        }
+        double top = worldPosition.getY() + getShape().layers();
+        int dx = level.random.nextInt(2 * radius + 1) - radius;
+        int reach = Math.min(radius, 2 * radius - bevel - Math.abs(dx));
+        int dz = level.random.nextInt(2 * reach + 1) - reach;
+        double x = worldPosition.getX() + dx + level.random.nextDouble();
+        double z = worldPosition.getZ() + dz + level.random.nextDouble();
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, top, z, 1, 0.2D, 0.1D, 0.2D, 0.04D);
+        if (meltedRods > 0) {
+            level.sendParticles(StaParticles.FALLOUT_DUST.get(), x, top, z, 2, 0.4D, 0.3D, 0.4D, 0.01D);
+        }
+    }
+
+    private void resetAccident() {
+        kinetics.reset();
+        survey = ReactorCore.Survey.EMPTY;
+        hydrogen = 0.0D;
+        retainedShort = retainedLong = pendingShort = pendingLong = 0.0D;
+        stuckOpen = false;
+        reliefFault = ReliefFault.NONE;
+        breakFlow = 0.0D;
+        uncoveredRods = 0;
+        breachedRods = 0;
+        meltedRods = 0;
+        emergency = false;
+        relieving = false;
+        coreHeat = 0.0D;
+        fissionRatio = 0.0D;
+        decayRatio = 0.0D;
+    }
+
+    private static double moderation(double kelvin) {
+        return Mth.clamp((ReactorTuning.NO_POWER_KELVIN - kelvin)
+                / (ReactorTuning.NO_POWER_KELVIN - ReactorTuning.FULL_POWER_KELVIN), -1.0D, 1.0D);
+    }
+
+    public double getFissionPower() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0.0D : vat.kinetics.power();
+    }
+
+    public double getFissionRatio() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0.0D : vat.fissionRatio;
+    }
+
+    public double getDecayRatio() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0.0D : vat.decayRatio;
+    }
+
+    public double getReactivity() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0.0D : vat.reactivityShown;
+    }
+
+    public double getPeriod() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? Double.POSITIVE_INFINITY : vat.periodShown;
+    }
+
+    public double getPeakFuelTemperature() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? HeatTuning.AMBIENT_TEMPERATURE : vat.peakFuelK;
+    }
+
+    public double getPeakCladdingTemperature() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? HeatTuning.AMBIENT_TEMPERATURE : vat.peakCladK;
+    }
+
+    public double getHydrogen() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0.0D : vat.hydrogen;
+    }
+
+    public int getBreachedRods() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0 : vat.breachedRods;
+    }
+
+    public int getMeltedRods() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0 : vat.meltedRods;
+    }
+
+    public int getRodCount() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0 : vat.rodCount;
+    }
+
+    public double getCoreDamage() {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat == null) {
+            return 0.0D;
+        }
+        int total = vat.rodCount + vat.meltedRods;
+        return total == 0 ? 0.0D : Math.min(1.0D, (vat.meltedRods + 0.25D * vat.breachedRods) / total);
+    }
+
+    public boolean isEmergency() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat != null && vat.emergency;
+    }
+
+    public boolean isRelieving() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat != null && vat.relieving;
+    }
+
+    public boolean isSupercritical() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat != null && vat.reactivityShown > 0.0D && vat.periodShown > 0.0D && vat.periodShown < 30.0D;
+    }
+
+    public void primeOperation(double fission) {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat == null) {
+            return;
+        }
+        vat.kinetics.prime(fission);
+        double base = vat.survey.snapshot().power() > 0.0D ? vat.survey.snapshot().power() : vat.survey.free();
+        for (ReactorCore.Rod rod : vat.survey.rods()) {
+            double weight = vat.survey.snapshot().power() > 0.0D ? rod.power() : rod.free();
+            rod.entity().thermal().prime(base > 0.0D ? fission * weight / base : fission / vat.survey.rods().size());
+        }
     }
 
     private void circulate(ServerLevel level) {
@@ -428,13 +864,6 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         SteelVatStructure.Shape shape = getShape();
         return holdsWater()
                 && shape.surfaceY(fill()) >= shape.center().getY() + shape.outputLayer() + 1.0D;
-    }
-
-    private double heatOutput() {
-        if (excursion > 0) {
-            return core.power() * ReactorTuning.runaway(excursion);
-        }
-        return core.power() * ReactorTuning.reactivity(temperature);
     }
 
     private void feedSteamGenerators(ServerLevel level, double capacity) {
@@ -525,19 +954,277 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     private void holdPressure(ServerLevel level) {
-        if (pressure <= HeatTuning.AMBIENT_PRESSURE
-                || (closed && level.getGameTime() - chargedAt <= ReactorTuning.PRESSURE_HOLD_TICKS)) {
+        double floor = vapourFloor();
+        boolean held = closed && breakFlow < LARGE_BREAK_FLOW
+                && level.getGameTime() - chargedAt <= ReactorTuning.PRESSURE_HOLD_TICKS;
+        if (pressure > floor && !held) {
+            pressure -= (pressure - HeatTuning.AMBIENT_PRESSURE) * ReactorTuning.PRESSURE_BLEED_PER_TICK;
+            if (pressure - HeatTuning.AMBIENT_PRESSURE < 0.5D) {
+                pressure = HeatTuning.AMBIENT_PRESSURE;
+            }
+        }
+        pressure = Math.max(pressure, floor);
+        if (!closed) {
+            relieving = false;
+            if (hydrogen > 0.0D) {
+                HydrogenClouds.release(level, ventPos(), hydrogen);
+                hydrogen = 0.0D;
+            }
             return;
         }
-        pressure -= (pressure - HeatTuning.AMBIENT_PRESSURE) * ReactorTuning.PRESSURE_BLEED_PER_TICK;
-        if (pressure - HeatTuning.AMBIENT_PRESSURE < 0.5D) {
-            pressure = HeatTuning.AMBIENT_PRESSURE;
+        if (pressure >= MeltdownTuning.VAT_RUPTURE_KPA) {
+            rupture(level);
+            return;
         }
+        if (reliefFault == ReliefFault.FAILED_SHUT) {
+            relieving = false;
+            stuckOpen = false;
+        } else if (reliefFault == ReliefFault.STUCK_OPEN) {
+            stuckOpen = true;
+            relieving = floor > STUCK_VENT_KPA;
+        } else if (!relieving && floor > MeltdownTuning.VAT_RELIEF_KPA) {
+            relieving = true;
+            emergency = true;
+            stuckOpen = level.random.nextDouble() < STUCK_OPEN_CHANCE;
+        } else if (relieving && floor < (stuckOpen ? STUCK_RESEAT_KPA
+                : MeltdownTuning.VAT_RELIEF_KPA * MeltdownTuning.VAT_RESEAT)) {
+            relieving = false;
+            stuckOpen = false;
+        }
+        if (relieving) {
+            relieve(level);
+        }
+    }
+
+    private double vapourFloor() {
+        if (!closed) {
+            return HeatTuning.AMBIENT_PRESSURE;
+        }
+        double steam = holdsWater() ? Math.max(HeatTuning.AMBIENT_PRESSURE, vapourPressure(temperature))
+                : HeatTuning.AMBIENT_PRESSURE;
+        return steam + hydrogenPressure();
+    }
+
+    private static double vapourPressure(double kelvin) {
+        if (kelvin <= CRITICAL_KELVIN) {
+            return WaterPhysics.saturationPressureKPa(kelvin);
+        }
+        return CRITICAL_KPA * kelvin / CRITICAL_KELVIN;
+    }
+
+    private double hydrogenPressure() {
+        if (hydrogen <= 0.0D) {
+            return 0.0D;
+        }
+        double gas = gasVolume();
+        return hydrogen * MeltdownTuning.GAS_CONSTANT * Math.max(temperature, peakCladK * 0.5D) / gas / 1000.0D;
+    }
+
+    private void relieve(ServerLevel level) {
+        int vent = (int) Math.min(tank.getFluidAmount(), MeltdownTuning.RELIEF_MB_PER_TICK);
+        boilingPower = vent * HeatTuning.TANK_LATENT_HEAT;
+        if (vent > 0) {
+            double capacity = heatCapacity(tank.getFluidAmount());
+            tank.drain(vent, FluidAction.EXECUTE);
+            if (!tank.isEmpty()) {
+                temperature = Math.max(HeatTuning.AMBIENT_TEMPERATURE,
+                        temperature - vent * HeatTuning.TANK_LATENT_HEAT / capacity);
+            }
+        }
+        double gas = hydrogen * MeltdownTuning.RELIEF_HYDROGEN_PER_TICK;
+        hydrogen -= gas;
+        BlockPos vented = ventPos();
+        HydrogenClouds.release(level, vented, gas);
+        pendingShort += retainedShort * 0.01D;
+        pendingLong += retainedLong * 0.01D;
+        retainedShort *= 0.99D;
+        retainedLong *= 0.99D;
+        if (level.getGameTime() % 2 != 0) {
+            return;
+        }
+        double x = vented.getX() + 0.5D;
+        double y = vented.getY();
+        double z = vented.getZ() + 0.5D;
+        level.sendParticles(new SteamJetOptions(5.0F, 0.9F, Direction.UP.get3DDataValue(), (float) pressure,
+                (float) temperature, 32.0F), x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        SteamBurns.jet(level, x, y, z, Direction.UP, 5.0D, 0.9D, 1.0D);
+        if (level.random.nextInt(3) == 0) {
+            level.playSound(null, x, y, z, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.5F, 0.7F);
+        }
+    }
+
+    private void leak(ServerLevel level) {
+        if (breakFlow <= 0.0D) {
+            return;
+        }
+        if (tank.isEmpty()) {
+            if (closed && hydrogen > 0.0D) {
+                double gas = hydrogen * MeltdownTuning.RELIEF_HYDROGEN_PER_TICK
+                        * Math.min(1.0D, breakFlow / MeltdownTuning.RELIEF_MB_PER_TICK);
+                hydrogen -= gas;
+                HydrogenClouds.release(level, breakPos(), gas);
+            }
+            return;
+        }
+        double driving = closed ? Math.min(1.0D, Math.sqrt(Math.max(0.0D, pressure - HeatTuning.AMBIENT_PRESSURE)
+                / MeltdownTuning.VAT_RELIEF_KPA) + 0.25D) : 0.25D;
+        int lost = (int) Math.min(tank.getFluidAmount(), Math.max(1.0D, breakFlow * driving));
+        double capacity = heatCapacity(tank.getFluidAmount());
+        double boilingPoint = WaterPhysics.boilingPointKelvin(HeatTuning.AMBIENT_PRESSURE);
+        double superheat = Math.max(0.0D, temperature - boilingPoint) * HeatTuning.TANK_LIQUID_SPECIFIC_HEAT;
+        double flashed = lost * superheat / (superheat + HeatTuning.TANK_LATENT_HEAT);
+        tank.drain(lost, FluidAction.EXECUTE);
+        if (!tank.isEmpty() && capacity > 0.0D) {
+            temperature = Math.max(HeatTuning.AMBIENT_TEMPERATURE,
+                    temperature - flashed * HeatTuning.TANK_LATENT_HEAT / capacity);
+        }
+        boilingPower = Math.max(boilingPower, flashed * HeatTuning.TANK_LATENT_HEAT);
+        BlockPos at = breakPos();
+        double share = Math.min(1.0D, lost / MeltdownTuning.RELIEF_MB_PER_TICK);
+        if (closed && hydrogen > 0.0D) {
+            double gas = hydrogen * MeltdownTuning.RELIEF_HYDROGEN_PER_TICK * share;
+            hydrogen -= gas;
+            HydrogenClouds.release(level, at, gas);
+        }
+        pendingShort += retainedShort * 0.01D * share;
+        pendingLong += retainedLong * 0.01D * share;
+        retainedShort *= 1.0D - 0.01D * share;
+        retainedLong *= 1.0D - 0.01D * share;
+        if (level.getGameTime() % 2 != 0) {
+            return;
+        }
+        double x = at.getX() + 0.5D;
+        double y = at.getY() + 0.5D;
+        double z = at.getZ() + 0.5D;
+        if (flashed > 0.5D) {
+            level.sendParticles(new SteamJetOptions(4.0F, 0.7F, Direction.EAST.get3DDataValue(), (float) pressure,
+                    (float) temperature, 24.0F), x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            SteamBurns.jet(level, x, y, z, Direction.EAST, 4.0D, 0.7D, 1.0D);
+        } else {
+            level.sendParticles(ParticleTypes.FALLING_WATER, x, y, z, 6, 0.2D, 0.2D, 0.2D, 0.0D);
+        }
+    }
+
+    private BlockPos breakPos() {
+        return worldPosition.offset(radius + 2, 1, 0);
+    }
+
+    public void setReliefFault(ReliefFault fault) {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat != null) {
+            vat.reliefFault = fault;
+            if (fault == ReliefFault.NONE) {
+                vat.stuckOpen = false;
+            }
+            vat.setChanged();
+            vat.notifyUpdate();
+        }
+    }
+
+    public ReliefFault getReliefFault() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? ReliefFault.NONE : vat.reliefFault;
+    }
+
+    public void setBreakFlow(double mbPerTick) {
+        SteelVatBlockEntity vat = getControllerBE();
+        if (vat != null) {
+            vat.breakFlow = Math.max(0.0D, mbPerTick);
+            vat.setChanged();
+            vat.notifyUpdate();
+        }
+    }
+
+    public double getBreakFlow() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0.0D : vat.breakFlow;
+    }
+
+    public boolean isReliefStuck() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat != null && vat.relieving && vat.stuckOpen;
+    }
+
+    public int getUncoveredRods() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? 0 : vat.uncoveredRods;
+    }
+
+    public BlockPos getVentPos() {
+        SteelVatBlockEntity vat = getControllerBE();
+        return vat == null ? worldPosition : vat.ventPos();
+    }
+
+    private void rupture(ServerLevel level) {
+        SteelVatStructure.Shape shape = getShape();
+        BlockPos vented = ventPos();
+        Vec3 at = Vec3.atCenterOf(worldPosition.above(shape.height()));
+        StaAdvancements.awardNear(level, at, WITNESS_RADIUS, StaAdvancements.TANK_BURST);
+        blowLid(level, shape);
+        dumpAccident(level, at, vented);
+        emergency = true;
+    }
+
+    private void dumpAccident(ServerLevel level, Vec3 at, BlockPos vented) {
+        double superheat = Math.max(0.0D, temperature - 373.15D) * HeatTuning.TANK_LIQUID_SPECIFIC_HEAT;
+        double energy = Math.max(0.0D, pressure - HeatTuning.AMBIENT_PRESSURE) * gasVolume() / 0.33D
+                + tank.getFluidAmount() * superheat * 0.05D;
+        boolean bursting = pressure > 10.0D * HeatTuning.AMBIENT_PRESSURE;
+        if (bursting) {
+            int flashed = (int) (tank.getFluidAmount() * superheat / (superheat + HeatTuning.TANK_LATENT_HEAT));
+            if (flashed > 0) {
+                tank.drain(flashed, FluidAction.EXECUTE);
+            }
+            temperature = tank.isEmpty() ? HeatTuning.AMBIENT_TEMPERATURE
+                    : Math.min(temperature, WaterPhysics.boilingPointKelvin(HeatTuning.AMBIENT_PRESSURE));
+        }
+        pressure = HeatTuning.AMBIENT_PRESSURE;
+        relieving = false;
+        stuckOpen = false;
+        HydrogenClouds.release(level, vented, hydrogen);
+        hydrogen = 0.0D;
+        double shortLived = retainedShort + pendingShort;
+        double longLived = retainedLong + pendingLong;
+        retainedShort = retainedLong = pendingShort = pendingLong = 0.0D;
+        if (bursting) {
+            ReactorAccidents.steamExplosion(level, at, energy);
+        }
+        ReactorAccidents.release(level, at, shortLived, longLived);
+        HydrogenClouds.ignite(level, vented);
+    }
+
+    private void blowLid(ServerLevel level, SteelVatStructure.Shape shape) {
+        if (!shape.closed()) {
+            return;
+        }
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -shape.radius(); dx <= shape.radius(); dx++) {
+            for (int dz = -shape.radius(); dz <= shape.radius(); dz++) {
+                if (shape.isInterior(dx, dz) && level.random.nextInt(3) != 0) {
+                    cursor.set(worldPosition.getX() + dx, worldPosition.getY() + shape.height(),
+                            worldPosition.getZ() + dz);
+                    level.destroyBlock(cursor, false);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        if (isController() && level instanceof ServerLevel server && getShape() != null) {
+            dumpAccident(server, Vec3.atCenterOf(worldPosition.above(getShape().height() / 2)), ventPos());
+        }
+    }
+
+    private double gasVolume() {
+        return Math.max(0.5D, (tank.getCapacity() - tank.getFluidAmount())
+                / (double) FluidTankBlockEntity.getCapacityMultiplier());
     }
 
     public void charge(double kPa) {
         SteelVatBlockEntity vat = getControllerBE();
-        if (vat == null || vat.level == null || !vat.closed) {
+        if (vat == null || vat.level == null || !vat.closed || vat.breakFlow >= LARGE_BREAK_FLOW) {
             return;
         }
         vat.chargedAt = vat.level.getGameTime();
@@ -557,7 +1244,8 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
 
     private void boilOff(ServerLevel level, double capacity) {
         double boilingPoint = getBoilingPoint();
-        if (!holdsWater() || temperature <= boilingPoint) {
+        boilingPower = relieving ? boilingPower : 0.0D;
+        if (closed || !holdsWater() || temperature <= boilingPoint) {
             return;
         }
         int vaporised = Math.min(tank.getFluidAmount(), TankHeat.affordableVaporisation(temperature, capacity,
@@ -565,6 +1253,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (vaporised <= 0) {
             return;
         }
+        boilingPower += vaporised * HeatTuning.TANK_LATENT_HEAT / ReactorTuning.BOIL_INTERVAL;
         double after = TankHeat.spendLatent(temperature, capacity, vaporised, HeatTuning.TANK_LATENT_HEAT,
                 boilingPoint);
         tank.drain(vaporised, FluidAction.EXECUTE);
@@ -586,7 +1275,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     private boolean holdsWater() {
-        return !tank.isEmpty() && tank.getFluid().is(FluidTags.WATER);
+        return !tank.isEmpty() && tank.getFluid().getFluid().isSame(Fluids.WATER);
     }
 
     public float fill() {
@@ -622,10 +1311,8 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
 
     public double getHeatingRate() {
         SteelVatBlockEntity vat = getControllerBE();
-        if (vat == null || !vat.core.active()) {
-            return 0.0D;
-        }
-        return vat.heatOutput() / heatCapacity(vat.tank.getFluidAmount()) * 20.0D;
+        double capacity = vat == null ? 0.0D : heatCapacity(vat.tank.getFluidAmount());
+        return capacity <= 0.0D ? 0.0D : vat.coreHeat / capacity * 20.0D;
     }
 
     public double getCoolantLevel() {
@@ -713,20 +1400,42 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
                 StaGoggles.celsius(vat.temperature), StaGoggles.celsius(getBoilingPoint()));
         StaGoggles.stat(tooltip, "pressure", StaGoggles.pressureColor(vat.pressure, HeatTuning.TANK_MAX_PRESSURE),
                 "pressure_of", StaGoggles.whole(vat.pressure), StaGoggles.whole(HeatTuning.PRESSURISER_MAX_PRESSURE));
-        if (vat.core.active()) {
+        double capacity = heatCapacity(vat.tank.getFluidAmount());
+        if (vat.core.active() || vat.fissionRatio > 1.0E-3D) {
             StaGoggles.stat(tooltip, "core", ChatFormatting.GOLD, "core_heating",
-                    StaGoggles.number(vat.heatOutput() / heatCapacity(vat.tank.getFluidAmount()) * 20.0D));
-            double reactivity = ReactorTuning.reactivity(vat.temperature);
-            if (reactivity < 1.0D && vat.excursion == 0) {
+                    StaGoggles.number(capacity > 0.0D ? vat.coreHeat / capacity * 20.0D : 0.0D));
+            StaGoggles.stat(tooltip, "fission", vat.reactivityShown >= 1.0D ? ChatFormatting.RED : ChatFormatting.AQUA,
+                    "fission_of", StaGoggles.whole(vat.fissionRatio * 100.0D),
+                    StaGoggles.number(vat.reactivityShown * 100.0D));
+            double reactivity = moderation(vat.temperature);
+            if (reactivity < 1.0D && !vat.emergency) {
                 StaGoggles.note(tooltip, ChatFormatting.YELLOW, "core_throttled",
-                        StaGoggles.whole(reactivity * 100.0D));
+                        StaGoggles.whole(Math.max(0.0D, reactivity) * 100.0D));
             }
         } else {
             StaGoggles.stat(tooltip, "core", ChatFormatting.GRAY, "core_idle");
         }
-        if (vat.excursion > 0) {
-            StaGoggles.note(tooltip, ChatFormatting.RED, "core_runaway",
-                    StaGoggles.whole((ReactorTuning.MELTDOWN_TICKS - vat.excursion) / 20.0D));
+        if (vat.decayRatio > 1.0E-3D) {
+            StaGoggles.stat(tooltip, "decay_heat", ChatFormatting.GOLD, "decay_heat_of",
+                    StaGoggles.number(vat.decayRatio * 100.0D));
+        }
+        if (vat.peakFuelK > HeatTuning.AMBIENT_TEMPERATURE + 50.0D) {
+            ChatFormatting hot = vat.peakCladK >= MeltdownTuning.CLAD_BURST_K ? ChatFormatting.RED
+                    : vat.peakCladK >= MeltdownTuning.RECOVERED_K ? ChatFormatting.GOLD : ChatFormatting.AQUA;
+            StaGoggles.stat(tooltip, "fuel", hot, "fuel_clad", StaGoggles.celsius(vat.peakFuelK),
+                    StaGoggles.celsius(vat.peakCladK));
+        }
+        if (vat.periodShown > 0.0D && vat.periodShown < 30.0D) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "core_runaway", StaGoggles.number(vat.periodShown));
+        }
+        if (vat.breachedRods > 0 || vat.meltedRods > 0) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "core_damage", vat.breachedRods, vat.meltedRods);
+        }
+        if (vat.hydrogen > 1.0D) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "vat_hydrogen", StaGoggles.whole(vat.hydrogen));
+        }
+        if (vat.relieving) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "relief_lifting");
         }
         if (!vat.closed) {
             StaGoggles.note(tooltip, ChatFormatting.GOLD, "vat_open");
@@ -775,9 +1484,33 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
             tag.putDouble(KEY_PRESSURE, pressure);
             tag.putInt(KEY_LOOP_WATER, loopWater);
             tag.putString(KEY_GLOW_MODE, glowMode.name());
-            if (excursion > 0) {
-                tag.putInt(KEY_EXCURSION, excursion);
-                tag.putDouble(KEY_EXCURSION_PEAK, excursionPeak);
+            CompoundTag physics = new CompoundTag();
+            kinetics.write(physics);
+            if (!physics.isEmpty()) {
+                tag.put(KEY_KINETICS, physics);
+            }
+            tag.putDouble(KEY_HYDROGEN, hydrogen);
+            tag.putDouble(KEY_RETAINED, retainedShort);
+            tag.putDouble(KEY_PENDING, pendingShort);
+            tag.putDouble(KEY_RETAINED_LONG, retainedLong);
+            tag.putDouble(KEY_PENDING_LONG, pendingLong);
+            tag.putBoolean(KEY_STUCK, stuckOpen);
+            tag.putString(KEY_RELIEF_FAULT, reliefFault.name());
+            tag.putDouble(KEY_BREAK_FLOW, breakFlow);
+            tag.putInt(KEY_UNCOVERED, uncoveredRods);
+            tag.putInt(KEY_BREACHED, breachedRods);
+            tag.putInt(KEY_MELTED, meltedRods);
+            tag.putBoolean(KEY_EMERGENCY, emergency);
+            tag.putBoolean(KEY_RELIEVING, relieving);
+            tag.putDouble(KEY_PEAK_FUEL, peakFuelK);
+            tag.putDouble(KEY_PEAK_CLAD, peakCladK);
+            if (clientPacket) {
+                tag.putDouble(KEY_FISSION, fissionRatio);
+                tag.putDouble(KEY_DECAY, decayRatio);
+                tag.putDouble(KEY_REACTIVITY, reactivityShown);
+                tag.putDouble(KEY_PERIOD, Double.isFinite(periodShown) ? periodShown : 0.0D);
+                tag.putDouble(KEY_HEAT, coreHeat);
+                tag.putInt(KEY_RODS, rodCount);
             }
             if (clientPacket) {
                 tag.putInt(KEY_LOOP_VOLUME, loopVolume);
@@ -820,8 +1553,33 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
                 HeatTuning.PRESSURISER_MAX_PRESSURE) : HeatTuning.AMBIENT_PRESSURE;
         loopWater = Math.max(0, tag.getInt(KEY_LOOP_WATER));
         glowMode = readGlowMode(tag.getString(KEY_GLOW_MODE));
-        excursion = isController() ? Mth.clamp(tag.getInt(KEY_EXCURSION), 0, ReactorTuning.MELTDOWN_TICKS) : 0;
-        excursionPeak = isController() ? tag.getDouble(KEY_EXCURSION_PEAK) : 0.0D;
+        if (isController()) {
+            kinetics.read(tag.getCompound(KEY_KINETICS));
+            hydrogen = tag.getDouble(KEY_HYDROGEN);
+            retainedShort = tag.getDouble(KEY_RETAINED);
+            pendingShort = tag.getDouble(KEY_PENDING);
+            retainedLong = tag.getDouble(KEY_RETAINED_LONG);
+            pendingLong = tag.getDouble(KEY_PENDING_LONG);
+            stuckOpen = tag.getBoolean(KEY_STUCK);
+            reliefFault = readReliefFault(tag.getString(KEY_RELIEF_FAULT));
+            breakFlow = tag.getDouble(KEY_BREAK_FLOW);
+            uncoveredRods = tag.getInt(KEY_UNCOVERED);
+            breachedRods = tag.getInt(KEY_BREACHED);
+            meltedRods = tag.getInt(KEY_MELTED);
+            emergency = tag.getBoolean(KEY_EMERGENCY);
+            relieving = tag.getBoolean(KEY_RELIEVING);
+            peakFuelK = tag.contains(KEY_PEAK_FUEL) ? tag.getDouble(KEY_PEAK_FUEL) : HeatTuning.AMBIENT_TEMPERATURE;
+            peakCladK = tag.contains(KEY_PEAK_CLAD) ? tag.getDouble(KEY_PEAK_CLAD) : HeatTuning.AMBIENT_TEMPERATURE;
+        }
+        if (clientPacket) {
+            fissionRatio = tag.getDouble(KEY_FISSION);
+            decayRatio = tag.getDouble(KEY_DECAY);
+            reactivityShown = tag.getDouble(KEY_REACTIVITY);
+            double period = tag.getDouble(KEY_PERIOD);
+            periodShown = period == 0.0D ? Double.POSITIVE_INFINITY : period;
+            coreHeat = tag.getDouble(KEY_HEAT);
+            rodCount = tag.getInt(KEY_RODS);
+        }
         if (clientPacket) {
             loopVolume = tag.getInt(KEY_LOOP_VOLUME);
             loopFlowing = tag.getInt(KEY_LOOP_FLOWING);
@@ -846,6 +1604,15 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
             requestModelDataUpdate();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
         }
+    }
+
+    private static ReliefFault readReliefFault(String name) {
+        for (ReliefFault fault : ReliefFault.values()) {
+            if (fault.name().equals(name)) {
+                return fault;
+            }
+        }
+        return ReliefFault.NONE;
     }
 
     private static GlowMode readGlowMode(String name) {

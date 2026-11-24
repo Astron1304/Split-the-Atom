@@ -3,10 +3,10 @@
   "heat_requirement": "superheated",
   "ingredients": [
     {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     {
-      "item": "minecraft:coal"
+      "tag": "minecraft:coals"
     }
   ],
   "results": [

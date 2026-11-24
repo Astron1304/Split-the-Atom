@@ -30,7 +30,11 @@ import net.multyfora.sta.heat.WaterPhysics;
 import net.multyfora.sta.pipe.ReinforcedFluidPipeBlockEntity;
 import net.multyfora.sta.pressuriser.PressuriserBlockEntity;
 import net.multyfora.sta.reactor.HeatPipeNetwork;
+import net.multyfora.sta.reactor.MeltdownTuning;
 import net.multyfora.sta.reactor.ReactorTuning;
+import net.multyfora.sta.reactor.HydrogenClouds;
+import net.multyfora.sta.reactor.corium.CoriumBlockEntity;
+import net.multyfora.sta.radiation.RadiationExposure;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.tower.CoolingTowerBlockEntity;
 import net.multyfora.sta.tower.CoolingTowerTuning;
@@ -43,6 +47,9 @@ import net.multyfora.sta.turbine.TurbineView;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
@@ -52,7 +59,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class SystemProbe {
 
     private static final double MAX_TEMPERATURE_C = 400.0D;
+    private static final double FUEL_MAX_C = 2800.0D;
     private static final int TOWER_SEARCH = 48;
+    private static final double HIGH_DOSE_GRAY_PER_HOUR = 1.0E-3D;
 
     private SystemProbe() {
     }
@@ -77,6 +86,15 @@ public final class SystemProbe {
     }
 
     @Nullable
+    public static SystemReading probe(Level level, BlockPos pos, BlockPos link, Memory memory) {
+        SystemReading reading = probe(level, pos, memory);
+        if (reading != null || !(level instanceof ServerLevel server) || level.getBlockState(pos).isAir()) {
+            return reading;
+        }
+        return area(server, link);
+    }
+
+    @Nullable
     public static SystemReading probe(Level level, BlockPos pos, Memory memory) {
         BlockPos at = source(level, pos);
         BlockState state = level.getBlockState(at);
@@ -86,6 +104,9 @@ public final class SystemProbe {
         BlockEntity be = level.getBlockEntity(at);
         if (be instanceof FuelRodBlockEntity rod) {
             return fuelRod(rod);
+        }
+        if (be instanceof CoriumBlockEntity corium) {
+            return corium(corium);
         }
         if (be instanceof TurbineComponent component && !(be instanceof TurbineSteamChestBlockEntity)) {
             BlockPos controller = component.controllerPos();
@@ -122,6 +143,41 @@ public final class SystemProbe {
             return pump((KineticBlockEntity) be);
         }
         return null;
+    }
+
+    private static SystemReading area(ServerLevel level, BlockPos link) {
+        double fraction = HydrogenClouds.fractionAt(level, link);
+        for (Direction direction : Direction.values()) {
+            fraction = Math.max(fraction, HydrogenClouds.fractionAt(level, link.relative(direction)));
+        }
+        double dose = RadiationExposure.dosePerHourAt(level, Vec3.atCenterOf(link));
+        boolean burnable = fraction >= MeltdownTuning.HYDROGEN_FLAMMABLE;
+        boolean detonable = fraction >= MeltdownTuning.HYDROGEN_DETONATION;
+        boolean hot = dose >= HIGH_DOSE_GRAY_PER_HOUR;
+        return SystemReading.builder(SystemKind.AREA)
+                .value(Channel.AIR_HYDROGEN, fraction * 100.0D, 20.0D)
+                .value(Channel.FALLOUT_DOSE, dose, ceiling(dose, 1.0E-3D, 1.0E-3D))
+                .alarm(Alarm.HYDROGEN_DETONABLE, detonable)
+                .alarm(Alarm.HYDROGEN_BURNABLE, burnable)
+                .alarm(Alarm.HIGH_RADIATION, hot)
+                .alarm(Alarm.AIR_CLEAR, !burnable && !hot)
+                .build();
+    }
+
+    private static SystemReading corium(CoriumBlockEntity corium) {
+        double kelvin = corium.getKelvin();
+        boolean molten = kelvin >= MeltdownTuning.CORIUM_SOLIDUS_K;
+        boolean hot = !molten && kelvin >= MeltdownTuning.CORIUM_HOT_K;
+        double decay = corium.getMass() > 0.0D
+                ? corium.getDecayHeat() / (corium.getMass() * ReactorTuning.ROD_POWER) : 0.0D;
+        return SystemReading.builder(SystemKind.CORIUM)
+                .value(Channel.TEMPERATURE, celsius(kelvin), FUEL_MAX_C)
+                .value(Channel.CORIUM_MASS, corium.getMass(), ceiling(corium.getMass(), 4.0D, 4.0D))
+                .value(Channel.DECAY_HEAT, decay * 100.0D, 10.0D)
+                .alarm(Alarm.CORIUM_MOLTEN, molten)
+                .alarm(Alarm.CORIUM_HOT, hot)
+                .alarm(Alarm.CORIUM_COLD, !molten && !hot)
+                .build();
     }
 
     private static BlockPos source(Level level, BlockPos pos) {
@@ -263,18 +319,20 @@ public final class SystemProbe {
         double kelvin = vat.getTemperature();
         double pressure = vat.getPressure();
         double boiling = vat.getBoilingPoint();
-        boolean active = vat.getCore().active();
-        int excursion = vat.getExcursion();
-        double reactivity = active ? ReactorTuning.reactivity(kelvin) : 0.0D;
+        boolean active = vat.getCore().active() || vat.getFissionRatio() > 1.0E-3D;
+        boolean runaway = vat.isSupercritical() || vat.getReactivity() >= 1.0D;
+        double throttle = active ? Math.max(0.0D, ReactorTuning.reactivity(kelvin)) : 0.0D;
         double coolant = vat.getCoolantLevel();
         int volume = vat.getLoopVolume();
         double flow = vat.getLoopFlow();
-        double meltdown = ReactorTuning.MELTDOWN_TICKS / 20.0D;
+        double period = vat.getPeriod();
+        double fuel = vat.getPeakFuelTemperature();
+        double clad = vat.getPeakCladdingTemperature();
         return SystemReading.builder(SystemKind.REACTOR)
                 .value(Channel.CORE_TEMPERATURE, celsius(kelvin), MAX_TEMPERATURE_C)
-                .value(Channel.PRESSURE, pressure, HeatTuning.TANK_MAX_PRESSURE)
+                .value(Channel.PRESSURE, pressure, MeltdownTuning.VAT_RUPTURE_KPA)
                 .value(Channel.CORE_HEATING, vat.getHeatingRate(), ceiling(vat.getHeatingRate(), 5.0D, 5.0D))
-                .value(Channel.REACTIVITY, reactivity * 100.0D, 100.0D)
+                .value(Channel.REACTIVITY, vat.getReactivity() * 100.0D, 100.0D)
                 .value(Channel.ROD_INSERTION, core.insertion() * 100.0D, 100.0D)
                 .value(Channel.FUEL_BURNUP, core.burnup() * 100.0D, 100.0D)
                 .value(Channel.COOLANT_LEVEL, coolant * 100.0D, 100.0D)
@@ -284,13 +342,27 @@ public final class SystemProbe {
                 .value(Channel.LOOP_FILL, volume > 0 ? 100.0D * vat.getLoopWater() / volume : 0.0D, 100.0D)
                 .value(Channel.FUEL_COLUMNS, vat.getCore().columns().size(),
                         Math.max(1, vat.getCore().columns().size()))
-                .value(Channel.MELTDOWN, excursion > 0 ? (ReactorTuning.MELTDOWN_TICKS - excursion) / 20.0D : meltdown,
-                        meltdown)
-                .alarm(Alarm.CORE_RUNAWAY, excursion > 0)
-                .alarm(Alarm.HIGH_PRESSURE, pressure >= HeatTuning.TANK_MAX_PRESSURE * 0.9D)
+                .value(Channel.MELTDOWN, vat.getCoreDamage() * 100.0D, 100.0D)
+                .value(Channel.FISSION_POWER, vat.getFissionRatio() * 100.0D,
+                        ceiling(vat.getFissionRatio() * 100.0D, 100.0D, 100.0D))
+                .value(Channel.DECAY_HEAT, vat.getDecayRatio() * 100.0D, 10.0D)
+                .value(Channel.FUEL_TEMPERATURE, celsius(fuel), FUEL_MAX_C)
+                .value(Channel.CLADDING_TEMPERATURE, celsius(clad), FUEL_MAX_C)
+                .value(Channel.REACTOR_PERIOD, Double.isFinite(period) && period > 0.0D ? Math.min(period, 999.0D)
+                        : 999.0D, 120.0D)
+                .value(Channel.VESSEL_HYDROGEN, vat.getHydrogen(), ceiling(vat.getHydrogen(), 1000.0D, 1000.0D))
+                .alarm(Alarm.CORE_RUNAWAY, runaway)
+                .alarm(Alarm.CORE_DAMAGE, vat.getBreachedRods() > 0 || vat.getMeltedRods() > 0)
+                .alarm(Alarm.CORE_UNCOVERED, vat.getUncoveredRods() > 0)
+                .alarm(Alarm.RELIEF_OPEN, vat.isRelieving())
+                .alarm(Alarm.RELIEF_STUCK, vat.isReliefStuck())
+                .alarm(Alarm.COOLANT_LEAK, vat.getBreakFlow() > 0.0D && coolant > 0.0D)
+                .alarm(Alarm.HYDROGEN, vat.getHydrogen() > 1.0D)
+                .alarm(Alarm.FUEL_HOT, clad >= MeltdownTuning.RECOVERED_K)
+                .alarm(Alarm.HIGH_PRESSURE, pressure >= MeltdownTuning.VAT_RELIEF_KPA * 0.95D)
                 .alarm(Alarm.LOW_COOLANT, coolant < 0.25D || active && coolant < 0.5D)
                 .alarm(Alarm.NO_PRIMARY_FLOW, volume > 0 && flow <= 0.0D)
-                .alarm(Alarm.CORE_THROTTLED, active && excursion == 0 && reactivity < 1.0D)
+                .alarm(Alarm.CORE_THROTTLED, active && !runaway && throttle < 1.0D)
                 .alarm(Alarm.BOILING, coolant > 0.0D && kelvin >= boiling - 0.05D)
                 .alarm(Alarm.VAT_OPEN, !vat.isSealed())
                 .alarm(Alarm.FUEL_SPENT, core.burnup() >= 0.9D)

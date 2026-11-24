@@ -10,7 +10,7 @@
       "item": "minecraft:redstone_lamp"
     },
     "S": {
-      "item": "create:iron_sheet"
+      "tag": "c:plates/iron"
     },
     "T": {
       "item": "create:electron_tube"

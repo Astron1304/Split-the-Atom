@@ -22,6 +22,7 @@ final class PonderFx {
 
     static final ParticleOptions HOT = new DustParticleOptions(new Vector3f(1.0F, 0.35F, 0.2F), 1.8F);
     static final ParticleOptions COLD = new DustParticleOptions(new Vector3f(0.3F, 0.55F, 1.0F), 1.8F);
+    static final ParticleOptions FEED = new DustParticleOptions(new Vector3f(0.4F, 0.95F, 0.55F), 1.6F);
     static final ParticleOptions COOLING = new DustParticleOptions(new Vector3f(0.45F, 0.9F, 0.85F), 1.6F);
     static final ParticleOptions CHERENKOV = new DustParticleOptions(new Vector3f(0.35F, 0.65F, 1.0F), 2.0F);
 
@@ -165,7 +166,7 @@ final class PonderFx {
     static void flow(CreateSceneBuilder scene, ParticleOptions particle, float rate, int ticks, Vec3... points) {
         PonderPalette color = particle == HOT ? PonderPalette.RED
                 : particle == COLD ? PonderPalette.BLUE
-                : particle == COOLING ? PonderPalette.GREEN : null;
+                : particle == COOLING || particle == FEED ? PonderPalette.GREEN : null;
         if (color != null) {
             path(scene, color, ticks, points);
         }
@@ -185,6 +186,37 @@ final class PonderFx {
                         ticks);
             }
         }
+    }
+
+    static void pipeFlow(CreateSceneBuilder scene, ParticleOptions particle, float rate, int ticks, Vec3... points) {
+        Vec3[] lifted = new Vec3[points.length];
+        for (int i = 0; i < points.length; i++) {
+            lifted[i] = points[i].add(-0.45, 0.55, -0.45);
+        }
+        PonderPalette color = particle == HOT ? PonderPalette.RED
+                : particle == COLD ? PonderPalette.BLUE
+                : PonderPalette.GREEN;
+        for (int i = 0; i + 1 < lifted.length; i++) {
+            scene.overlay().showBigLine(color, lifted[i], lifted[i + 1], ticks);
+        }
+        for (int i = 0; i + 1 < lifted.length; i++) {
+            Vec3 step = lifted[i + 1].subtract(lifted[i]);
+            double length = step.length();
+            if (length <= 0) {
+                continue;
+            }
+            Vec3 velocity = step.scale(0.08 / length);
+            int samples = Math.max(1, (int) Math.round(length));
+            for (int s = 0; s < samples; s++) {
+                scene.effects().emitParticles(lifted[i].add(step.scale((s + 0.5) / samples)),
+                        scene.effects().simpleParticleEmitter(particle, velocity), rate * 2, ticks);
+            }
+        }
+    }
+
+    static void cloud(CreateSceneBuilder scene, Vec3 at, Vec3 motion, float rate, int ticks) {
+        scene.effects().emitParticles(at, scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.CLOUD, motion),
+                rate, ticks);
     }
 
     static void path(CreateSceneBuilder scene, PonderPalette color, int ticks, Vec3... points) {

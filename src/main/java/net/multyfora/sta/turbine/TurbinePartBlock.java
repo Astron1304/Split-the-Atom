@@ -15,6 +15,11 @@ public interface TurbinePartBlock {
     TurbinePart part();
 
     static Direction placementFlow(BlockPlaceContext context) {
+        Direction flow = matchingFlow(context);
+        return context.getPlayer() != null && context.getPlayer().isShiftKeyDown() ? flow.getOpposite() : flow;
+    }
+
+    private static Direction matchingFlow(BlockPlaceContext context) {
         Direction clicked = context.getClickedFace();
         BlockState against = context.getLevel().getBlockState(context.getClickedPos().relative(clicked.getOpposite()));
         if (clicked.getAxis().isHorizontal() && against.getBlock() instanceof TurbinePartBlock

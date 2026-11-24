@@ -1,5 +1,7 @@
 package net.multyfora.sta.turbine;
 
+import java.util.Map;
+
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -17,10 +19,15 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -45,8 +52,14 @@ public class TurbinePortBlock extends Block implements IBE<TurbinePortBlockEntit
         }
     }
 
-    private static final VoxelShape INLET_SHAPE = Shapes.or(box(2, 0, 2, 14, 2, 14), box(3, 2, 3, 13, 16, 13),
-            box(13, 2, 5, 16, 7, 11));
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    private static final VoxelShape INLET_BODY = Shapes.or(box(2, 0, 2, 14, 2, 14), box(3, 2, 3, 13, 16, 13));
+    private static final Map<Direction, VoxelShape> INLET_SHAPES = Map.of(
+            Direction.EAST, Shapes.or(INLET_BODY, box(13, 2, 5, 16, 7, 11)),
+            Direction.WEST, Shapes.or(INLET_BODY, box(0, 2, 5, 3, 7, 11)),
+            Direction.SOUTH, Shapes.or(INLET_BODY, box(5, 2, 13, 11, 7, 16)),
+            Direction.NORTH, Shapes.or(INLET_BODY, box(5, 2, 0, 11, 7, 3)));
     private static final VoxelShape EXHAUST_SHAPE = Shapes.or(box(2, 14, 2, 14, 16, 14), box(2, 10, 2, 14, 12, 14),
             box(3, 0, 3, 13, 14, 13));
 
@@ -55,6 +68,22 @@ public class TurbinePortBlock extends Block implements IBE<TurbinePortBlockEntit
     public TurbinePortBlock(Role role, Properties properties) {
         super(properties);
         this.role = role;
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.EAST));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
@@ -68,7 +97,7 @@ public class TurbinePortBlock extends Block implements IBE<TurbinePortBlockEntit
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return role == Role.INLET ? INLET_SHAPE : EXHAUST_SHAPE;
+        return role == Role.INLET ? INLET_SHAPES.get(state.getValue(FACING)) : EXHAUST_SHAPE;
     }
 
     @Override

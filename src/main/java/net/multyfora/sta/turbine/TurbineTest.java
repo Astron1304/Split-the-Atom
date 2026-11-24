@@ -17,11 +17,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -113,6 +120,8 @@ public class TurbineTest {
             helper.assertTrue(helper.getLevel().getBlockState(layout.inletPort()).is(SplittheAtom.TURBINE_STEAM_INLET.get())
                     && helper.getLevel().getBlockState(layout.exhaustPort()).is(SplittheAtom.TURBINE_STEAM_EXHAUST.get()),
                     "both ports are put in place");
+            helper.assertTrue(helper.getLevel().getBlockState(layout.inletPort()).getValue(TurbinePortBlock.FACING)
+                    == layout.flow().getClockWise(), "the inlet's governor sits square to the flow");
             for (TurbineLayout.CasingCell cell : layout.casingCells()) {
                 helper.assertTrue(helper.getLevel().getBlockState(cell.pos()).is(SplittheAtom.TURBINE_CASING.get()),
                         "casing goes all round the rotor at " + cell.pos());
@@ -504,5 +513,35 @@ public class TurbineTest {
             helper.assertTrue(returned == 8, "the eight Steel Casing come back, " + returned);
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void guideVanesTurnEndForEndAndPlaceEitherWay(GameTestHelper helper) {
+        BlockPos rotor = helper.absolutePos(CHEST).east();
+        helper.getLevel().setBlockAndUpdate(rotor, SplittheAtom.TURBINE_HP_STAGE.get().defaultBlockState()
+                .setValue(TurbinePartBlock.FACING, Direction.EAST));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockHitResult westFace = new BlockHitResult(Vec3.atCenterOf(rotor.west()), Direction.WEST, rotor, false);
+        ItemStack vanes = new ItemStack(SplittheAtom.TURBINE_HP_VANES.get());
+        BlockState copied = SplittheAtom.TURBINE_HP_VANES.get().getStateForPlacement(
+                new BlockPlaceContext(player, InteractionHand.MAIN_HAND, vanes, westFace));
+        helper.assertTrue(copied.getValue(TurbinePartBlock.FACING) == Direction.EAST,
+                "vanes set against a rotor take its flow, read " + copied);
+        player.setShiftKeyDown(true);
+        BlockState reversed = SplittheAtom.TURBINE_HP_VANES.get().getStateForPlacement(
+                new BlockPlaceContext(player, InteractionHand.MAIN_HAND, vanes, westFace));
+        helper.assertTrue(reversed.getValue(TurbinePartBlock.FACING) == Direction.WEST,
+                "and sneaking sets them the other way, read " + reversed);
+
+        BlockPos placed = rotor.west();
+        helper.getLevel().setBlockAndUpdate(placed, reversed);
+        BlockState before = helper.getLevel().getBlockState(placed);
+        ((TurbineVanesBlock) before.getBlock()).onWrenched(before, new UseOnContext(helper.getLevel(), null,
+                InteractionHand.MAIN_HAND, ItemStack.EMPTY, new BlockHitResult(Vec3.atCenterOf(placed), Direction.UP,
+                        placed, false)));
+        BlockState after = helper.getLevel().getBlockState(placed);
+        helper.assertTrue(after.getValue(TurbinePartBlock.FACING) == Direction.EAST,
+                "a wrench turns loose vanes end for end, read " + after);
+        helper.succeed();
     }
 }

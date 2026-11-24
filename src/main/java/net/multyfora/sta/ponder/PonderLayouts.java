@@ -49,8 +49,11 @@ public final class PonderLayouts {
             Map.entry("cable_splitter/usage", new Vec3i(0, 0, 1)),
             Map.entry("centrifuge/basics", new Vec3i(0, 0, -1)),
             Map.entry("centrifuge/enrichment", new Vec3i(0, 0, 1)),
+            Map.entry("condenser/structure", new Vec3i(0, 0, 0)),
             Map.entry("condenser/usage", new Vec3i(1, 0, 2)),
-            Map.entry("cooling_tower/usage", new Vec3i(1, 0, 1)),
+            Map.entry("cooling_tower/circuit", new Vec3i(1, 0, 1)),
+            Map.entry("cooling_tower/shell", new Vec3i(1, 0, 1)),
+            Map.entry("cooling_tower/usage", new Vec3i(1, 0, 2)),
             Map.entry("electric_generator/basics", new Vec3i(1, 0, 3)),
             Map.entry("fuel_rod/core", new Vec3i(1, 0, 1)),
             Map.entry("industrial_pump/usage", new Vec3i(1, 0, 2)),
@@ -401,29 +404,67 @@ public final class PonderLayouts {
                 .then(10, PlantBuilder::refreshPipes)
                 .settle(40));
 
-        PonderExport.add(PonderExport.layout("cooling_tower/usage", 9, 10, 9)
+        PonderExport.add(PonderExport.layout("condenser/structure", 6, 4, 6)
+                .build(b -> box(b, 1, 1, 1, 3, 2, 2, SplittheAtom.CONDENSER.get().defaultBlockState()))
+                .settle(40));
+
+        PonderExport.add(PonderExport.layout("cooling_tower/usage", 8, 8, 8)
                 .build(b -> {
-                    BlockState shell = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
-                    for (int y = 1; y <= 9; y++) {
-                        for (int i = 0; i <= 7; i++) {
-                            b.set(i, y, 0, shell);
-                            b.set(i, y, 7, shell);
-                            b.set(0, y, i, shell);
-                            b.set(7, y, i, shell);
-                        }
-                    }
-                    box(b, 7, 6, 3, 7, 7, 4, Blocks.IRON_BARS.defaultBlockState());
                     box(b, 3, 1, 3, 4, 1, 4, SplittheAtom.COOLING_TOWER_BASIN.get().defaultBlockState());
-                    box(b, 3, 6, 3, 4, 6, 4, SplittheAtom.COOLING_TOWER_SPRAY.get().defaultBlockState());
+                    box(b, 3, 5, 3, 4, 5, 4, SplittheAtom.COOLING_TOWER_SPRAY.get().defaultBlockState());
+                    b.set(6, 1, 4, AllBlocks.FLUID_TANK.getDefaultState());
                 })
                 .then(20, b -> {
-                    b.pipe(2, 1, 3);
-                    b.pump(2, 2, 3, Direction.UP, Direction.WEST);
-                    for (int y = 3; y <= 6; y++) {
-                        b.pipe(2, y, 3);
-                    }
+                    b.pipe(0, 1, 3);
+                    b.pipe(1, 1, 3);
+                    b.pump(1, 2, 3, Direction.UP, Direction.WEST);
+                    b.pipes(1, 3, 3, 1, 5, 3);
+                    b.pipe(2, 5, 3);
                     b.pipe(3, 1, 2);
-                    b.pipe(3, 1, 1);
+                    b.pump(3, 1, 1, Direction.NORTH, Direction.WEST);
+                    b.pipe(3, 1, 0);
+                    b.pump(5, 1, 4, Direction.WEST, Direction.UP);
+                })
+                .then(10, PlantBuilder::refreshPipes)
+                .settle(40));
+
+        PonderExport.add(PonderExport.layout("cooling_tower/shell", 8, 13, 8)
+                .build(b -> {
+                    BlockState shell = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+                    for (int y = 1; y <= 12; y++) {
+                        for (int i = 0; i <= 5; i++) {
+                            b.set(i, y, 0, shell);
+                            b.set(i, y, 5, shell);
+                            b.set(0, y, i, shell);
+                            b.set(5, y, i, shell);
+                        }
+                    }
+                    box(b, 1, 12, 1, 4, 12, 4, shell);
+                    box(b, 2, 1, 2, 3, 1, 3, SplittheAtom.COOLING_TOWER_BASIN.get().defaultBlockState());
+                    box(b, 2, 6, 2, 3, 6, 3, SplittheAtom.COOLING_TOWER_SPRAY.get().defaultBlockState());
+                })
+                .then(20, b -> {
+                    b.pipes(4, 6, 2, 6, 6, 2);
+                    b.pipes(2, 1, 4, 2, 1, 6);
+                })
+                .then(10, PlantBuilder::refreshPipes)
+                .settle(40));
+
+        PonderExport.add(PonderExport.layout("cooling_tower/circuit", 8, 6, 8)
+                .build(b -> {
+                    box(b, 1, 1, 1, 3, 1, 1, SplittheAtom.CONDENSER.get().defaultBlockState());
+                    box(b, 5, 1, 4, 6, 1, 5, SplittheAtom.COOLING_TOWER_BASIN.get().defaultBlockState());
+                    box(b, 5, 4, 4, 6, 4, 5, SplittheAtom.COOLING_TOWER_SPRAY.get().defaultBlockState());
+                })
+                .then(20, b -> {
+                    b.pipes(2, 2, 1, 2, 3, 1);
+                    b.pump(2, 1, 0, Direction.NORTH, Direction.WEST);
+                    b.pump(4, 1, 1, Direction.EAST, Direction.UP);
+                    b.pipes(5, 1, 1, 5, 4, 1);
+                    b.pipes(5, 4, 2, 5, 4, 3);
+                    b.pump(4, 1, 4, Direction.WEST, Direction.UP);
+                    b.pipes(0, 1, 4, 3, 1, 4);
+                    b.pipes(0, 1, 1, 0, 1, 3);
                 })
                 .then(10, PlantBuilder::refreshPipes)
                 .settle(40));

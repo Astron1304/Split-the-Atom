@@ -213,6 +213,24 @@ public class CoolingTowerTest {
         });
     }
 
+    @GameTest(template = "empty16x32x16")
+    public static void aBasinsCornersFollowItsDiagonalNeighbour(GameTestHelper helper) {
+        for (int dx = 0; dx < 2; dx++) {
+            for (int dz = 0; dz < 2; dz++) {
+                helper.setBlock(FOOT.offset(dx, 0, dz), SplittheAtom.COOLING_TOWER_BASIN.get());
+            }
+        }
+        helper.assertTrue(!helper.getBlockState(FOOT).getValue(CoolingTowerBasinBlock.SOUTH_EAST),
+                "a basin in a full square has no inner corner post");
+        helper.setBlock(FOOT.offset(1, 0, 1), Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(FOOT).getValue(CoolingTowerBasinBlock.SOUTH_EAST),
+                "breaking the diagonal basin puts the corner post back");
+        helper.setBlock(FOOT.offset(1, 0, 1), SplittheAtom.COOLING_TOWER_BASIN.get());
+        helper.assertTrue(!helper.getBlockState(FOOT).getValue(CoolingTowerBasinBlock.SOUTH_EAST),
+                "and replacing it takes the post away again");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty16x32x16", timeoutTicks = 200)
     public static void basinsSideBySideAreOnePool(GameTestHelper helper) {
         for (int dx = 0; dx < 3; dx++) {

@@ -1,6 +1,7 @@
 package net.multyfora.sta.cable;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 
 import net.multyfora.sta.SplittheAtom;
 
@@ -26,13 +27,14 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CableBlock extends Block implements IWrenchable {
+public class CableBlock extends Block implements ProperWaterloggedBlock, IWrenchable {
 
     private static final VoxelShape[] SHAPES = shapes();
 
@@ -41,7 +43,7 @@ public class CableBlock extends Block implements IWrenchable {
     public CableBlock(boolean insulated, Properties properties) {
         super(properties);
         this.insulated = insulated;
-        registerDefaultState(CableShape.cleared(defaultBlockState()));
+        registerDefaultState(CableShape.cleared(defaultBlockState()).setValue(WATERLOGGED, false));
     }
 
     public boolean insulated() {
@@ -77,6 +79,7 @@ public class CableBlock extends Block implements IWrenchable {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         CableShape.SIDES.values().forEach(builder::add);
+        builder.add(WATERLOGGED);
     }
 
     @Override
@@ -92,13 +95,19 @@ public class CableBlock extends Block implements IWrenchable {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return CableShape.placed(context, defaultBlockState());
+        return withWater(CableShape.placed(context, defaultBlockState()), context);
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
             BlockPos pos, BlockPos neighbourPos) {
+        updateWater(level, state, pos);
         return CableShape.updated(state, direction, neighbour);
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return fluidState(state);
     }
 
     @Override

@@ -69,6 +69,18 @@ public record Irradiation(float shortLived, float longLived, long stamp) {
         return SHORT_GRAY * current.shortLived + LONG_GRAY * current.longLived;
     }
 
+    public double shortGray(long now) {
+        return SHORT_GRAY * decayed(now).shortLived;
+    }
+
+    public double longGray(long now) {
+        return LONG_GRAY * decayed(now).longLived;
+    }
+
+    public Irradiation scaled(double factor) {
+        return new Irradiation((float) (shortLived * factor), (float) (longLived * factor), stamp);
+    }
+
     public boolean spent() {
         return longLived > 0.05F;
     }

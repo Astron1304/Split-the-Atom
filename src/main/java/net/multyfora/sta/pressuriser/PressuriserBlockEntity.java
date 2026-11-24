@@ -100,14 +100,17 @@ public class PressuriserBlockEntity extends KineticBlockEntity {
         boolean charging = pressure > HeatTuning.AMBIENT_PRESSURE;
         BlockPos port = worldPosition.below(2);
         if (PipePressure.carriesFluid(server, port)) {
-            if (relieving) {
-                relieveRun(port);
-            }
-            if (charging) {
-                chargeRun(port);
-            }
-            if (pressure > HeatTuning.PIPE_MAX_PRESSURE) {
-                burstOverRatedRun(port);
+            if (PipePressure.isPipe(server.getBlockState(port))
+                    || PipePressure.joins(server, port.above(), Direction.DOWN)) {
+                if (relieving) {
+                    relieveRun(port);
+                }
+                if (charging) {
+                    chargeRun(port);
+                }
+                if (pressure > HeatTuning.PIPE_MAX_PRESSURE) {
+                    burstOverRatedRun(port);
+                }
             }
         } else if (server.getBlockEntity(port) instanceof ReinforcedTankBlockEntity tank) {
             if (relieving || charging) {

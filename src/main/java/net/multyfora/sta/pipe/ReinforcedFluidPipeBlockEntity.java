@@ -12,6 +12,7 @@ import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -79,7 +80,8 @@ public class ReinforcedFluidPipeBlockEntity extends FluidPipeBlockEntity
         }
 
         BlockEntity above = level.getBlockEntity(worldPosition.above());
-        if (!(above instanceof ReinforcedTankBlockEntity vessel)) {
+        if (!(above instanceof ReinforcedTankBlockEntity vessel)
+                || !PipePressure.connections(level, worldPosition).contains(Direction.UP)) {
             return;
         }
 

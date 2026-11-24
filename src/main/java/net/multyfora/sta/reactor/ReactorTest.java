@@ -5,7 +5,8 @@ import java.util.Locale;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.WaterPhysics;
-import net.multyfora.sta.nuke.NukeEffects;
+import net.multyfora.sta.fuel.FuelRodBlockEntity;
+import net.multyfora.sta.reactor.corium.CoriumBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.vat.SteelVatBlock;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
@@ -163,20 +164,56 @@ public class ReactorTest {
         });
     }
 
-    @GameTest(template = "empty16x32x16", timeoutTicks = 300)
-    public static void aCoreWithNothingToStopItRunsAwayUntilARodGoesIn(GameTestHelper helper) {
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void aCoreWithNothingToStopItGoesPromptCriticalUntilARodGoesIn(GameTestHelper helper) {
         build(helper, 1, 4);
         fuelColumn(helper, 0, 0, 3);
         helper.runAfterDelay(5L, () -> {
             controller(helper).fillWithWater(1.0F);
-            helper.runAfterDelay(80L, () -> {
+            helper.runAfterDelay(45L, () -> {
                 SteelVatBlockEntity vat = controller(helper);
-                helper.assertTrue(vat.getExcursion() > 0, "with every control rod out the core should run away");
+                helper.assertTrue(vat.isEmergency(), "with every control rod out the core should go prompt critical");
+                helper.assertTrue(vat.getPeakFuelTemperature() > 600.0D,
+                        "and the burst should spike the fuel, which only reached "
+                                + celsius(vat.getPeakFuelTemperature()));
                 helper.setBlock(CENTER.offset(1, 1, 0), SplittheAtom.CONTROL_ROD.get());
-                helper.runAfterDelay(30L, () -> {
-                    helper.assertTrue(controller(helper).getExcursion() == 0,
-                            "a control rod beside the fuel should stop it, still at "
-                                    + controller(helper).getExcursion());
+                helper.runAfterDelay(200L, () -> {
+                    SteelVatBlockEntity held = controller(helper);
+                    helper.assertTrue(held.getReactivity() < 0.1D && held.getFissionRatio() < 1.0D,
+                            "a control rod beside the fuel should take the excess away, it reads "
+                                    + Math.round(held.getReactivity() * 100.0D) + " cents at "
+                                    + percent(held.getFissionRatio()));
+                    defuel(helper);
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 400)
+    public static void aShutDownCoreKeepsMakingDecayHeat(GameTestHelper helper) {
+        build(helper, 1, 4);
+        fuelColumn(helper, 0, 0, 3);
+        helper.setBlock(CENTER.offset(1, 1, 0), SplittheAtom.CONTROL_ROD.get());
+        helper.runAfterDelay(5L, () -> {
+            controller(helper).fillWithWater(1.0F);
+            helper.runAfterDelay(60L, () -> {
+                SteelVatBlockEntity vat = controller(helper);
+                vat.primeOperation(vat.getCore().power());
+                for (int y = 1; y <= 3; y++) {
+                    helper.setBlock(CENTER.offset(1, y, 0), SplittheAtom.CONTROL_ROD.get());
+                    helper.setBlock(CENTER.offset(-1, y, 0), SplittheAtom.CONTROL_ROD.get());
+                }
+                helper.runAfterDelay(100L, () -> {
+                    SteelVatBlockEntity shut = controller(helper);
+                    helper.assertTrue(shut.getFissionRatio() < 0.1D,
+                            "rods all the way in should drop fission to a trickle in seconds, it runs at "
+                                    + percent(shut.getFissionRatio()));
+                    helper.assertTrue(shut.getDecayRatio() > 0.03D && shut.getDecayRatio() < 0.09D,
+                            "but the fission products keep making about 5% decay heat, it makes "
+                                    + percent(shut.getDecayRatio()));
+                    helper.assertTrue(shut.getHeatingRate() > 0.0D, "which still warms the water");
+                    defuel(helper);
                     helper.succeed();
                 });
             });
@@ -184,19 +221,142 @@ public class ReactorTest {
     }
 
     @GameTest(template = "empty16x32x16", timeoutTicks = 1200)
-    public static void aRunawayCoreMeltsDownIntoANuclearBlast(GameTestHelper helper) {
+    public static void anUncoveredCoreOxidisesAndMeltsIntoCorium(GameTestHelper helper) {
         build(helper, 1, 4);
         fuelColumn(helper, 0, 0, 3);
-        int before = NukeEffects.active().size();
+        helper.runAfterDelay(5L, () -> {
+            for (int y = 1; y <= 3; y++) {
+                if (helper.getBlockEntity(CENTER.offset(0, y, 0)) instanceof FuelRodBlockEntity rod) {
+                    rod.thermal().prime(10.0D * ReactorTuning.ROD_POWER);
+                    rod.thermal().setFuelK(1300.0D);
+                }
+            }
+        });
+        boolean[] oxidised = { false };
+        helper.succeedWhen(() -> {
+            for (int y = 1; y <= 3; y++) {
+                if (helper.getBlockEntity(CENTER.offset(0, y, 0)) instanceof FuelRodBlockEntity rod
+                        && rod.thermal().breached() && rod.thermal().oxidation() > 0.0D) {
+                    oxidised[0] = true;
+                }
+            }
+            SteelVatBlockEntity vat = controller(helper);
+            helper.assertTrue(vat != null && vat.getMeltedRods() > 0,
+                    "a dry core left with its decay heat should melt, its hottest fuel is at "
+                            + (vat == null ? "?" : celsius(vat.getPeakFuelTemperature())));
+            helper.assertTrue(oxidised[0], "after its cladding burst and burned in the steam");
+            helper.assertTrue(coriumIn(helper) > 0, "and the melt should be corium in the vat");
+            clearCorium(helper);
+            defuel(helper);
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 1200)
+    public static void moltenCoriumMeltsThroughTheFloorBeneathIt(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(7, 2, 7);
+        helper.setBlock(floor, Blocks.STONE);
+        helper.setBlock(floor.above(), SplittheAtom.CORIUM.get());
+        helper.runAfterDelay(2L, () -> {
+            if (helper.getBlockEntity(floor.above()) instanceof CoriumBlockEntity corium) {
+                corium.prime(4.0D, 2600.0D, 60000.0D);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(SplittheAtom.CORIUM.get(), floor);
+            helper.assertBlockNotPresent(SplittheAtom.CORIUM.get(), floor.above());
+            clearCorium(helper);
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 200)
+    public static void hydrogenInAClosedRoomBurnsWhenSomethingLightsIt(GameTestHelper helper) {
+        ReactorAccidents.setBreakBlocks(false);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = 0; dy <= 4; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.abs(dx) == 2 || dy == 0 || dy == 4 || Math.abs(dz) == 2) {
+                        helper.setBlock(CENTER.offset(dx, dy, dz), Blocks.STONE);
+                    }
+                }
+            }
+        }
+        helper.setBlock(CENTER.offset(0, 1, 0), Blocks.TORCH);
+        BlockPos inside = helper.absolutePos(CENTER.offset(0, 3, 0));
+        helper.runAfterDelay(2L, () -> {
+            HydrogenClouds.release(helper.getLevel(), inside, 150.0D);
+            helper.assertTrue(HydrogenClouds.fractionAt(helper.getLevel(), inside) > 0.04D,
+                    "150 mol in a 27 block room is past the 4% flammable limit, it reads "
+                            + percent(HydrogenClouds.fractionAt(helper.getLevel(), inside)));
+        });
+        helper.runAfterDelay(60L, () -> {
+            helper.assertTrue(HydrogenClouds.fractionAt(helper.getLevel(), inside) < 0.01D,
+                    "the torch should have lit it, the room still holds "
+                            + percent(HydrogenClouds.fractionAt(helper.getLevel(), inside)));
+            helper.assertTrue(ReactorAccidents.lastPower() > 0.0F, "with a bang");
+            ReactorAccidents.setBreakBlocks(true);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 200)
+    public static void hydrogenUnderOpenSkyJustDisperses(GameTestHelper helper) {
+        BlockPos above = helper.absolutePos(CENTER.offset(0, 3, 0));
+        helper.runAfterDelay(2L, () -> {
+            HydrogenClouds.release(helper.getLevel(), above, 5000.0D);
+            helper.assertTrue(HydrogenClouds.fractionAt(helper.getLevel(), above) == 0.0D,
+                    "gas under the open sky never builds up a burnable mix");
+        });
+        helper.runAfterDelay(100L, () -> {
+            HydrogenClouds.Cloud cloud = HydrogenClouds.cloudAt(helper.getLevel(), above);
+            helper.assertTrue(cloud == null || cloud.moles() < 2500.0D,
+                    "and it should drift away within seconds, " + (cloud == null ? 0 : cloud.moles()) + " mol left");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 300)
+    public static void aSealedVatHoldsSaturationPressureAndLiftsItsRelief(GameTestHelper helper) {
+        buildSealed(helper, 1, 4);
+        helper.runAfterDelay(5L, () -> {
+            SteelVatBlockEntity vat = controller(helper);
+            helper.assertTrue(vat.isSealed(), "the glass lid should seal the vat");
+            vat.fillWithWater(1.0F);
+            vat.setTemperature(600.0D);
+            helper.runAfterDelay(5L, () -> {
+                double expected = WaterPhysics.saturationPressureKPa(vat.getTemperature());
+                helper.assertTrue(Math.abs(vat.getPressure() - expected) < 0.02D * expected,
+                        "water at " + celsius(vat.getTemperature()) + " in a sealed vat should sit at its vapour "
+                                + "pressure " + Math.round(expected) + " kPa, it reads " + Math.round(vat.getPressure()));
+                int before = vat.getTank().getFluidAmount();
+                vat.setTemperature(640.0D);
+                helper.runAfterDelay(5L, () -> {
+                    helper.assertTrue(vat.isRelieving(), "past 17.2 MPa the relief should lift, the vat holds "
+                            + Math.round(vat.getPressure()) + " kPa");
+                    helper.assertTrue(vat.getTank().getFluidAmount() < before,
+                            "and blow coolant off as steam");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 200)
+    public static void highlyEnrichedFuelShattersInAPromptBurst(GameTestHelper helper) {
+        ReactorAccidents.setBreakBlocks(false);
+        build(helper, 1, 4);
+        fuelColumn(helper, 0, 0, 1);
+        helper.runAfterDelay(2L, () -> {
+            if (helper.getBlockEntity(CENTER.offset(0, 1, 0)) instanceof FuelRodBlockEntity rod) {
+                rod.setEnrichment(20.0F);
+            }
+        });
         helper.runAfterDelay(5L, () -> controller(helper).fillWithWater(1.0F));
         helper.succeedWhen(() -> {
-            helper.assertTrue(NukeEffects.active().size() > before, "still running away");
-            float power = NukeEffects.active().stream().reduce((a, b) -> b).orElseThrow().power();
-            NukeEffects.clearAll(helper.getLevel().getServer());
-            float expected = ReactorTuning.meltdownYield(3.0D * ReactorTuning.ROD_POWER);
-            helper.assertTrue(Math.abs(power - expected) < 0.05F * expected,
-                    "the yield should follow the core's power, expected " + expected + " got " + power);
             helper.assertBlockNotPresent(SplittheAtom.FUEL_ROD.get(), CENTER.offset(0, 1, 0));
+            helper.assertTrue(ReactorAccidents.lastPower() > 0.0F,
+                    "20% fuel with nothing to hold it should go prompt critical and shatter into the water");
+            clearCorium(helper);
+            ReactorAccidents.setBreakBlocks(true);
         });
     }
 
@@ -320,6 +480,39 @@ public class ReactorTest {
 
     private static String celsius(double kelvin) {
         return String.format(Locale.ROOT, "%.2f C", kelvin - WaterPhysics.ZERO_CELSIUS);
+    }
+
+    private static String percent(double fraction) {
+        return String.format(Locale.ROOT, "%.1f%%", fraction * 100.0D);
+    }
+
+    private static int coriumIn(GameTestHelper helper) {
+        int found = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 15, 31, 15)) {
+            if (helper.getBlockState(pos).is(SplittheAtom.CORIUM.get())) {
+                found++;
+            }
+        }
+        return found;
+    }
+
+    private static void clearCorium(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 15, 31, 15)) {
+            if (helper.getBlockState(pos).is(SplittheAtom.CORIUM.get())) {
+                helper.setBlock(pos, Blocks.AIR);
+            }
+        }
+    }
+
+    private static void buildSealed(GameTestHelper helper, int radius, int height) {
+        build(helper, radius, height);
+        for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+            for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                if (SteelVatStructure.inFootprint(dx, dz, radius)) {
+                    helper.setBlock(CENTER.offset(dx, height, dz), SplittheAtom.REACTOR_GLASS_CASING.get());
+                }
+            }
+        }
     }
 
     private static void fuelColumn(GameTestHelper helper, int dx, int dz, int rods) {

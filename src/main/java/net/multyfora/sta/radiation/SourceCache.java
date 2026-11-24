@@ -9,6 +9,7 @@ import java.util.Map;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 import net.multyfora.sta.fuel.FuelRodBlockEntity;
+import net.multyfora.sta.reactor.corium.CoriumBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -35,6 +36,7 @@ public final class SourceCache {
     }
 
     private static final long LIFETIME = 40L;
+    private static final int MAX_SCANNED_SLOTS = 256;
     private static final long SWEEP_INTERVAL = 600L;
     private static final Map<ResourceKey<Level>, Long2ObjectOpenHashMap<Entry>> SECTIONS = new HashMap<>();
     private static final Map<ResourceKey<Level>, Long2ObjectOpenHashMap<Entry>> CHUNKS = new HashMap<>();
@@ -131,6 +133,10 @@ public final class SourceCache {
                 if (RadiationConfig.blockSources() && !ReactorContainment.sealed(level, pos)) {
                     RadiationSources.fuelRod(rod, emission, now);
                 }
+            } else if (entity instanceof CoriumBlockEntity corium) {
+                if (RadiationConfig.blockSources() && !ReactorContainment.sealed(level, pos)) {
+                    RadiationSources.corium(corium, emission, now);
+                }
             } else if (RadiationConfig.blockSources()) {
                 SourceSpec spec = RadiationSources.block(entity.getBlockState().getBlock());
                 if (spec != null) {
@@ -141,7 +147,8 @@ public final class SourceCache {
                 IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos,
                         entity.getBlockState(), entity, null);
                 if (handler != null) {
-                    for (int slot = 0; slot < handler.getSlots(); slot++) {
+                    int slots = Math.min(handler.getSlots(), MAX_SCANNED_SLOTS);
+                    for (int slot = 0; slot < slots; slot++) {
                         ItemStack stack = handler.getStackInSlot(slot);
                         if (!stack.isEmpty()) {
                             RadiationSources.accumulate(stack, emission, 1.0D, 0, now);

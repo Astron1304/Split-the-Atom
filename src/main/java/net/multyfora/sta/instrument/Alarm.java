@@ -6,6 +6,10 @@ import net.minecraft.network.chat.Component;
 
 public enum Alarm {
     CORE_RUNAWAY(Lamp.RED),
+    CORE_DAMAGE(Lamp.RED),
+    HYDROGEN(Lamp.RED),
+    FUEL_HOT(Lamp.AMBER),
+    RELIEF_OPEN(Lamp.RED),
     HIGH_PRESSURE(Lamp.RED),
     LOW_COOLANT(Lamp.RED),
     NO_PRIMARY_FLOW(Lamp.RED),
@@ -54,7 +58,17 @@ public enum Alarm {
     PUMP_STOPPED(Lamp.RED),
     PUMPING(Lamp.GREEN),
     RODS_IN(Lamp.GREEN),
-    FUEL_OK(Lamp.GREEN);
+    FUEL_OK(Lamp.GREEN),
+    CORE_UNCOVERED(Lamp.RED),
+    RELIEF_STUCK(Lamp.RED),
+    COOLANT_LEAK(Lamp.RED),
+    HYDROGEN_BURNABLE(Lamp.RED),
+    HYDROGEN_DETONABLE(Lamp.RED),
+    HIGH_RADIATION(Lamp.RED),
+    AIR_CLEAR(Lamp.GREEN),
+    CORIUM_MOLTEN(Lamp.RED),
+    CORIUM_HOT(Lamp.AMBER),
+    CORIUM_COLD(Lamp.GREEN);
 
     public enum Lamp {
         RED(0xFF3B2B, true),

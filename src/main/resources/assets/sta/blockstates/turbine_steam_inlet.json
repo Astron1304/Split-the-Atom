@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
       "model": "sta:block/turbine/steam_inlet"
+    },
+    "facing=south": {
+      "model": "sta:block/turbine/steam_inlet",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "sta:block/turbine/steam_inlet",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "sta:block/turbine/steam_inlet",
+      "y": 270
     }
   }
 }

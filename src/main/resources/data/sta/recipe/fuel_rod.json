@@ -8,7 +8,7 @@
   ],
   "key": {
     "z": {
-      "item": "sta:zirconium_ingot"
+      "tag": "c:ingots/zirconium"
     },
     "u": {
       "item": "sta:fuel_pellet"

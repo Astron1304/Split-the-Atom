@@ -1,7 +1,7 @@
 {
   "type": "create:sequenced_assembly",
   "ingredient": {
-    "item": "sta:zirconium_ingot"
+    "tag": "c:ingots/zirconium"
   },
   "loops": 3,
   "results": [

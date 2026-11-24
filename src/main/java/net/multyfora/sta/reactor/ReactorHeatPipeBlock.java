@@ -22,14 +22,19 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class ReactorHeatPipeBlock extends Block {
+public class ReactorHeatPipeBlock extends Block implements SimpleWaterloggedBlock {
 
     public static final MapCodec<ReactorHeatPipeBlock> CODEC = simpleCodec(ReactorHeatPipeBlock::new);
 
@@ -45,6 +50,8 @@ public class ReactorHeatPipeBlock extends Block {
             return this != NONE;
         }
     }
+
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public static final Map<Direction, EnumProperty<Side>> SIDES = new EnumMap<>(Direction.class);
 
@@ -66,7 +73,7 @@ public class ReactorHeatPipeBlock extends Block {
 
     public ReactorHeatPipeBlock(Properties properties) {
         super(properties);
-        BlockState state = stateDefinition.any();
+        BlockState state = stateDefinition.any().setValue(WATERLOGGED, false);
         for (EnumProperty<Side> side : SIDES.values()) {
             state = state.setValue(side, Side.NONE);
         }
@@ -84,6 +91,7 @@ public class ReactorHeatPipeBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SIDES.values().toArray(EnumProperty[]::new));
+        builder.add(WATERLOGGED);
     }
 
     public static Side sideFacing(BlockState neighbour, Direction towards) {
@@ -92,7 +100,8 @@ public class ReactorHeatPipeBlock extends Block {
             return Side.PIPE;
         }
         if (block instanceof ReinforcedTankBlock || PressuriserBlock.isPortFacing(neighbour, towards)
-                || HeatPipeNetwork.isPump(neighbour)) {
+                || HeatPipeNetwork.isPump(neighbour)
+                        && neighbour.getValue(BlockStateProperties.FACING).getAxis() == towards.getAxis()) {
             return Side.PORT;
         }
         if (block instanceof SteelVatBlock && neighbour.hasProperty(SteelVatBlock.PORT)
@@ -104,7 +113,8 @@ public class ReactorHeatPipeBlock extends Block {
     }
 
     public BlockState connected(BlockGetter level, BlockPos pos) {
-        BlockState state = defaultBlockState();
+        BlockState state = defaultBlockState().setValue(WATERLOGGED,
+                level.getFluidState(pos).getType() == Fluids.WATER);
         for (Direction direction : Direction.values()) {
             state = state.setValue(SIDES.get(direction),
                     sideFacing(level.getBlockState(pos.relative(direction)), direction));
@@ -120,6 +130,9 @@ public class ReactorHeatPipeBlock extends Block {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
         return state.setValue(SIDES.get(direction), sideFacing(neighborState, direction));
     }
 
@@ -133,6 +146,11 @@ public class ReactorHeatPipeBlock extends Block {
         if (wired != state) {
             level.setBlock(pos, wired, Block.UPDATE_ALL);
         }
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override

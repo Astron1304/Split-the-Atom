@@ -387,7 +387,7 @@ public class ReactorPlantTest {
                     origin.above(ReactorPlantDemo.VAT_LID))), "the lid should be sealed round a control rod "
                             + "guide with a rod through it: " + report);
             helper.assertTrue(helper.getLevel().getBlockState(origin.above(ReactorPlantDemo.VAT_LID - 1)).getBlock()
-                    instanceof ControlRodBlock && vat.getExcursion() == 0,
+                    instanceof ControlRodBlock && !vat.isSupercritical() && vat.getCoreDamage() == 0.0D,
                     "its tip dipped into the top of the core so the core never runs away: " + report);
             helper.assertTrue(helper.getLevel().getBlockState(origin.above(ReactorPlantDemo.VAT_LID + 1)).getBlock()
                     instanceof ControlRodBlock && helper.getLevel().getBlockState(origin.above(

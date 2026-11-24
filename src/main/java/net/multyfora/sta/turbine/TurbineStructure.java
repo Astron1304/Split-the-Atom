@@ -158,7 +158,8 @@ public final class TurbineStructure {
                 component.joinTurbine(layout.chest());
             }
         }
-        placePort(level, layout.inletPort(), SplittheAtom.TURBINE_STEAM_INLET.get().defaultBlockState(), layout);
+        placePort(level, layout.inletPort(), SplittheAtom.TURBINE_STEAM_INLET.get().defaultBlockState()
+                .setValue(TurbinePortBlock.FACING, flow.getClockWise()), layout);
         placePort(level, layout.exhaustPort(), SplittheAtom.TURBINE_STEAM_EXHAUST.get().defaultBlockState(), layout);
         level.playSound(null, layout.chest(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 0.7F);
     }

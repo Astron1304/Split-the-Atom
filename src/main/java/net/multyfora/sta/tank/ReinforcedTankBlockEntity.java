@@ -346,7 +346,8 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
     private void tickBoiling(ServerLevel level) {
         ReinforcedFluidTank tank = vesselInventory();
         double superheat = temperature - getBoilingPoint();
-        if (tank == null || !tank.hasLiquid() || superheat <= 0.0D) {
+        if (tank == null || !tank.hasLiquid() || !tank.getFluid().getFluid().isSame(Fluids.WATER)
+                || superheat <= 0.0D) {
             boilTicks = 0;
             boilDrainCooldown = 0;
             return;
@@ -767,15 +768,12 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
         double spreadY = height / 2.0D;
         double spreadZ = width / 2.0D;
 
-        BlockPos[] seed = new BlockPos[1];
         forEachAssemblyNeighbour(level, (neighbour, towardsAssembly) -> {
-            if (seed[0] == null && PipePressure.carriesFluid(level, neighbour)) {
-                seed[0] = neighbour.immutable();
+            if (PipePressure.carriesFluid(level, neighbour)
+                    && PipePressure.joins(level, neighbour, towardsAssembly)) {
+                PipePressure.burst(level, neighbour.immutable(), HeatTuning.PIPE_SCAN_BUDGET);
             }
         });
-        if (seed[0] != null) {
-            PipePressure.burst(level, seed[0], HeatTuning.PIPE_SCAN_BUDGET);
-        }
 
         ReinforcedFluidTank inv = vesselInventory();
         float steamRatio = 0.75F;
@@ -1045,15 +1043,12 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
         if (vessel().pressure <= HeatTuning.PIPE_MAX_PRESSURE) {
             return;
         }
-        BlockPos[] seed = new BlockPos[1];
         forEachAssemblyNeighbour(level, (neighbour, towardsAssembly) -> {
-            if (seed[0] == null && PipePressure.carriesFluid(level, neighbour)) {
-                seed[0] = neighbour.immutable();
+            if (PipePressure.carriesFluid(level, neighbour)
+                    && PipePressure.joins(level, neighbour, towardsAssembly)) {
+                PipePressure.burst(level, neighbour.immutable(), HeatTuning.PIPE_SCAN_BUDGET);
             }
         });
-        if (seed[0] != null) {
-            PipePressure.burst(level, seed[0], HeatTuning.PIPE_SCAN_BUDGET);
-        }
     }
 
     @Override

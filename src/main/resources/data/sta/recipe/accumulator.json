@@ -11,7 +11,7 @@
       "item": "sta:cable"
     },
     "Z": {
-      "item": "create:zinc_ingot"
+      "tag": "c:ingots/zinc"
     },
     "B": {
       "item": "create:brass_casing"

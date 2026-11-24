@@ -8,10 +8,10 @@
   ],
   "key": {
     "Z": {
-      "item": "sta:zirconium_ingot"
+      "tag": "c:ingots/zirconium"
     },
     "C": {
-      "item": "create:copper_sheet"
+      "tag": "c:plates/copper"
     }
   },
   "result": {

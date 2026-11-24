@@ -25,7 +25,7 @@
       "item": "sta:nuclear_bomb_medium"
     },
     "N": {
-      "item": "minecraft:netherite_ingot"
+      "tag": "c:ingots/netherite"
     },
     "R": {
       "item": "sta:reactor_glass_casing"

@@ -58,6 +58,7 @@
     "sta:annunciator_panel",
     "sta:civil_defense_siren",
     "sta:siren_pole",
-    "sta:pegmatite"
+    "sta:pegmatite",
+    "sta:corium"
   ]
 }

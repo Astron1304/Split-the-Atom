@@ -1,6 +1,8 @@
 package net.multyfora.sta.turbine;
 
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.multyfora.sta.SplittheAtom;
@@ -61,7 +63,14 @@ public abstract class TurbineShaftBlock extends HorizontalKineticBlock implement
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        return state.getValue(ASSEMBLED) ? InteractionResult.PASS : super.onWrenched(state, context);
+        if (state.getValue(ASSEMBLED)) {
+            return InteractionResult.PASS;
+        }
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        KineticBlockEntity.switchToBlockState(level, pos, state.setValue(FACING, state.getValue(FACING).getOpposite()));
+        IWrenchable.playRotateSound(level, pos);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

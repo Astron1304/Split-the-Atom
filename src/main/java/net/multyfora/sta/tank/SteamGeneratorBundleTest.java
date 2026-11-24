@@ -62,6 +62,22 @@ public class SteamGeneratorBundleTest {
             new Case(5, 2, List.of(port(Direction.SOUTH, 1, 0, 4), port(Direction.NORTH, 2, 0, 0))),
             new Case(1, 129, List.of(port(Direction.WEST, 0, 0, 0))));
 
+    @GameTest(template = "empty3x3x4", timeoutTicks = 200)
+    public static void aHeatPipeHoldsBackFlowingWater(GameTestHelper helper) {
+        BlockPos pipe = new BlockPos(1, 0, 1);
+        helper.setBlock(pipe, SplittheAtom.REACTOR_HEAT_PIPE.get());
+        helper.setBlock(pipe.west(), Blocks.WATER);
+        helper.runAfterDelay(60L, () -> {
+            helper.assertBlockPresent(SplittheAtom.REACTOR_HEAT_PIPE.get(), pipe);
+            helper.setBlock(pipe.above(), Blocks.WATER);
+            helper.setBlock(pipe.above(), SplittheAtom.REACTOR_HEAT_PIPE.get().connected(helper.getLevel(),
+                    helper.absolutePos(pipe.above())));
+            helper.assertTrue(helper.getBlockState(pipe.above()).getValue(ReactorHeatPipeBlock.WATERLOGGED),
+                    "a heat pipe set into water is waterlogged");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty3x3x4")
     public static void everyColumnHoldsAHairpinOnOneUnbrokenTube(GameTestHelper helper) {
         for (Case c : CASES) {
@@ -94,7 +110,7 @@ public class SteamGeneratorBundleTest {
 
     @GameTest(template = "empty3x3x4")
     public static void aHeatPipeShowsWhatItJoins(GameTestHelper helper) {
-        BlockPos pipe = new BlockPos(1, 1, 1);
+        BlockPos pipe = new BlockPos(1, 0, 1);
         helper.setBlock(pipe, SplittheAtom.REACTOR_HEAT_PIPE.get());
         helper.setBlock(pipe.north(), SplittheAtom.REACTOR_HEAT_PIPE.get());
         helper.setBlock(pipe.east(), SplittheAtom.REINFORCED_TANK.get());

@@ -14,7 +14,9 @@ public enum Unit {
     FE,
     SECONDS,
     CELSIUS_PER_SECOND,
-    COUNT;
+    COUNT,
+    CENTS,
+    GRAY_PER_HOUR;
 
     public String format(float value) {
         return switch (this) {
@@ -30,6 +32,8 @@ public enum Unit {
             case SECONDS -> String.format(Locale.ROOT, "%.0f s", value);
             case CELSIUS_PER_SECOND -> String.format(Locale.ROOT, "%.1f°C/s", value);
             case COUNT -> String.format(Locale.ROOT, "%.0f", value);
+            case CENTS -> String.format(Locale.ROOT, "%.0f¢", value);
+            case GRAY_PER_HOUR -> dose(value);
         };
     }
 
@@ -56,7 +60,19 @@ public enum Unit {
             case SECONDS -> "s";
             case CELSIUS_PER_SECOND -> "°C/s";
             case COUNT -> "";
+            case CENTS -> "¢";
+            case GRAY_PER_HOUR -> "Gy/h";
         };
+    }
+
+    private static String dose(float grayPerHour) {
+        if (grayPerHour >= 1.0F) {
+            return String.format(Locale.ROOT, "%.1f Gy/h", grayPerHour);
+        }
+        if (grayPerHour >= 1.0E-3F) {
+            return String.format(Locale.ROOT, "%.1f mGy/h", grayPerHour * 1000.0F);
+        }
+        return String.format(Locale.ROOT, "%.1f µGy/h", grayPerHour * 1.0E6F);
     }
 
     private static String pressure(float kPa) {

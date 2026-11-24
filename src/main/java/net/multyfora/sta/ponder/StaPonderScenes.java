@@ -29,7 +29,6 @@ public final class StaPonderScenes {
                 .addStoryBoard("centrifuge/enrichment", PonderShift.of("centrifuge/enrichment", CentrifugeScenes::enrichment), StaPonderTags.NUCLEAR_FUEL);
 
         scenes.forComponents(SplittheAtom.STEEL_VAT.get(), SplittheAtom.REINFORCED_TANK.get(),
-                        SplittheAtom.CONDENSER.get(), SplittheAtom.COOLING_TOWER_SPRAY.get(),
                         SplittheAtom.ELECTRIC_GENERATOR.get())
                 .addStoryBoard("plant/overview", PonderShift.of("plant/overview", OverviewScenes::plant), StaPonderTags.REACTOR,
                         StaPonderTags.STEAM_CYCLE);
@@ -59,11 +58,19 @@ public final class StaPonderScenes {
                 .addStoryBoard("turbine/assembly", PonderShift.of("turbine/assembly", SteamScenes::turbineAssembly), StaPonderTags.STEAM_CYCLE)
                 .addStoryBoard("turbine/operation", PonderShift.of("turbine/operation", SteamScenes::turbineOperation), StaPonderTags.STEAM_CYCLE);
         scenes.forComponents(SplittheAtom.CONDENSER.get())
-                .addStoryBoard("condenser/usage", PonderShift.of("condenser/usage", SteamScenes::condenser), StaPonderTags.STEAM_CYCLE)
-                .addStoryBoard("turbine/operation", PonderShift.of("turbine/operation", SteamScenes::turbineOperation), StaPonderTags.STEAM_CYCLE);
+                .addStoryBoard("condenser/structure", PonderShift.of("condenser/structure", SteamScenes::condenserStructure), StaPonderTags.STEAM_CYCLE)
+                .addStoryBoard("condenser/usage", PonderShift.of("condenser/usage", SteamScenes::condenser), StaPonderTags.STEAM_CYCLE);
         scenes.forComponents(SplittheAtom.COOLING_TOWER_SPRAY.get(), SplittheAtom.COOLING_TOWER_BASIN.get())
                 .addStoryBoard("cooling_tower/usage", PonderShift.of("cooling_tower/usage", SteamScenes::coolingTower), StaPonderTags.STEAM_CYCLE)
-                .addStoryBoard("condenser/usage", PonderShift.of("condenser/usage", SteamScenes::condenser), StaPonderTags.STEAM_CYCLE);
+                .addStoryBoard("cooling_tower/shell", PonderShift.of("cooling_tower/shell", SteamScenes::coolingTowerShell), StaPonderTags.STEAM_CYCLE);
+        scenes.forComponents(SplittheAtom.CONDENSER.get(), SplittheAtom.COOLING_TOWER_SPRAY.get(),
+                        SplittheAtom.COOLING_TOWER_BASIN.get())
+                .addStoryBoard("cooling_tower/circuit", PonderShift.of("cooling_tower/circuit", SteamScenes::coolingCircuit), StaPonderTags.STEAM_CYCLE);
+        scenes.forComponents(SplittheAtom.CONDENSER.get())
+                .addStoryBoard("turbine/operation", PonderShift.of("turbine/operation", SteamScenes::turbineOperation), StaPonderTags.STEAM_CYCLE);
+        scenes.forComponents(SplittheAtom.CONDENSER.get(), SplittheAtom.COOLING_TOWER_SPRAY.get())
+                .addStoryBoard("plant/overview", PonderShift.of("plant/overview", OverviewScenes::plant), StaPonderTags.REACTOR,
+                        StaPonderTags.STEAM_CYCLE);
         scenes.forComponents(SplittheAtom.INDUSTRIAL_PUMP.get())
                 .addStoryBoard("industrial_pump/usage", PonderShift.of("industrial_pump/usage", SteamScenes::industrialPump), StaPonderTags.STEAM_CYCLE)
                 .addStoryBoard("reactor/loop", PonderShift.of("reactor/loop", ReactorScenes::loopBuild), StaPonderTags.REACTOR);

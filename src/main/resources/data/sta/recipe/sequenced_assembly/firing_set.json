@@ -42,7 +42,7 @@
           "item": "sta:unfinished_warhead_part"
         },
         {
-          "item": "minecraft:redstone"
+          "tag": "c:dusts/redstone"
         }
       ],
       "results": [

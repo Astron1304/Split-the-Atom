@@ -6,7 +6,7 @@
       "item": "minecraft:granite"
     },
     {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     },
     {
       "type": "neoforge:single",

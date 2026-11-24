@@ -10,6 +10,7 @@ import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.condenser.CondenserBlock;
 import net.multyfora.sta.particle.StaParticles;
 import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
+import net.multyfora.sta.tower.CoolingTowerBasinBlock;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.turbine.TurbinePartBlock;
 
@@ -25,6 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -426,9 +428,70 @@ final class SteamScenes {
         scene.markAsFinished();
     }
 
+    static void condenserStructure(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("condenser_structure", "Building a Condenser");
+        PonderFx.plate(scene);
+        scene.showBasePlate();
+
+        Selection box = util.select().fromTo(1, 1, 1, 3, 2, 2);
+        Selection first = util.select().position(1, 1, 1);
+        Selection partial = util.select().fromTo(2, 1, 1, 3, 1, 1).add(util.select().position(1, 2, 1));
+        Selection rest = util.select().fromTo(1, 1, 2, 3, 2, 2).add(util.select().fromTo(2, 2, 1, 3, 2, 1));
+        Selection westEnd = util.select().fromTo(1, 1, 1, 1, 2, 2);
+        Selection eastEnd = util.select().fromTo(3, 1, 1, 3, 2, 2);
+        Selection shell = util.select().fromTo(2, 1, 1, 2, 2, 2);
+        Vec3 firstFront = util.vector().blockSurface(util.grid().at(1, 1, 1), Direction.NORTH);
+        Vec3 top = util.vector().topOf(util.grid().at(2, 2, 1));
+
+        scene.world().modifyBlocks(box, s -> s.getBlock().defaultBlockState(), false);
+        scene.world().modifyBlock(util.grid().at(1, 1, 1), s -> s.setValue(CondenserBlock.MANWAY, true), false);
+        scene.idle(10);
+        scene.world().showSection(first, Direction.DOWN);
+        scene.idle(20);
+        PonderFx.line(scene, "One Condenser block on its own is already a working condenser")
+                .key().at(firstFront).show();
+
+        scene.world().modifyBlock(util.grid().at(1, 1, 1), s -> s.setValue(CondenserBlock.MANWAY, false), false);
+        scene.world().showSection(partial, Direction.DOWN);
+        scene.idle(20);
+        PonderFx.line(scene, "Blocks that touch but don't fill a solid box do nothing at all")
+                .key().color(PonderPalette.RED).outline(util.select().fromTo(1, 1, 1, 3, 2, 1))
+                .at(util.vector().topOf(util.grid().at(1, 2, 1))).show();
+
+        scene.world().showSection(rest, Direction.DOWN);
+        scene.idle(15);
+        scene.world().restoreBlocks(box);
+        scene.idle(10);
+        PonderFx.line(scene, "Fill out the box and they join into one big Condenser, up to 6 blocks a side")
+                .key().color(PonderPalette.GREEN).outline(box).at(top).show();
+
+        scene.overlay().showOutline(PonderPalette.BLUE, "east", eastEnd, 150);
+        PonderFx.line(scene, "The two ends of its longest side are the waterboxes. Cooling water goes in and out "
+                        + "only there")
+                .key().color(PonderPalette.BLUE).outline(westEnd)
+                .at(util.vector().blockSurface(util.grid().at(1, 1, 1), Direction.WEST)).show();
+        PonderFx.line(scene, "The top, the bottom and the long sides are the shell. Steam goes in and condensed "
+                        + "water comes out there")
+                .key().outline(shell).color(PonderPalette.WHITE).at(top).show();
+
+        PonderFx.line(scene, "Each block condenses 10 mB of steam a tick, so a bigger condenser handles more steam")
+                .key().color(PonderPalette.GREEN).at(top).show();
+        PonderFx.line(scene, "Too small, and it runs hot and the turbine loses power. Five blocks for each turbine "
+                        + "stage is enough")
+                .color(PonderPalette.GREEN).at(top).show();
+
+        scene.overlay().showControls(top, Pointing.DOWN, 40).withItem(new ItemStack(Items.BLUE_DYE)).rightClick();
+        scene.idle(10);
+        scene.world().modifyBlocks(box, s -> s.setValue(CondenserBlock.COLOR, DyeColor.BLUE), false);
+        PonderFx.line(scene, "A dye repaints the painted ends of the whole condenser")
+                .at(top).show();
+        scene.markAsFinished();
+    }
+
     static void condenser(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("condenser", "Condensing Turbine Exhaust");
+        scene.title("condenser", "Running a Condenser");
         PonderFx.plate(scene);
         scene.showBasePlate();
 
@@ -438,157 +501,335 @@ final class SteamScenes {
         Selection coolingIn = util.select().fromTo(0, 1, 3, 1, 2, 3);
         Selection coolingOut = util.select().fromTo(5, 1, 4, 6, 1, 4);
         Selection waterboxes = util.select().fromTo(2, 1, 3, 2, 2, 4).add(util.select().fromTo(4, 1, 3, 4, 2, 4));
-        BlockPos westEnd = util.grid().at(2, 1, 3);
         Vec3 front = util.vector().blockSurface(util.grid().at(3, 2, 3), Direction.NORTH);
+        Vec3 steamTop = util.vector().topOf(util.grid().at(3, 4, 3));
+        Vec3 coolingPump = util.vector().topOf(util.grid().at(0, 1, 3));
+        Vec3 hotwellPump = util.vector().topOf(util.grid().at(3, 1, 0));
+        Vec3 steamOut = util.vector().centerOf(util.grid().at(3, 4, 3)).add(0, 0.6, 0);
+        Selection coolingPumpKinetics = util.select().fromTo(1, 1, 3, 1, 2, 3);
+        Selection hotwellPumpKinetics = util.select().fromTo(3, 1, 1, 3, 2, 1);
 
         scene.idle(10);
         scene.world().showSection(body, Direction.DOWN);
         scene.idle(20);
-        PonderFx.line(scene, "A Condenser turns exhaust steam back into water. The low pressure it leaves behind "
-                        + "lets a turbine get far more work out of its steam")
+        PonderFx.line(scene, "A Condenser turns the turbine's exhaust steam back into water. Three pipes connect to it")
                 .key().at(front).show();
-
-        PonderFx.line(scene, "Condenser blocks that touch join into one, if they fill a solid box up to 6 blocks a side")
-                .at(util.vector().topOf(util.grid().at(4, 2, 4))).show();
-
-        scene.overlay().showOutline(PonderPalette.OUTPUT, "eastbox", util.select().fromTo(4, 1, 3, 4, 2, 4), 140);
-        PonderFx.line(scene, "Its two narrow ends are the waterboxes, east and west on a square one. Cooling water "
-                        + "goes in and out only there")
-                .key().outline(util.select().fromTo(2, 1, 3, 2, 2, 4)).color(PonderPalette.BLUE)
-                .at(util.vector().blockSurface(westEnd, Direction.WEST)).show();
-
-        scene.world().showSection(coolingIn, Direction.EAST);
-        scene.world().showSection(coolingOut, Direction.WEST);
-        scene.world().setKineticSpeed(util.select().fromTo(1, 1, 3, 1, 2, 3), 64);
-        PonderFx.flow(scene, PonderFx.COOLING, 0.5F, 1400, util.vector().centerOf(util.grid().at(0, 1, 3)),
-                util.vector().centerOf(util.grid().at(2, 1, 3)));
-        PonderFx.flow(scene, PonderFx.COOLING, 0.5F, 1400, util.vector().centerOf(util.grid().at(4, 1, 4)),
-                util.vector().centerOf(util.grid().at(6, 1, 4)));
-        scene.idle(15);
-        PonderFx.line(scene, "Pump cooling water in at one waterbox and draw it off at the other, so it keeps flowing. "
-                        + "Without it, nothing condenses")
-                .at(util.vector().topOf(util.grid().at(1, 1, 3))).show();
 
         scene.world().showSection(steamIn, Direction.DOWN);
         scene.idle(15);
-        PonderFx.flow(scene, StaParticles.STEAM.get(), 0.4F, 1200, util.vector().centerOf(util.grid().at(3, 4, 3))
+        PonderFx.flow(scene, StaParticles.STEAM.get(), 0.4F, 1400, util.vector().centerOf(util.grid().at(3, 4, 3))
                 .add(0, 0.6, 0), util.vector().centerOf(util.grid().at(3, 2, 3)));
-        PonderFx.line(scene, "Every other face is the shell. Turbine exhaust can come in through any of them")
-                .key().at(util.vector().topOf(util.grid().at(3, 4, 3))).show();
+        PonderFx.line(scene, "1. Exhaust steam comes in through the shell. It flows on its own, no pump needed")
+                .key().color(PonderPalette.WHITE).at(steamTop).show();
+
+        scene.overlay().showOutline(PonderPalette.BLUE, "waterboxes", waterboxes, 100);
+        scene.world().showSection(coolingIn, Direction.EAST);
+        scene.world().showSection(coolingOut, Direction.WEST);
+        scene.world().setKineticSpeed(coolingPumpKinetics, 64);
+        scene.idle(10);
+        PonderFx.Line coolingLine = PonderFx.line(scene, "2. Cooling water is pumped in at one waterbox and leaves "
+                + "warm from the other, carrying the heat away");
+        PonderFx.Line apartLine = PonderFx.line(scene, "It runs in its own pipes and never mixes with the steam");
+        coolingFlow(scene, util, coolingLine.duration() + apartLine.duration() + 20);
+        PonderFx.line(scene, "2. Cooling water is pumped in at one waterbox and leaves warm from the other, "
+                        + "carrying the heat away")
+                .key().color(PonderPalette.BLUE).at(coolingPump).show();
+        PonderFx.line(scene, "It runs in its own pipes and never mixes with the steam")
+                .at(coolingPump).show();
+        scene.world().setKineticSpeed(coolingPumpKinetics, 0);
+        scene.idle(10);
+        PonderFx.steam(scene, steamOut, new Vec3(0, 0.12, 0), 1.5F, 90);
+        PonderFx.line(scene, "Stop the cooling water and nothing condenses: the steam backs up into the turbine")
+                .color(PonderPalette.RED).at(steamOut).show();
+        scene.world().setKineticSpeed(coolingPumpKinetics, 64);
+        coolingFlow(scene, util, 900);
+        scene.idle(10);
 
         scene.world().showSection(condensate, Direction.SOUTH);
-        scene.world().setKineticSpeed(util.select().fromTo(3, 1, 1, 3, 2, 1), 64);
-        PonderFx.flow(scene, PonderFx.COLD, 0.5F, 1000, util.vector().centerOf(util.grid().at(3, 1, 3)),
-                util.vector().centerOf(util.grid().at(3, 1, 0)));
-        scene.idle(15);
-        PonderFx.line(scene, "The water collects in the hotwell at the bottom. It never leaves by itself: pump it out "
-                        + "through the shell and back to the boiler")
-                .key().at(util.vector().topOf(util.grid().at(3, 1, 1))).show();
-
-        PonderFx.line(scene, "If the hotwell fills up, steam backs up and the turbine stalls")
-                .color(PonderPalette.RED).at(util.vector().blockSurface(util.grid().at(3, 1, 3), Direction.NORTH))
-                .show();
-
-        PonderFx.line(scene, "Give it one block per 10 mB of steam a tick: five blocks per turbine stage. Undersized, "
-                        + "it runs hotter and the turbine gets less")
-                .key().color(PonderPalette.GREEN).at(util.vector().topOf(util.grid().at(2, 2, 4))).show();
-
-        PonderFx.line(scene, "Colder cooling water works better. Feed it from Cooling Tower basins, or straight "
-                        + "from a pond")
-                .at(util.vector().topOf(util.grid().at(1, 1, 3))).show();
-
-        scene.overlay().showControls(util.vector().topOf(util.grid().at(4, 2, 3)), Pointing.DOWN, 40)
-                .withItem(new ItemStack(Items.BLUE_DYE))
-                .rightClick();
+        scene.world().setKineticSpeed(hotwellPumpKinetics, 64);
         scene.idle(10);
-        scene.world().modifyBlocks(body, s -> s.setValue(CondenserBlock.COLOR, DyeColor.BLUE), false);
-        PonderFx.line(scene, "Right-click it with a dye to repaint the whole condenser")
-                .at(util.vector().topOf(util.grid().at(4, 2, 3))).show();
+        PonderFx.pipeFlow(scene, PonderFx.FEED, 0.5F, 800, util.vector().centerOf(util.grid().at(3, 1, 3)),
+                util.vector().centerOf(util.grid().at(3, 1, 0)));
+        PonderFx.line(scene, "3. The condensed water gathers in the hotwell at the bottom. Pump it out through the "
+                        + "shell, back to the Steam Generator")
+                .key().color(PonderPalette.GREEN).at(hotwellPump).show();
+        scene.world().setKineticSpeed(hotwellPumpKinetics, 0);
+        scene.idle(10);
+        PonderFx.steam(scene, steamOut, new Vec3(0, 0.12, 0), 1.5F, 90);
+        PonderFx.line(scene, "Stop pumping and the hotwell fills up, steam backs up and the turbine stalls")
+                .color(PonderPalette.RED).outline(util.select().fromTo(2, 1, 3, 4, 1, 4)).at(hotwellPump).show();
+        scene.world().setKineticSpeed(hotwellPumpKinetics, 64);
+        scene.idle(10);
 
-        scene.overlay().showControls(util.vector().blockSurface(westEnd, Direction.WEST), Pointing.LEFT, 120)
-                .withItem(AllItems.GOGGLES.asStack());
-        PonderFx.line(scene, "Goggles show how much it is condensing, the hotwell level and the cooling water's "
-                        + "flow and temperatures")
-                .color(PonderPalette.BLUE).at(util.vector().blockSurface(westEnd, Direction.WEST)).show();
+        PonderFx.line(scene, "Colder cooling water means a deeper vacuum and more turbine power. Draw it from a pond, "
+                        + "or from Cooling Tower basins")
+                .key().color(PonderPalette.GREEN).at(coolingPump).show();
+
+        Vec3 westFace = util.vector().blockSurface(util.grid().at(2, 2, 3), Direction.WEST);
+        scene.overlay().showControls(westFace, Pointing.LEFT, 100).withItem(AllItems.GOGGLES.asStack());
+        PonderFx.line(scene, "Goggles show the steam condensed, the hotwell level and the cooling water's "
+                        + "temperatures")
+                .color(PonderPalette.BLUE).at(westFace).show();
         scene.markAsFinished();
+    }
+
+    private static void coolingFlow(CreateSceneBuilder scene, SceneBuildingUtil util, int ticks) {
+        PonderFx.pipeFlow(scene, PonderFx.COLD, 0.5F, ticks, util.vector().centerOf(util.grid().at(0, 1, 3)),
+                util.vector().centerOf(util.grid().at(2, 1, 3)));
+        PonderFx.pipeFlow(scene, PonderFx.HOT, 0.5F, ticks, util.vector().centerOf(util.grid().at(4, 1, 4)),
+                util.vector().centerOf(util.grid().at(6, 1, 4)));
+    }
+
+    private static void rain(CreateSceneBuilder scene, SceneBuildingUtil util, int x0, int z0, int x1, int z1, int y,
+            int ticks) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                scene.effects().emitParticles(util.vector().blockSurface(util.grid().at(x, y, z), Direction.DOWN),
+                        scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.FALLING_WATER, Vec3.ZERO),
+                        2.5F, ticks);
+            }
+        }
     }
 
     static void coolingTower(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("cooling_tower", "Building a Cooling Tower");
+        scene.title("cooling_tower", "Sprays and Basins");
         PonderFx.plate(scene);
         scene.showBasePlate();
 
         Selection basins = util.select().fromTo(3, 1, 3, 4, 1, 4);
-        Selection sprays = util.select().fromTo(3, 6, 3, 4, 6, 4);
-        Selection riser = util.select().fromTo(2, 1, 3, 2, 6, 3).add(util.select().position(1, 2, 3));
-        Selection outlet = util.select().fromTo(3, 1, 1, 3, 1, 2);
-        Selection backWalls = util.select().fromTo(7, 1, 0, 7, 9, 7).add(util.select().fromTo(0, 1, 7, 7, 9, 7));
-        Vec3 sprayFront = util.vector().blockSurface(util.grid().at(3, 6, 3), Direction.NORTH);
+        Selection sprays = util.select().fromTo(3, 5, 3, 4, 5, 4);
+        Selection fall = util.select().fromTo(3, 2, 3, 4, 4, 4);
+        Selection riser = util.select().fromTo(0, 1, 3, 2, 5, 3);
+        Selection outlet = util.select().fromTo(2, 1, 0, 3, 1, 2);
+        Selection makeUp = util.select().fromTo(5, 1, 4, 6, 2, 4);
+        Vec3 sprayFront = util.vector().blockSurface(util.grid().at(3, 5, 3), Direction.NORTH);
+        Vec3 basinFront = util.vector().blockSurface(util.grid().at(3, 1, 3), Direction.NORTH);
 
+        scene.world().modifyBlocks(basins, s -> s.getBlock().defaultBlockState(), false);
         scene.idle(10);
-        scene.world().showSection(basins, Direction.DOWN);
+        scene.world().showSection(util.select().position(3, 1, 3), Direction.DOWN);
         scene.idle(10);
-        scene.world().showSection(riser, Direction.DOWN);
-        scene.idle(5);
+        scene.world().showSection(util.select().position(4, 1, 3), Direction.DOWN);
+        scene.idle(6);
+        scene.world().showSection(util.select().position(3, 1, 4), Direction.DOWN);
+        scene.idle(6);
+        scene.world().showSection(util.select().position(4, 1, 4), Direction.DOWN);
+        scene.idle(10);
+        scene.world().restoreBlocks(basins);
+        scene.idle(10);
+        PonderFx.line(scene, "Cooling Tower Basins catch the water. Basins side by side join into one pool, here 2x2")
+                .key().at(basinFront).show();
+
         scene.world().showSection(sprays, Direction.DOWN);
-        scene.idle(20);
-        PonderFx.line(scene, "A cooling tower chills the condensers' cooling water by letting a little of it evaporate. "
-                        + "The turbine's own water never goes here")
+        scene.idle(15);
+        scene.overlay().showOutline(PonderPalette.GREEN, "fall", fall, 400);
+        PonderFx.line(scene, "Cooling Tower Sprays go above them, one over each basin block, with nothing solid "
+                        + "in between")
                 .key().at(sprayFront).show();
 
-        PonderFx.line(scene, "Cooling Tower Sprays rain water into Cooling Tower Basins straight below them, "
-                        + "with nothing solid in between")
-                .at(sprayFront).show();
-        PonderFx.line(scene, "Sprays side by side share one supply, 100 mB a tick each. Basins side by side join into "
-                        + "one pool")
-                .at(util.vector().topOf(util.grid().at(4, 1, 3))).show();
+        scene.world().showSection(riser, Direction.EAST);
+        scene.world().setKineticSpeed(util.select().fromTo(0, 2, 3, 1, 2, 3), 64);
+        scene.idle(10);
+        PonderFx.pipeFlow(scene, PonderFx.HOT, 0.4F, 1600, util.vector().centerOf(util.grid().at(0, 1, 3)),
+                util.vector().centerOf(util.grid().at(1, 1, 3)), util.vector().centerOf(util.grid().at(1, 5, 3)),
+                util.vector().centerOf(util.grid().at(3, 5, 3)));
+        rain(scene, util, 3, 3, 4, 4, 5, 1600);
+        scene.idle(20);
+        scene.world().modifyBlocks(basins, s -> s.setValue(CoolingTowerBasinBlock.FILLED, true), false);
+        PonderFx.line(scene, "Pump the warm cooling water from the Condenser up into the sprays")
+                .key().color(PonderPalette.RED).at(util.vector().topOf(util.grid().at(1, 5, 3))).show();
 
-        scene.world().setKineticSpeed(util.select().fromTo(1, 2, 3, 2, 2, 3), 64);
-        PonderFx.flow(scene, PonderFx.COOLING, 0.4F, 2000, util.vector().centerOf(util.grid().at(2, 2, 3)),
-                util.vector().centerOf(util.grid().at(2, 6, 3)));
-        for (int i = 0; i < 4; i++) {
-            scene.effects().emitParticles(util.vector().blockSurface(util.grid().at(3 + i % 2, 6, 3 + i / 2),
-                            Direction.DOWN),
-                    scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.FALLING_WATER, Vec3.ZERO), 2.5F,
-                    2000);
-        }
-        PonderFx.line(scene, "Pump the warm water from the condensers up into the sprays")
-                .key().at(util.vector().topOf(util.grid().at(2, 6, 3))).show();
-        PonderFx.line(scene, "The longer the fall, up to 8 blocks, the colder the water gets. It can't get colder than "
-                        + "about 16°C")
+        PonderFx.line(scene, "The water cools as it falls. The longer the fall, up to 8 blocks, the colder it lands")
                 .at(util.vector().blockSurface(util.grid().at(3, 3, 3), Direction.NORTH)).show();
+        PonderFx.line(scene, "Sprays side by side share one feed pipe, 100 mB a tick each, up to 64 sprays")
+                .at(util.vector().topOf(util.grid().at(4, 5, 3))).show();
 
         scene.world().showSection(outlet, Direction.SOUTH);
-        scene.idle(15);
-        PonderFx.flow(scene, PonderFx.COLD, 0.4F, 1500, util.vector().centerOf(util.grid().at(3, 1, 3)),
-                util.vector().centerOf(util.grid().at(3, 1, 1)));
-        PonderFx.line(scene, "Pump the cooled water from the basins back to the condensers. Some of it is lost to the "
-                        + "air, so top the basins up with fresh water")
-                .at(util.vector().topOf(util.grid().at(3, 1, 1))).show();
+        scene.world().setKineticSpeed(util.select().fromTo(2, 1, 1, 3, 1, 1), 64);
+        scene.idle(10);
+        PonderFx.pipeFlow(scene, PonderFx.COLD, 0.4F, 1000, util.vector().centerOf(util.grid().at(3, 1, 3)),
+                util.vector().centerOf(util.grid().at(3, 1, 0)));
+        PonderFx.line(scene, "Pump the cooled water from the basin back to the Condenser")
+                .key().color(PonderPalette.BLUE).at(util.vector().topOf(util.grid().at(3, 1, 0))).show();
 
-        PonderFx.steam(scene, util.vector().of(4.0, 7.0, 4.0), new Vec3(0, 0.05, 0), 0.25F, 300);
-        scene.world().showSection(backWalls, Direction.DOWN);
-        scene.idle(15);
-        PonderFx.steam(scene, util.vector().of(4.0, 7.5, 4.0), new Vec3(0, 0.14, 0), 1.0F, 1200);
-        PonderFx.line(scene, "Build any shell around it. The taller the shell, the better the tower draws and cools")
-                .key().at(util.vector().topOf(util.grid().at(4, 6, 4))).show();
-        PonderFx.line(scene, "Full draft takes about 80 blocks of rise. A small tower still works, just less well")
-                .color(PonderPalette.GREEN).at(util.vector().topOf(util.grid().at(4, 6, 4))).show();
-        scene.overlay().showOutline(PonderPalette.RED, "gap", util.select().fromTo(0, 1, 0, 6, 2, 0), 120);
-        PonderFx.line(scene, "Close the shell down to the ground: gaps below the sprays leak vapour. This front is open "
-                        + "only so you can see inside")
-                .color(PonderPalette.RED).at(util.vector().topOf(util.grid().at(3, 1, 0))).show();
-        PonderFx.line(scene, "Leave the top open: a roof chokes the tower. Pumps or motors set into the wall count as "
-                        + "holes; only pipes may pass through")
-                .color(PonderPalette.RED).at(util.vector().topOf(util.grid().at(4, 6, 4))).show();
-        scene.overlay().showOutline(PonderPalette.GREEN, "bars", util.select().fromTo(7, 6, 3, 7, 7, 4), 90);
-        PonderFx.line(scene, "Grates such as Iron Bars let vapour through. Full blocks and slabs stop it")
-                .at(util.vector().centerOf(util.grid().at(7, 6, 3))).show();
+        scene.world().showSection(makeUp, Direction.WEST);
+        scene.world().setKineticSpeed(util.select().fromTo(5, 1, 4, 5, 2, 4), 64);
+        createTank(scene, util.grid().at(6, 1, 4), 8000);
+        scene.idle(10);
+        PonderFx.pipeFlow(scene, PonderFx.COLD, 0.3F, 600, util.vector().centerOf(util.grid().at(6, 1, 4)),
+                util.vector().centerOf(util.grid().at(4, 1, 4)));
+        PonderFx.line(scene, "A little water evaporates. Keep topping the basins up with fresh water, here from a "
+                        + "Fluid Tank")
+                .key().at(util.vector().topOf(util.grid().at(6, 1, 4))).show();
+
+        PonderFx.line(scene, "This works in the open, but a shell built around it cools far better. The next "
+                        + "scene shows how")
+                .color(PonderPalette.GREEN).at(util.vector().topOf(util.grid().at(4, 5, 4))).show();
 
         scene.overlay().showControls(sprayFront, Pointing.LEFT, 100).withItem(AllItems.GOGGLES.asStack());
-        PonderFx.line(scene, "Goggles on a spray show how well the tower draws and how cold the water comes out")
+        PonderFx.line(scene, "Goggles on a spray show the water temperatures and the tower's draft")
                 .color(PonderPalette.BLUE).at(sprayFront).show();
+        scene.markAsFinished();
+    }
+
+    static void coolingTowerShell(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("cooling_tower_shell", "Building a Cooling Tower Shell");
+        PonderFx.plate(scene);
+        scene.showBasePlate();
+
+        Selection basins = util.select().fromTo(2, 1, 2, 3, 1, 3);
+        Selection core = util.select().fromTo(2, 1, 2, 3, 1, 3).add(util.select().fromTo(2, 6, 2, 3, 6, 3))
+                .add(util.select().fromTo(4, 6, 2, 6, 6, 2)).add(util.select().fromTo(2, 1, 4, 2, 1, 6));
+        Selection roof = util.select().fromTo(1, 12, 1, 4, 12, 4);
+        Selection front = util.select().fromTo(0, 1, 0, 5, 12, 0).add(util.select().fromTo(0, 1, 1, 0, 12, 5));
+        Selection gap = util.select().fromTo(2, 1, 0, 3, 2, 0);
+        Selection wallPipes = util.select().position(5, 6, 2).add(util.select().position(2, 1, 5));
+        Vec3 sprayTop = util.vector().topOf(util.grid().at(3, 6, 3));
+        Vec3 plumeBase = util.vector().of(3.0, 7.0, 3.0);
+
+        scene.idle(10);
+        scene.world().showSection(core, Direction.DOWN);
+        scene.idle(15);
+        scene.world().modifyBlocks(basins, s -> s.setValue(CoolingTowerBasinBlock.FILLED, true), false);
+        rain(scene, util, 2, 2, 3, 3, 6, 2400);
+        PonderFx.cloud(scene, plumeBase, new Vec3(0.08, 0.01, 0.05), 1.0F, 110);
+        PonderFx.line(scene, "Out in the open, the vapour off the sprays just drifts away, and the tower cools "
+                        + "poorly")
+                .key().at(sprayTop).show();
+
+        int[][] tiers = {{1, 4}, {5, 8}, {9, 12}};
+        for (int i = 0; i < tiers.length; i++) {
+            int y0 = tiers[i][0];
+            int y1 = tiers[i][1];
+            Selection tier = util.select().fromTo(0, y0, 0, 5, y1, 5)
+                    .substract(util.select().fromTo(1, y0, 1, 4, y1, 4)).substract(wallPipes);
+            scene.world().showSection(tier, Direction.DOWN);
+            scene.idle(12);
+        }
+        PonderFx.cloud(scene, util.vector().of(3.0, 12.6, 3.0), new Vec3(0, 0.12, 0), 1.5F, 300);
+        PonderFx.line(scene, "Build a shell around it, in any shape you like. It channels the vapour upward, and "
+                        + "that draft cools the water much better")
+                .key().color(PonderPalette.GREEN).at(util.vector().topOf(util.grid().at(4, 11, 4))).show();
+        PonderFx.line(scene, "Taller is better: the draft keeps growing up to about 80 blocks, but even a short "
+                        + "shell helps a lot")
+                .color(PonderPalette.GREEN).at(util.vector().topOf(util.grid().at(4, 11, 4))).show();
+
+        scene.world().hideSection(gap, Direction.NORTH);
+        scene.idle(15);
+        PonderFx.cloud(scene, util.vector().of(3.0, 2.0, 0.3), new Vec3(0, 0.02, -0.12), 1.5F, 150);
+        PonderFx.cloud(scene, util.vector().of(3.0, 12.6, 3.0), new Vec3(0, 0.04, 0), 0.4F, 150);
+        PonderFx.line(scene, "Keep the shell closed below the sprays. A gap there leaks vapour sideways and the draft "
+                        + "drops")
+                .key().color(PonderPalette.RED).outline(gap)
+                .at(util.vector().blockSurface(util.grid().at(3, 2, 0), Direction.NORTH)).show();
+        scene.world().showSection(gap, Direction.SOUTH);
+        scene.idle(15);
+
+        scene.world().hideSection(front, Direction.UP);
+        scene.idle(15);
+        PonderFx.pipeFlow(scene, PonderFx.HOT, 0.4F, 1400, util.vector().centerOf(util.grid().at(6, 6, 2)),
+                util.vector().centerOf(util.grid().at(4, 6, 2)));
+        PonderFx.pipeFlow(scene, PonderFx.COLD, 0.4F, 1400, util.vector().centerOf(util.grid().at(2, 1, 3)),
+                util.vector().centerOf(util.grid().at(2, 1, 6)));
+        PonderFx.cloud(scene, plumeBase, new Vec3(0, 0.12, 0), 1.2F, 300);
+        PonderFx.line(scene, "(The front walls are now cut away so you can see inside)")
+                .at(util.vector().topOf(util.grid().at(1, 1, 1))).show();
+
+        PonderFx.line(scene, "Only pipes may pass through the shell. A pump or motor set into the wall counts "
+                        + "as a hole")
+                .key().outline(wallPipes).at(util.vector().centerOf(util.grid().at(5, 6, 2))).show();
+
+        scene.world().showSection(roof, Direction.DOWN);
+        scene.idle(15);
+        PonderFx.cloud(scene, plumeBase, new Vec3(0, 0.05, 0), 0.8F, 110);
+        PonderFx.cloud(scene, util.vector().of(3.0, 11.3, 3.0), new Vec3(0.1, -0.02, 0.1), 1.2F, 120);
+        PonderFx.line(scene, "Leave the top open. A solid roof chokes the tower")
+                .key().color(PonderPalette.RED).outline(roof).at(util.vector().topOf(util.grid().at(3, 12, 3)))
+                .show();
+        BlockState grate = Blocks.IRON_BARS.defaultBlockState().setValue(BlockStateProperties.NORTH, true)
+                .setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.SOUTH, true)
+                .setValue(BlockStateProperties.WEST, true);
+        scene.world().setBlocks(roof, grate, true);
+        scene.idle(10);
+        PonderFx.cloud(scene, plumeBase, new Vec3(0, 0.12, 0), 1.2F, 400);
+        PonderFx.cloud(scene, util.vector().of(3.0, 12.6, 3.0), new Vec3(0, 0.12, 0), 1.5F, 200);
+        PonderFx.line(scene, "Iron Bars, fences and glass panes let vapour through, so a grate on top is fine")
+                .color(PonderPalette.GREEN).outline(roof).at(util.vector().topOf(util.grid().at(3, 12, 3))).show();
+        scene.world().hideSection(roof, Direction.UP);
+        scene.idle(15);
+
+        scene.overlay().showControls(sprayTop, Pointing.DOWN, 120).withItem(AllItems.GOGGLES.asStack());
+        PonderFx.cloud(scene, util.vector().of(3.0, 12.6, 3.0), new Vec3(0, 0.12, 0), 1.5F, 200);
+        PonderFx.line(scene, "Goggles on a spray show the draft. \"Choked\" means a roof, \"Steam spills sideways\" "
+                        + "means a gap")
+                .color(PonderPalette.BLUE).at(sprayTop).show();
+        scene.markAsFinished();
+    }
+
+    static void coolingCircuit(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("cooling_tower_circuit", "Connecting a Condenser to a Cooling Tower");
+        PonderFx.plate(scene);
+        scene.setSceneOffsetY(-1.0F);
+        scene.showBasePlate();
+
+        Selection condenser = util.select().fromTo(1, 1, 1, 3, 1, 1);
+        Selection turbineSide = util.select().fromTo(2, 2, 1, 2, 3, 1).add(util.select().fromTo(1, 1, 0, 2, 1, 0));
+        Selection basins = util.select().fromTo(5, 1, 4, 6, 1, 5);
+        Selection sprays = util.select().fromTo(5, 4, 4, 6, 4, 5);
+        Selection warmLeg = util.select().fromTo(4, 1, 1, 4, 2, 1).add(util.select().fromTo(5, 1, 1, 5, 4, 1))
+                .add(util.select().fromTo(5, 4, 2, 5, 4, 3));
+        Selection coldLeg = util.select().fromTo(4, 1, 4, 4, 2, 4).add(util.select().fromTo(0, 1, 4, 3, 1, 4))
+                .add(util.select().fromTo(0, 1, 1, 0, 1, 3));
+        Vec3 steamTop = util.vector().topOf(util.grid().at(2, 3, 1));
+
+        scene.idle(10);
+        scene.world().showSection(condenser, Direction.DOWN);
+        scene.idle(10);
+        scene.world().showSection(turbineSide, Direction.DOWN);
+        scene.world().setKineticSpeed(util.select().fromTo(1, 1, 0, 2, 1, 0), 64);
+        scene.idle(10);
+        PonderFx.steam(scene, steamTop.add(0, 0.3, 0), new Vec3(0, -0.04, 0), 0.4F, 1200);
+        PonderFx.pipeFlow(scene, PonderFx.FEED, 0.4F, 1200, util.vector().centerOf(util.grid().at(2, 1, 1)),
+                util.vector().centerOf(util.grid().at(2, 1, 0)));
+        PonderFx.line(scene, "The steam pipe on top and the hotwell pump below belong to the turbine's water")
+                .key().outline(turbineSide).color(PonderPalette.WHITE).at(steamTop).show();
+
+        scene.world().showSection(basins, Direction.DOWN);
+        scene.idle(15);
+        PonderFx.line(scene, "The cooling water is a second, separate loop between the waterboxes and a Cooling "
+                        + "Tower. Never connect the two")
+                .key().color(PonderPalette.RED).at(util.vector().topOf(util.grid().at(5, 1, 4))).show();
+
+        scene.world().showSection(warmLeg, Direction.DOWN);
+        scene.world().showSection(sprays, Direction.DOWN);
+        scene.world().setKineticSpeed(util.select().fromTo(4, 1, 1, 4, 2, 1), 64);
+        scene.idle(10);
+        PonderFx.pipeFlow(scene, PonderFx.HOT, 0.4F, 1200, util.vector().centerOf(util.grid().at(3, 1, 1)),
+                util.vector().centerOf(util.grid().at(5, 1, 1)), util.vector().centerOf(util.grid().at(5, 4, 1)),
+                util.vector().centerOf(util.grid().at(5, 4, 4)));
+        PonderFx.line(scene, "A pump draws the warm water out of one waterbox and up to the sprays")
+                .key().color(PonderPalette.RED).at(util.vector().topOf(util.grid().at(5, 4, 2))).show();
+
+        rain(scene, util, 5, 4, 6, 5, 4, 1000);
+        scene.idle(15);
+        scene.world().modifyBlocks(basins, s -> s.setValue(CoolingTowerBasinBlock.FILLED, true), false);
+        PonderFx.line(scene, "It cools as it falls into the basins")
+                .at(util.vector().blockSurface(util.grid().at(5, 2, 4), Direction.NORTH)).show();
+
+        scene.world().showSection(coldLeg, Direction.DOWN);
+        scene.world().setKineticSpeed(util.select().fromTo(4, 1, 4, 4, 2, 4), 64);
+        scene.idle(10);
+        PonderFx.pipeFlow(scene, PonderFx.COLD, 0.4F, 900, util.vector().centerOf(util.grid().at(5, 1, 4)),
+                util.vector().centerOf(util.grid().at(0, 1, 4)), util.vector().centerOf(util.grid().at(0, 1, 1)),
+                util.vector().centerOf(util.grid().at(1, 1, 1)));
+        PonderFx.line(scene, "A second pump sends the cooled water back into the other waterbox")
+                .key().color(PonderPalette.BLUE).at(util.vector().topOf(util.grid().at(1, 1, 4))).show();
+        PonderFx.line(scene, "Both legs need a pump, since water only moves where a pump drives it. Keep the basins "
+                        + "topped up too")
+                .at(util.vector().topOf(util.grid().at(1, 1, 4))).show();
         scene.markAsFinished();
     }
 

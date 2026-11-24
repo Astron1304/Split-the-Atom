@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -253,6 +254,17 @@ public class CableTest {
             helper.assertTrue(safe.getHealth() == safe.getMaxHealth(), "insulated cable is safe: " + safe.getHealth());
             shocked.discard();
             safe.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty16x32x16", timeoutTicks = 200)
+    public static void aCableHoldsBackFlowingWater(GameTestHelper helper) {
+        BlockPos cable = new BlockPos(4, 0, 4);
+        helper.setBlock(cable, SplittheAtom.CABLE.get());
+        helper.setBlock(cable.west(), Blocks.WATER);
+        helper.runAfterDelay(60L, () -> {
+            helper.assertBlockPresent(SplittheAtom.CABLE.get(), cable);
             helper.succeed();
         });
     }

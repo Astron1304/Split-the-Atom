@@ -153,6 +153,14 @@ public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggl
         return held;
     }
 
+    void park(Contents held) {
+        steam = held.steam();
+        water = held.water();
+        coolant = held.coolant();
+        coolantKelvin = held.coolantKelvin();
+        setChanged();
+    }
+
     void adopt(Contents held) {
         steam = Math.min(held.steam(), steamCapacity());
         water = Math.min(held.water(), hotwellCapacity());
@@ -393,9 +401,10 @@ public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggl
         super.write(tag, registries, clientPacket);
         if (shape != null) {
             tag.put(KEY_SHAPE, NbtUtils.writeBlockPos(shape.min()));
-            tag.putIntArray(KEY_SIZE, new int[] { shape.sizeX(), shape.sizeY(), shape.sizeZ() });
+            tag.putIntArray(KEY_SIZE, new int[] { shape.sizeX(), shape.sizeY(), shape.sizeZ(),
+                    shape.square() == Direction.Axis.Z ? 1 : 0 });
         }
-        if (isController()) {
+        if (isController() || shape == null) {
             tag.putInt(KEY_STEAM, steam);
             tag.putInt(KEY_WATER, water);
             tag.putInt(KEY_CONDENSED, condensed);
@@ -414,8 +423,10 @@ public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggl
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         int[] size = tag.getIntArray(KEY_SIZE);
-        shape = size.length == 3 ? NbtUtils.readBlockPos(tag, KEY_SHAPE)
-                .map(min -> new CondenserStructure.Shape(min, size[0], size[1], size[2])).orElse(null) : null;
+        shape = size.length >= 3 ? NbtUtils.readBlockPos(tag, KEY_SHAPE)
+                .map(min -> new CondenserStructure.Shape(min, size[0], size[1], size[2],
+                        size.length > 3 && size[3] == 1 ? Direction.Axis.Z : Direction.Axis.X))
+                .orElse(null) : null;
         steam = Math.max(0, tag.getInt(KEY_STEAM));
         water = Math.max(0, tag.getInt(KEY_WATER));
         condensed = Math.max(0, tag.getInt(KEY_CONDENSED));

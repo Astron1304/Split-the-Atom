@@ -124,6 +124,9 @@ import net.multyfora.sta.radiation.WasteDrumItem;
 import net.multyfora.sta.reactor.ControlRodBlock;
 import net.multyfora.sta.reactor.ControlRodGuideBlock;
 import net.multyfora.sta.reactor.ReactorHeatPipeBlock;
+import net.multyfora.sta.reactor.HydrogenClouds;
+import net.multyfora.sta.reactor.corium.CoriumBlock;
+import net.multyfora.sta.reactor.corium.CoriumBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankBlock;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankItem;
@@ -134,7 +137,9 @@ import net.multyfora.sta.vat.SteelVatBlock;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
 import net.multyfora.sta.vat.SteelVatItem;
 import net.multyfora.sta.vat.SteelVatRenderer;
+import net.multyfora.sta.worldgen.DepositEnabledCondition;
 import net.multyfora.sta.worldgen.StaFeatures;
+import net.multyfora.sta.worldgen.WorldgenConfig;
 
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
@@ -199,7 +204,8 @@ public class SplittheAtom {
             "steel_casing", properties -> new BlockItem(STEEL_CASING.get(), properties));
 
     public static final DeferredBlock<SteelVatBlock> STEEL_VAT = BLOCKS.register("steel_vat",
-            () -> new SteelVatBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.COLOR_BLACK).sound(SoundType.COPPER)));
+            () -> new SteelVatBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.COLOR_BLACK)
+                    .strength(5.0F, 1200.0F).sound(SoundType.COPPER)));
 
     public static final DeferredItem<SteelVatItem> STEEL_VAT_ITEM = ITEMS.registerItem(
             "steel_vat", properties -> new SteelVatItem(STEEL_VAT.get(), properties));
@@ -234,6 +240,18 @@ public class SplittheAtom {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelRodBlockEntity>> FUEL_ROD_ENTITY =
             BLOCK_ENTITIES.register("fuel_rod", () -> BlockEntityType.Builder
                     .of(FuelRodBlockEntity::new, FUEL_ROD.get())
+                    .build(null));
+
+    public static final DeferredBlock<CoriumBlock> CORIUM = BLOCKS.register("corium",
+            () -> new CoriumBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(50.0F, 1200.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.BASALT).lightLevel(CoriumBlock::light)));
+
+    public static final DeferredItem<BlockItem> CORIUM_ITEM = ITEMS.registerItem(
+            "corium", properties -> new BlockItem(CORIUM.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoriumBlockEntity>> CORIUM_ENTITY =
+            BLOCK_ENTITIES.register("corium", () -> BlockEntityType.Builder
+                    .of(CoriumBlockEntity::new, CORIUM.get())
                     .build(null));
 
     public static final DeferredBlock<ControlRodBlock> CONTROL_ROD = BLOCKS.register("control_rod",
@@ -675,6 +693,7 @@ public class SplittheAtom {
                         output.accept(REACTOR_HEAT_PIPE_ITEM.get());
                         output.accept(REACTOR_GLASS_CASING_ITEM.get());
                         output.accept(NUCLEAR_WASTE.get());
+                        output.accept(CORIUM_ITEM.get());
                         output.accept(NUCLEAR_WASTE_DRUM_ITEM.get());
                         output.accept(REINFORCED_TANK_ITEM.get());
                         output.accept(PRESSURISER_ITEM.get());
@@ -727,6 +746,7 @@ public class SplittheAtom {
         modEventBus.addListener(this::commonSetup);
         modContainer.registerConfig(ModConfig.Type.CLIENT, StaClientConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.COMMON, RadiationConfig.SPEC, "sta-radiation.toml");
+        modContainer.registerConfig(ModConfig.Type.COMMON, WorldgenConfig.SPEC, "sta-worldgen.toml");
         if (FMLEnvironment.dist.isClient()) {
             StaVisualsPrompt.register(modContainer);
             modEventBus.addListener(SplittheAtom::onRegisterRenderers);
@@ -764,6 +784,7 @@ public class SplittheAtom {
         CREATIVE_MODE_TABS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         StaFeatures.FEATURES.register(modEventBus);
+        DepositEnabledCondition.CONDITIONS.register(modEventBus);
         StaFluids.FLUIDS.register(modEventBus);
         StaFluids.FLUID_TYPES.register(modEventBus);
         StaFluids.BLOCKS.register(modEventBus);
@@ -793,6 +814,8 @@ public class SplittheAtom {
         NeoForge.EVENT_BUS.addListener(Enrichment::onTooltip);
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelTick);
         NeoForge.EVENT_BUS.addListener(SplittheAtom::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(HydrogenClouds::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(HydrogenClouds::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(DraftSite::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(SteamBurns::onLevelUnload);
     }
@@ -843,6 +866,7 @@ public class SplittheAtom {
                 .strength(12.0F, 600.0F)
                 .sound(SoundType.NETHERITE_BLOCK)
                 .noOcclusion()
+                .forceSolidOn()
                 .pushReaction(PushReaction.BLOCK)
                 .isValidSpawn(Blocks::never)
                 .isRedstoneConductor((state, level, pos) -> false)
@@ -936,6 +960,7 @@ public class SplittheAtom {
             WaterHeat.tick(level);
             SteamBurns.tick(level);
             ReactorPlantDemo.tick(level);
+            net.multyfora.sta.reactor.ReactorScenarios.tick(level);
             BigReactorPlantDemo.tick(level);
             CoolingTowerDemo.tick(level);
             if (level.dimension() == Level.OVERWORLD) {
@@ -950,6 +975,7 @@ public class SplittheAtom {
         if (event.getLevel() instanceof ServerLevel level) {
             WaterHeat.clearPending(level);
             ReactorPlantDemo.clear(level);
+            net.multyfora.sta.reactor.ReactorScenarios.clear(level);
             BigReactorPlantDemo.clear(level);
             CoolingTowerDemo.clear(level);
             FlashlightBeams.clear(level);

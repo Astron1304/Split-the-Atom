@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.simibubi.create.content.fluids.FluidPropagator;
-import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
@@ -48,6 +47,10 @@ public final class SteamVents {
                 continue;
             }
             scanned++;
+            if (!pipeConnections(level, step.pos()).contains(step.entry().getOpposite())
+                    || PipePressure.isClosedValve(level.getBlockState(step.pos()))) {
+                continue;
+            }
             double drive = Math.max(step.drive(), outwardDriveAlong(level, step.pos(), step.entry()));
 
             for (Direction side : pipeConnections(level, step.pos())) {
@@ -143,15 +146,8 @@ public final class SteamVents {
     }
 
     private static List<Direction> pipeConnections(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        var pipe = FluidPropagator.getPipe(level, pos);
-        if (pipe == null) {
-            return List.of();
-        }
-        if (state.getBlock() instanceof FluidPipeBlock fluidPipe) {
-            state = fluidPipe.updateBlockState(state, Direction.UP, null, level, pos);
-        }
-        return FluidPropagator.getPipeConnections(state, pipe);
+        List<Direction> sides = PipePressure.connections(level, pos);
+        return sides == null ? List.of() : sides;
     }
 
     private static double outwardDriveAlong(ServerLevel level, BlockPos pos, Direction travel) {

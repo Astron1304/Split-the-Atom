@@ -89,6 +89,23 @@ public class CoolingTowerBasinBlock extends CoolingTowerBlock {
     }
 
     @Override
+    protected void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags,
+            int recursionLeft) {
+        for (Direction first : new Direction[] { Direction.NORTH, Direction.SOUTH }) {
+            for (Direction second : new Direction[] { Direction.WEST, Direction.EAST }) {
+                BlockPos diagonal = pos.relative(first).relative(second);
+                BlockState basin = level.getBlockState(diagonal);
+                if (basin.is(this)) {
+                    BlockState refreshed = withCorners(basin, level, diagonal);
+                    if (refreshed != basin) {
+                        level.setBlock(diagonal, refreshed, flags, recursionLeft);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }

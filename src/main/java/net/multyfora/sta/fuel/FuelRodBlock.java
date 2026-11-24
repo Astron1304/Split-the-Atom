@@ -2,8 +2,13 @@ package net.multyfora.sta.fuel;
 
 import com.mojang.serialization.MapCodec;
 
+import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.reactor.MeltdownTuning;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -12,6 +17,8 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -88,5 +95,21 @@ public class FuelRodBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new FuelRodBlockEntity(pos, state);
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof FuelRodBlockEntity rod
+                && rod.thermal().fuelK() > MeltdownTuning.HOT_TO_MINE_K) {
+            return 0.0F;
+        }
+        return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, SplittheAtom.FUEL_ROD_ENTITY.get(),
+                (tickLevel, pos, tickState, rod) -> rod.tickLoose((ServerLevel) tickLevel));
     }
 }

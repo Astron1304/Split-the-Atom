@@ -6,7 +6,7 @@
       "item": "sta:steel_casing"
     },
     {
-      "item": "minecraft:glass"
+      "tag": "c:glass_blocks/colorless"
     }
   ],
   "result": {

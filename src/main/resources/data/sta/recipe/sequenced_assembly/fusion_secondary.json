@@ -11,6 +11,24 @@
   ],
   "sequence": [
     {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 500,
+          "fluid": "sta:uranium_solution"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
       "type": "create:deploying",
       "ingredients": [
         {
@@ -31,24 +49,6 @@
       "ingredients": [
         {
           "item": "sta:unfinished_warhead_part"
-        }
-      ],
-      "results": [
-        {
-          "id": "sta:unfinished_warhead_part"
-        }
-      ]
-    },
-    {
-      "type": "create:filling",
-      "ingredients": [
-        {
-          "item": "sta:unfinished_warhead_part"
-        },
-        {
-          "type": "neoforge:single",
-          "amount": 500,
-          "fluid": "sta:uranium_solution"
         }
       ],
       "results": [

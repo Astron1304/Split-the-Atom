@@ -56,6 +56,11 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
     }
 
     @Override
+    public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
+        return originalState;
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PORT, FACING);
     }
@@ -91,6 +96,9 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !level.isClientSide) {
+            if (level.getBlockEntity(pos) instanceof SteelVatBlockEntity vat) {
+                vat.broken();
+            }
             for (Direction direction : Direction.values()) {
                 BlockPos neighbour = pos.relative(direction);
                 if (SteelVatStructure.isVat(level, neighbour)) {

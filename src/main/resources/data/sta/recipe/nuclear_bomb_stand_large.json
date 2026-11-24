@@ -3,7 +3,7 @@
   "category": "building",
   "key": {
     "S": {
-      "item": "create:brass_sheet"
+      "tag": "c:plates/brass"
     },
     "B": {
       "item": "sta:nuclear_bomb_stand_medium"

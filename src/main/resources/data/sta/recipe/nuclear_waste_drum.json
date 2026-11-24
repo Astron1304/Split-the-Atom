@@ -11,7 +11,7 @@
       "item": "create:sturdy_sheet"
     },
     "I": {
-      "item": "sta:steel_sheet"
+      "tag": "c:plates/steel"
     }
   },
   "result": {

@@ -58,7 +58,8 @@ public class SirenPoleBlock extends HorizontalDirectionalBlock {
         BlockGetter level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState below = level.getBlockState(pos.below());
-        Direction facing = below.getBlock() instanceof SirenPoleBlock ? below.getValue(FACING)
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        Direction facing = below.getBlock() instanceof SirenPoleBlock && !sneaking ? below.getValue(FACING)
                 : context.getHorizontalDirection().getOpposite();
         return part(defaultBlockState().setValue(FACING, facing), level, pos);
     }

@@ -11,6 +11,7 @@ import net.multyfora.sta.nuke.NukeCommands;
 import net.multyfora.sta.pipe.PipeCommands;
 import net.multyfora.sta.ponder.PonderExport;
 import net.multyfora.sta.radiation.RadiationCommands;
+import net.multyfora.sta.reactor.ReactorCommands;
 import net.multyfora.sta.tank.TankCommands;
 import net.multyfora.sta.tower.CoolingTowerDemo;
 import net.multyfora.sta.tower.SteamEmitterCommands;
@@ -68,6 +69,7 @@ public final class StaCommands {
                 .then(UraniumFactoryCommands.factoryNode())
                 .then(CherenkovCommands.cherenkovNode())
                 .then(VatCommands.vatNode())
+                .then(ReactorCommands.reactorNode())
                 .then(FuelRodCommands.fuelRodNode())
                 .then(NukeCommands.nukeNode())
                 .then(RadiationCommands.radiationNode())

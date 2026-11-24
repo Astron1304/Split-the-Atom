@@ -14,7 +14,7 @@
   ],
   "key": {
     "I": {
-      "item": "sta:steel_sheet"
+      "tag": "c:plates/steel"
     },
     "C": {
       "item": "sta:cable"

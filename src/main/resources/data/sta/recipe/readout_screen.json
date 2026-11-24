@@ -7,10 +7,10 @@
   ],
   "key": {
     "S": {
-      "item": "create:iron_sheet"
+      "tag": "c:plates/iron"
     },
     "G": {
-      "item": "minecraft:glass_pane"
+      "tag": "c:glass_panes/colorless"
     },
     "T": {
       "item": "create:electron_tube"

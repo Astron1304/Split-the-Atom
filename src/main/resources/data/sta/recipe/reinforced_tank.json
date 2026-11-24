@@ -8,7 +8,7 @@
   ],
   "key": {
     "S": {
-      "item": "sta:steel_sheet"
+      "tag": "c:plates/steel"
     },
     "T": {
       "item": "create:fluid_tank"

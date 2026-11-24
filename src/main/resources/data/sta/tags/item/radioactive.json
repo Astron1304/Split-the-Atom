@@ -1,0 +1,27 @@
+{
+  "values": [
+    "#c:raw_materials/uranium",
+    "#c:ores/uranium",
+    "#sta:crushed_uranium",
+    {
+      "id": "#c:ingots/uranium",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/uranium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/uranium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/uranium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_uranium",
+      "required": false
+    }
+  ]
+}

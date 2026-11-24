@@ -97,7 +97,7 @@ public class BlockLootTest {
     public static void everyItemAPlayerMakesHasARecipe(GameTestHelper helper) {
         Set<String> notCrafted = Set.of("uranium_ore", "deepslate_uranium_ore", "fluorite_ore", "zirconium_ore",
                 "pegmatite", "heavy_mineral_grit", "uraninite_traces",
-                "raw_uranium", "raw_fluorite", "raw_zirconium", "uranium_hexafluoride", "nuclear_waste", "unfinished_warhead_part", "music_disc_geiger");
+                "raw_uranium", "raw_fluorite", "raw_zirconium", "uranium_hexafluoride", "nuclear_waste", "unfinished_warhead_part", "music_disc_geiger", "corium");
         var access = helper.getLevel().registryAccess();
         Set<Item> made = new HashSet<>();
         for (var holder : helper.getLevel().getRecipeManager().getRecipes()) {
