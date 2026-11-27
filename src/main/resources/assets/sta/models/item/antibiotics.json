@@ -11,25 +11,5 @@
     "fixed": {
       "parent": "sta:item/antibiotics_icon"
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "sta:use": 0.3
-      },
-      "model": "sta:item/antibiotics_open"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.4
-      },
-      "model": "sta:item/antibiotics_pill"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.86
-      },
-      "model": "sta:item/antibiotics_taken"
-    }
-  ]
+  }
 }

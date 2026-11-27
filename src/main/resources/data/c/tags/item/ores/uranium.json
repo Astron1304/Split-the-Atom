@@ -1,6 +1,7 @@
 {
   "values": [
     "sta:uranium_ore",
+    "sta:uranium_bearing_pegmatite",
     "sta:deepslate_uranium_ore"
   ]
 }

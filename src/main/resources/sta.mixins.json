@@ -14,13 +14,18 @@
     "CrushingWheelControllerMixin",
     "ContraptionMixin",
     "ContraptionColliderMixin",
-    "KineticNetworkMixin"
+    "KineticNetworkMixin",
+    "BlockStateSignalMixin",
+    "ArmBlockEntityMixin",
+    "BracketBlockMixin",
+    "BlazeBurnerBlockEntityMixin"
   ],
   "client": [
     "ParticleRiseMixin",
     "FluidStackParticleMixin",
     "FluidParticleDataAccessor",
     "FluidFXMixin",
-    "GuiGraphicsMixin"
+    "GuiGraphicsMixin",
+    "ModListScreenMixin"
   ]
 }

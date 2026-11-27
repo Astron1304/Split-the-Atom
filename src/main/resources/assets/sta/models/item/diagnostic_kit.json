@@ -1,6 +1,15 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "sta:item/diagnostic_kit"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "sta:item/3d/diagnostic_kit_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "sta:item/diagnostic_kit_icon"
+    },
+    "fixed": {
+      "parent": "sta:item/diagnostic_kit_icon"
+    }
   }
 }

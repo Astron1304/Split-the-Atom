@@ -113,7 +113,7 @@ public final class StaPonderScenes {
 
         scenes.forComponents(RadiationRegistry.GEIGER_COUNTER.get(), RadiationRegistry.DOSIMETER.get(),
                         SplittheAtom.URANIUM_ORE_ITEM.get(), SplittheAtom.DEEPSLATE_URANIUM_ORE_ITEM.get(),
-                        SplittheAtom.RAW_URANIUM_ITEM.get())
+                        SplittheAtom.URANIUM_BEARING_PEGMATITE_ITEM.get(), SplittheAtom.RAW_URANIUM_ITEM.get())
                 .addStoryBoard("radiation/meters", PonderShift.of("radiation/meters", RadiationScenes::meters), StaPonderTags.RADIATION)
                 .addStoryBoard("radiation/shielding", PonderShift.of("radiation/shielding", RadiationScenes::shielding), StaPonderTags.RADIATION);
         scenes.forComponents(SplittheAtom.FUEL_ROD_ITEM.get(), SplittheAtom.STEEL_VAT.get())

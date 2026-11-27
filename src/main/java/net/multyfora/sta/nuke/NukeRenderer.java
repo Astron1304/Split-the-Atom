@@ -586,10 +586,6 @@ public final class NukeRenderer {
         fire.apply(shader);
         shader.safeGetUniform("AirScatter").set(tier.toon() ? TOON_AIR_SCATTER : 0.00025F);
 
-        double gradeReach = 1.0D / (1.0D + Math.pow(rel.length() / (420.0D * s), 2.0D));
-        shader.safeGetUniform("Grade").set(tier.toon() ? 0.0F
-                : (float) (smoothstep(0.1D, 3.0D, fire.luminance()) * gradeReach));
-
         double shock = NukeScale.shockRadius(blast.power, age);
         double lens = 0.9D / (1.0D + Math.pow(shock / (30.0D * s), 1.6D)) * smoothstep(0.0D, 0.04D, age);
         shader.safeGetUniform("ShockRadius").set((float) shock);
@@ -638,21 +634,21 @@ public final class NukeRenderer {
         Vector3f look = camera.getLookVector();
         double facing = (look.x() * rel.x + look.y() * rel.y + look.z() * rel.z) / distance;
         double view = 0.3D + 0.7D * smoothstep(-0.4D, 0.85D, facing);
-        double reach = 1.0D / (1.0D + Math.pow(distance / (220.0D * blast.scale), 1.3D));
+        double reach = 1.0D / (1.0D + Math.pow(distance / (320.0D * blast.scale), 1.3D));
         double flash = NukeClient.flash(age) * view * reach;
         blast.flashSeen = (float) Math.max(blast.flashSeen, flash);
         float early = (float) smoothstep(0.03D, 0.12D, age);
-        double spike = Math.exp(-Math.max(age, 0.0D) / 0.07D) * view * reach;
+        double spike = Math.exp(-Math.max(age, 0.0D) / 0.22D) * view * reach;
         shader.safeGetUniform("FlashColour").set(Mth.lerp(early, 0.82F, 1.0F), Mth.lerp(early, 0.86F, 0.94F),
                 Mth.lerp(early, 1.0F, 0.84F));
         if (toon) {
-            shader.safeGetUniform("Flash").set((float) (flash * 2.4D));
+            shader.safeGetUniform("Flash").set((float) (flash * 3.4D));
             double adapt = blast.flashSeen * smoothstep(0.0D, 0.25D, age) * Math.exp(-Math.max(age - 0.4D, 0.0D) / 3.2D);
             shader.safeGetUniform("Exposure").set((float) (1.0D / (1.0D + 1.4D * adapt)));
             blast.adapt = 0.0D;
             blast.adaptNanos = 0L;
         } else {
-            shader.safeGetUniform("Flash").set((float) (flash * 0.12D + spike * 1.6D));
+            shader.safeGetUniform("Flash").set((float) (flash * 0.5D + spike * 3.2D));
             adapt(shader, blast, view, fire, fireRadius, fireLuminance);
         }
         afterimage(shader, blast, age, burstScreen, fireballRadius, distance);

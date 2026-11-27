@@ -8,7 +8,6 @@
   "processing_time": 150,
   "results": [
     {
-      "chance": 0.25,
       "id": "sta:crushed_uranium_ore"
     }
   ]

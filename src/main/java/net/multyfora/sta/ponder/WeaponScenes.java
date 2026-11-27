@@ -63,8 +63,8 @@ final class WeaponScenes {
         scene.world().modifyBlock(bomb, s -> s.setValue(NuclearBombBlock.ARMED, true), false);
         DustParticleOptions red = new DustParticleOptions(new Vector3f(1.0F, 0.1F, 0.1F), 1.2F);
         int[] gaps = { 20, 20, 20, 20, 16, 14, 12, 10, 10, 8, 8, 6, 6, 5, 5, 4, 4, 4, 4, 4 };
-        int fuse = PonderFx.line(scene, "Any redstone signal reaching the bomb arms it and lights its fuse: 10, 15 or "
-                        + "20 seconds depending on its size")
+        int fuse = PonderFx.line(scene, "A bomb has no fuse of its own. Fit a Timed Fuse and a redstone signal lights "
+                        + "it; hold right-click on its gauge to set 1 to 60 seconds")
                 .key().color(PonderPalette.RED).at(side).showNoWait();
         int spent = 0;
         for (int i = 0; i < 10; i++) {

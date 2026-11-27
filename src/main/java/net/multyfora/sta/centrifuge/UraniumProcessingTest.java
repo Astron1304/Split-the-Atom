@@ -4,13 +4,18 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
+import com.simibubi.create.content.kinetics.crusher.CrushingRecipe;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.recipe.RecipeApplier;
 
 import java.lang.reflect.Method;
@@ -25,16 +30,21 @@ import net.multyfora.sta.fuel.FuelRodBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -179,6 +189,72 @@ public class UraniumProcessingTest {
         helper.succeedWhen(() -> helper.assertTrue(
                 !centrifuge.getStackInSlot(BasicCentrifugeBlockEntity.PRODUCT).isEmpty(),
                 "an east-facing centrifuge should still spin up and produce"));
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void rawUraniumAlwaysCrushes(GameTestHelper helper) {
+        Recipe<?> crushing = recipe(helper, "crushing/raw_uranium");
+        helper.assertTrue(crushing instanceof CrushingRecipe, "the raw uranium crushing recipe should load");
+        List<ProcessingOutput> results = ((CrushingRecipe) crushing).getRollableResults();
+        helper.assertTrue(results.size() == 1 && results.get(0).getStack().is(SplittheAtom.CRUSHED_URANIUM_ORE.get())
+                && results.get(0).getChance() == 1.0F, "raw uranium should always crush into ore");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty12x32x12", timeoutTicks = 600)
+    public static void mechanicalArmsFeedAndEmptyTheCentrifuge(GameTestHelper helper) {
+        BlockPos centrifuge = new BlockPos(6, 2, 6);
+        poweredAt(helper, centrifuge.below(), 256);
+        helper.setBlock(centrifuge, SplittheAtom.BASIC_CENTRIFUGE.get().defaultBlockState());
+
+        BlockPos yellowcake = new BlockPos(3, 2, 6);
+        BlockPos fluoride = new BlockPos(3, 2, 4);
+        BlockPos output = new BlockPos(9, 2, 4);
+        for (BlockPos depot : List.of(yellowcake, fluoride, output)) {
+            helper.setBlock(depot, AllBlocks.DEPOT.getDefaultState());
+        }
+        insert(depot(helper, yellowcake), new ItemStack(SplittheAtom.YELLOWCAKE.get()));
+        insert(depot(helper, fluoride), new ItemStack(SplittheAtom.FLUORIDE.get()));
+
+        arm(helper, new BlockPos(4, 2, 5), List.of(yellowcake, fluoride), List.of(centrifuge));
+        arm(helper, new BlockPos(8, 2, 5), List.of(centrifuge), List.of(output));
+
+        helper.succeedWhen(() -> {
+            ItemStack taken = depot(helper, output).getStackInSlot(0);
+            helper.assertTrue(taken.is(SplittheAtom.URANIUM_HEXAFLUORIDE.get())
+                    || taken.is(SplittheAtom.NUCLEAR_WASTE.get()),
+                    "the second arm should have pulled centrifuge output onto the depot, reading " + taken
+                            + "; centrifuge " + contents(handler(helper, centrifuge)) + "; depots "
+                            + contents(depot(helper, yellowcake)) + contents(depot(helper, fluoride))
+                            + "; arm " + helper.getBlockEntity(new BlockPos(4, 2, 5))
+                            .saveWithoutMetadata(helper.getLevel().registryAccess()));
+        });
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 100)
+    public static void yellowcakeSuperheatsABlazeBurnerUntilItBurnsOut(GameTestHelper helper) {
+        helper.setBlock(MOTOR, AllBlocks.BLAZE_BURNER.getDefaultState()
+                .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
+        BlockPos burner = helper.absolutePos(MOTOR);
+        ItemStack yellowcake = new ItemStack(SplittheAtom.YELLOWCAKE.get());
+        BlazeBurnerBlock.tryInsert(helper.getLevel().getBlockState(burner), helper.getLevel(), burner,
+                yellowcake, false, false, false);
+        BlockEntity entity = helper.getBlockEntity(MOTOR);
+        CompoundTag tag = entity.saveWithoutMetadata(helper.getLevel().registryAccess());
+        helper.assertTrue(yellowcake.isEmpty(), "the burner should eat the yellowcake, burner reads " + tag);
+        helper.assertTrue(BlazeBurnerBlock.getHeatLevelOf(helper.getLevel().getBlockState(burner))
+                == BlazeBurnerBlock.HeatLevel.SEETHING, "yellowcake should superheat the burner, reading "
+                + helper.getLevel().getBlockState(burner));
+        helper.assertTrue(tag.getInt("burnTimeRemaining") >= 11990,
+                "one yellowcake should last ten minutes, reading " + tag.getInt("burnTimeRemaining"));
+        tag.putInt("burnTimeRemaining", 5);
+        entity.loadWithComponents(tag, helper.getLevel().registryAccess());
+
+        helper.succeedWhen(() -> {
+            helper.assertBlockNotPresent(AllBlocks.BLAZE_BURNER.get(), MOTOR);
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new AABB(burner).inflate(2.0D)).isEmpty(), "a burnt-out burner should not drop anything");
+        });
     }
 
     @GameTest(template = "empty3x3x4")
@@ -331,6 +407,54 @@ public class UraniumProcessingTest {
         helper.setBlock(CENTRIFUGE, SplittheAtom.BASIC_CENTRIFUGE.get().defaultBlockState());
         setSpeed(helper, MOTOR, rpm);
         return handler(helper, CENTRIFUGE);
+    }
+
+    private static String contents(IItemHandler handler) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            stacks.add(handler.getStackInSlot(slot));
+        }
+        return stacks.toString();
+    }
+
+    private static void poweredAt(GameTestHelper helper, BlockPos motor, int rpm) {
+        helper.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(CreativeMotorBlock.FACING, Direction.UP));
+        setSpeed(helper, motor, rpm);
+    }
+
+    private static IItemHandler depot(GameTestHelper helper, BlockPos relative) {
+        return helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(relative), Direction.UP);
+    }
+
+    private static void arm(GameTestHelper helper, BlockPos relative, List<BlockPos> takeFrom, List<BlockPos> depositTo) {
+        helper.setBlock(relative.east(), AllBlocks.COGWHEEL.getDefaultState()
+                .setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Y));
+        poweredAt(helper, relative.east().below(), 64);
+        helper.setBlock(relative, AllBlocks.MECHANICAL_ARM.getDefaultState());
+        ArmBlockEntity arm = (ArmBlockEntity) helper.getBlockEntity(relative);
+        BlockPos anchor = helper.absolutePos(relative);
+        ListTag points = new ListTag();
+        for (BlockPos target : takeFrom) {
+            points.add(armPoint(helper, target, true).serialize(anchor));
+        }
+        for (BlockPos target : depositTo) {
+            points.add(armPoint(helper, target, false).serialize(anchor));
+        }
+        CompoundTag tag = arm.saveWithoutMetadata(helper.getLevel().registryAccess());
+        tag.put("InteractionPoints", points);
+        arm.loadWithComponents(tag, helper.getLevel().registryAccess());
+    }
+
+    private static ArmInteractionPoint armPoint(GameTestHelper helper, BlockPos relative, boolean take) {
+        BlockPos pos = helper.absolutePos(relative);
+        ArmInteractionPoint point = ArmInteractionPoint.create(helper.getLevel(), pos, helper.getLevel().getBlockState(pos));
+        helper.assertTrue(point != null, "a mechanical arm should be able to target "
+                + BuiltInRegistries.BLOCK.getKey(helper.getLevel().getBlockState(pos).getBlock()));
+        if (take) {
+            point.cycleMode();
+        }
+        return point;
     }
 
     private static void setSpeed(GameTestHelper helper, BlockPos motor, int rpm) {

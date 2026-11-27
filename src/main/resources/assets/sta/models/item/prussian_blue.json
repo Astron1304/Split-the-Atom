@@ -11,25 +11,5 @@
     "fixed": {
       "parent": "sta:item/prussian_blue_icon"
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "sta:use": 0.3
-      },
-      "model": "sta:item/prussian_blue_open"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.4
-      },
-      "model": "sta:item/prussian_blue_pill"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.86
-      },
-      "model": "sta:item/prussian_blue_taken"
-    }
-  ]
+  }
 }

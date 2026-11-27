@@ -330,4 +330,42 @@ public class GeneratorTest {
             helper.succeed();
         });
     }
+
+    @GameTest(template = PLOT, timeoutTicks = 700)
+    public static void aSteadyFeedTurnsASteadyShaft(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        fill(helper, pos, 1, 1);
+        BlockPos shaft = pos.offset(1, 0, 0);
+        helper.setBlock(shaft, AllBlocks.SHAFT.getDefaultState().setValue(ShaftBlock.AXIS, axisOfLength(helper)));
+        helper.runAfterDelay(1, () -> at(helper, pos).setSetting(GeneratorTuning.DEFAULT_MOTOR_RPM));
+        int[] changes = new int[1];
+        float[] last = {-1.0F, Float.MAX_VALUE, 0.0F};
+        helper.onEachTick(() -> {
+            IEnergyStorage storage = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,
+                    helper.absolutePos(pos), Direction.UP);
+            if (storage != null) {
+                storage.receiveEnergy(250, false);
+            }
+            KineticBlockEntity link = (KineticBlockEntity) helper.getBlockEntity(shaft);
+            if (helper.getTick() >= 400 && link.hasNetwork()) {
+                float capacity = link.getOrCreateNetwork().calculateCapacity();
+                if (last[0] >= 0.0F && capacity != last[0]) {
+                    changes[0]++;
+                }
+                last[0] = capacity;
+                last[1] = Math.min(last[1], capacity);
+                last[2] = Math.max(last[2], capacity);
+            }
+        });
+        helper.runAfterDelay(650, () -> {
+            GeneratorBlockEntity driver = at(helper, pos);
+            helper.assertTrue(driver.isMotor(), "it runs as a motor");
+            double expected = 250.0D * driver.size().efficiency() / GeneratorTuning.FE_PER_SU;
+            helper.assertTrue(changes[0] == 0, "the offered stress changed " + changes[0] + " times between "
+                    + last[1] + " and " + last[2] + " SU");
+            helper.assertTrue(Math.abs(last[0] - expected) < driver.ratedSU() * 0.02D,
+                    "it offers " + last[0] + " SU for " + expected + " SU worth of FE");
+            helper.succeed();
+        });
+    }
 }

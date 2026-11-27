@@ -24,6 +24,8 @@ public final class StaAdvancements {
     public static final String BLUE_PILL = "radiation/blue_pill";
     public static final String SICK = "radiation/mr_stark";
     public static final String RECOVERED = "radiation/life_finds_a_way";
+    public static final String BLAZE_FED = "fuel/feed_me_seymour";
+    public static final String CAKE_SHOT = "radiation/let_them_eat_cake";
 
     private static final String CRITERION = "trigger";
 

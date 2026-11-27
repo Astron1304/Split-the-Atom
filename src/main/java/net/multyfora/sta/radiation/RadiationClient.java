@@ -6,6 +6,9 @@ import net.multyfora.sta.radiation.client.DosimeterHud;
 import net.multyfora.sta.radiation.client.FalloutAmbience;
 import net.multyfora.sta.radiation.client.GeigerClient;
 import net.multyfora.sta.radiation.client.HazmatArmorModel;
+import net.multyfora.sta.radiation.client.MedicalClips;
+import net.multyfora.sta.radiation.client.MedicalHands;
+import net.multyfora.sta.radiation.client.MedicalProps;
 import net.multyfora.sta.radiation.client.RadiationHud;
 import net.multyfora.sta.radiation.client.RadiationTrail;
 import net.multyfora.sta.radiation.client.SicknessEffects;
@@ -17,7 +20,6 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.bus.api.IEventBus;
@@ -37,6 +39,8 @@ public final class RadiationClient {
         modEventBus.addListener(RadiationClient::onClientSetup);
         modEventBus.addListener(RadiationClient::onRegisterGuiLayers);
         modEventBus.addListener(UseAnimations::register);
+        modEventBus.addListener(MedicalClips::register);
+        MedicalProps.init();
         modEventBus.addListener(HazmatArmorModel::onRegisterLayers);
         modEventBus.addListener(HazmatArmorModel::onAddLayers);
         NeoForge.EVENT_BUS.addListener(RadiationClient::onClientTick);
@@ -44,6 +48,8 @@ public final class RadiationClient {
         NeoForge.EVENT_BUS.addListener(SicknessEffects::onComputeFov);
         NeoForge.EVENT_BUS.addListener(RadiationClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(RadiationTrail::onScreenRender);
+        NeoForge.EVENT_BUS.addListener(MedicalHands::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(MedicalHands::onCameraAngles);
     }
 
     public static void onClientSetup(FMLClientSetupEvent event) {
@@ -55,12 +61,6 @@ public final class RadiationClient {
             ItemProperties.register(SplittheAtom.NUCLEAR_WASTE_DRUM_ITEM.get(),
                     ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "filled"),
                     (stack, level, entity, seed) -> WasteDrumItem.contents(stack) > 0 ? 1.0F : 0.0F);
-            for (Item treatment : new Item[] { RadiationRegistry.POTASSIUM_IODIDE.get(),
-                    RadiationRegistry.PRUSSIAN_BLUE.get(), RadiationRegistry.ANTIEMETIC.get(),
-                    RadiationRegistry.ANTIBIOTICS.get(), RadiationRegistry.MARROW_STIMULANT.get() }) {
-                ItemProperties.register(treatment, ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "use"),
-                        (stack, level, entity, seed) -> UseAnimations.useProgress(entity, stack));
-            }
         });
     }
 

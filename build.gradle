@@ -57,6 +57,10 @@ base {
     archivesName = mod_id
 }
 
+tasks.named('jar', Jar) {
+    from('LICENSE')
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {

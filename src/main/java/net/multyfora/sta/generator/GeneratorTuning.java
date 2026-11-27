@@ -19,9 +19,14 @@ public final class GeneratorTuning {
     public static final int DEFAULT_MOTOR_RPM = 64;
     public static final int MAX_MOTOR_RPM = 256;
     public static final double MOTOR_IDLE_FRACTION = 0.02D;
-    public static final double MOTOR_FILL_LOW = 0.2D;
-    public static final double MOTOR_FILL_HIGH = 0.8D;
-    public static final int MOTOR_STEPS = 50;
+    public static final double MOTOR_FILL_TARGET = 0.5D;
+    public static final double MOTOR_FILL_GAIN = 1.0D;
+    public static final double MOTOR_INCOME_RATE = 1.0D / 40.0D;
+    public static final double MOTOR_FILL_RATE = 1.0D / 20.0D;
+    public static final double MOTOR_SHARE_RATE = 1.0D / 40.0D;
+    public static final double MOTOR_DEADBAND = 0.02D;
+    public static final double MOTOR_JUMP = 0.15D;
+    public static final int MOTOR_HOLD_TICKS = 40;
     public static final double MOTOR_START_FILL = 0.05D;
     public static final int MOTOR_RESTART_DELAY = 40;
 

@@ -172,16 +172,12 @@
       "sta:dosimeter/alarm"
     ]
   },
-  "item.medical.inject": {
-    "subtitle": "subtitles.sta.item.medical.inject",
-    "sounds": [
-      "sta:medical/inject"
-    ]
-  },
   "item.medical.pills": {
     "subtitle": "subtitles.sta.item.medical.pills",
     "sounds": [
-      "sta:medical/pills"
+      "sta:medical/pills1",
+      "sta:medical/pills2",
+      "sta:medical/pills3"
     ]
   },
   "item.hazmat.equip": {
@@ -224,7 +220,9 @@
   "item.medical.scrub": {
     "subtitle": "subtitles.sta.item.medical.scrub",
     "sounds": [
-      "sta:medical/scrub"
+      "sta:medical/scrub1",
+      "sta:medical/scrub2",
+      "sta:medical/scrub3"
     ]
   },
   "item.medical.swallow": {
@@ -289,6 +287,77 @@
         "name": "sta:music_disc/geiger",
         "stream": true
       }
+    ]
+  },
+  "item.medical.cap_twist": {
+    "subtitle": "subtitles.sta.item.medical.cap_twist",
+    "sounds": [
+      "sta:medical/cap_twist1",
+      "sta:medical/cap_twist2",
+      "sta:medical/cap_twist3"
+    ]
+  },
+  "item.medical.cap_off": {
+    "subtitle": "subtitles.sta.item.medical.cap_off",
+    "sounds": [
+      "sta:medical/cap_off1",
+      "sta:medical/cap_off2"
+    ]
+  },
+  "item.medical.cap_on": {
+    "subtitle": "subtitles.sta.item.medical.cap_on",
+    "sounds": [
+      "sta:medical/cap_on1",
+      "sta:medical/cap_on2"
+    ]
+  },
+  "item.medical.pill_drop": {
+    "subtitle": "subtitles.sta.item.medical.pill_drop",
+    "sounds": [
+      "sta:medical/pill_drop1",
+      "sta:medical/pill_drop2"
+    ]
+  },
+  "item.medical.foil": {
+    "subtitle": "subtitles.sta.item.medical.foil",
+    "sounds": [
+      "sta:medical/foil1",
+      "sta:medical/foil2",
+      "sta:medical/foil3"
+    ]
+  },
+  "item.medical.syringe_cap": {
+    "subtitle": "subtitles.sta.item.medical.syringe_cap",
+    "sounds": [
+      "sta:medical/syringe_cap1",
+      "sta:medical/syringe_cap2"
+    ]
+  },
+  "item.medical.flick": {
+    "subtitle": "subtitles.sta.item.medical.flick",
+    "sounds": [
+      "sta:medical/flick1",
+      "sta:medical/flick2"
+    ]
+  },
+  "item.medical.guard": {
+    "subtitle": "subtitles.sta.item.medical.guard",
+    "sounds": [
+      "sta:medical/guard1",
+      "sta:medical/guard2"
+    ]
+  },
+  "item.medical.lancet": {
+    "subtitle": "subtitles.sta.item.medical.lancet",
+    "sounds": [
+      "sta:medical/lancet1",
+      "sta:medical/lancet2"
+    ]
+  },
+  "item.medical.beep": {
+    "subtitle": "subtitles.sta.item.medical.beep",
+    "sounds": [
+      "sta:medical/beep"
     ]
   }
 }

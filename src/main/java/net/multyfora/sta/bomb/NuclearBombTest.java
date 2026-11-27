@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import net.multyfora.sta.nuke.Emp;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 
 @GameTestHolder(SplittheAtom.MODID)
@@ -43,6 +46,10 @@ public class NuclearBombTest {
 
     private static NuclearBombBlockEntity entity(GameTestHelper helper, BlockPos relative) {
         return (NuclearBombBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(relative));
+    }
+
+    static java.util.Optional<NukeEffects.Burst> burstNear(Vec3 expected, double tolerance) {
+        return NukeEffects.recentBursts().stream().filter(b -> b.pos().distanceTo(expected) <= tolerance).findFirst();
     }
 
     private static long parts(GameTestHelper helper, NuclearBombTier tier, Direction facing, BlockPos master) {
@@ -66,6 +73,46 @@ public class NuclearBombTest {
                 }
             }
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void casingsAndDyesRedressTheBomb(GameTestHelper helper) {
+        Direction facing = Direction.NORTH;
+        NuclearBombTier tier = NuclearBombTier.MEDIUM;
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_MEDIUM.get(), facing));
+        BlockPos master = helper.absolutePos(MASTER);
+        BlockPos cell = tier.world(master, -2, 0, -1, facing);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        NuclearBombBlockEntity bomb = entity(helper, MASTER);
+        helper.assertTrue(bomb.casing() == BombCasing.ANDESITE && bomb.dye() == null, "a new bomb is plain andesite");
+
+        ItemStack brass = new ItemStack(BombCasing.BRASS.item(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, brass);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(cell), Direction.NORTH, cell, false);
+        CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, cell, hit);
+        helper.assertTrue(bomb.casing() == BombCasing.BRASS, "brass casing should take, got " + bomb.casing());
+        helper.assertTrue(brass.getCount() == 1, "one casing should be used");
+        CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, cell, hit);
+        helper.assertTrue(brass.getCount() == 1, "the same casing again should do nothing");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLACK_DYE));
+        CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, cell, hit);
+        helper.assertTrue(bomb.dye() == DyeColor.BLACK, "black dye should mark the bomb");
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "the dye should be used");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WET_SPONGE));
+        CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, cell, hit);
+        helper.assertTrue(bomb.dye() == null, "a wet sponge should wash the markings off");
+
+        ItemStack steel = new ItemStack(BombCasing.STEEL.item());
+        player.setItemInHand(InteractionHand.MAIN_HAND, steel);
+        CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, cell, hit);
+        helper.assertTrue(bomb.casing() == BombCasing.STEEL, "steel casing should replace brass");
+        helper.assertTrue(player.getInventory().countItem(BombCasing.BRASS.item()) == 1, "the brass should come back");
+
+        helper.getLevel().destroyBlock(master, false);
+        helper.assertItemEntityPresent(BombCasing.STEEL.item(), MASTER, 3.0D);
         helper.succeed();
     }
 
@@ -122,12 +169,175 @@ public class NuclearBombTest {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void aBombWithoutAFuseIgnoresRedstone(GameTestHelper helper) {
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), Direction.NORTH));
+        helper.setBlock(MASTER.above(), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(!entity(helper, MASTER).armed(), "a bomb with no fuse has nothing to light");
+            helper.assertBlockPresent(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), MASTER);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aPartCellOnlyClaimsItsOwnBlock(GameTestHelper helper) {
+        for (NuclearBombTier tier : List.of(NuclearBombTier.MEDIUM, NuclearBombTier.LARGE)) {
+            for (int[] c : tier.cells()) {
+                var box = tier.collisionFrom(Direction.EAST, tier.cellIndex(c[0], c[1], c[2]));
+                if (!box.isEmpty()) {
+                    var bounds = box.bounds();
+                    helper.assertTrue(bounds.minX >= 0.0D && bounds.minY >= 0.0D && bounds.minZ >= 0.0D
+                            && bounds.maxX <= 1.0D && bounds.maxY <= 1.0D && bounds.maxZ <= 1.0D,
+                            tier + " cell " + c[0] + "," + c[1] + "," + c[2] + " reaches outside its block");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aFuseDropsWithTheBomb(GameTestHelper helper) {
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), Direction.NORTH));
+        entity(helper, MASTER).fit(BombFuse.ALTITUDE);
+        helper.getLevel().destroyBlock(helper.absolutePos(MASTER), true);
+        helper.runAfterDelay(1, () -> {
+            helper.assertItemEntityPresent(SplittheAtom.ALTITUDE_FUSE.get(), MASTER, 2.0D);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void anAltitudeFuseWaitsForItsArmingPulse(GameTestHelper helper) {
+        Vec3 centre = Vec3.atCenterOf(helper.absolutePos(MASTER));
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), Direction.NORTH));
+        NuclearBombBlockEntity bomb = entity(helper, MASTER);
+        bomb.fit(BombFuse.ALTITUDE);
+        bomb.setAltitude(helper.absolutePos(MASTER).getY() + 50);
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(burstNear(centre, 1.0D).isEmpty(), "an unarmed altitude fuse went off");
+            helper.setBlock(MASTER.above(), Blocks.REDSTONE_BLOCK);
+        });
+        helper.runAfterDelay(11, () -> helper.succeedWhen(() -> {
+            helper.assertTrue(burstNear(centre, 1.0D).isPresent(), "an armed altitude fuse below its height should fire");
+            NukeEffects.clearAll(helper.getLevel().getServer());
+            helper.assertBlockNotPresent(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), MASTER);
+        }));
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aSecondPulseDisarmsAnImpactFuse(GameTestHelper helper) {
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), Direction.NORTH));
+        entity(helper, MASTER).fit(BombFuse.IMPACT);
+        helper.setBlock(MASTER.above(), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(entity(helper, MASTER).armed(), "the first pulse should arm it");
+            helper.setBlock(MASTER.above(), Blocks.AIR);
+        });
+        helper.runAfterDelay(4, () -> helper.setBlock(MASTER.above(), Blocks.REDSTONE_BLOCK));
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(!entity(helper, MASTER).armed(), "the second pulse should disarm it");
+            entity(helper, MASTER).impact();
+        });
+        helper.runAfterDelay(9, () -> {
+            helper.assertBlockPresent(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), MASTER);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void anArmedImpactFuseFiresOnImpact(GameTestHelper helper) {
+        Vec3 centre = Vec3.atCenterOf(helper.absolutePos(MASTER));
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), Direction.NORTH));
+        entity(helper, MASTER).fit(BombFuse.IMPACT);
+        helper.setBlock(MASTER.above(), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(2, () -> {
+            entity(helper, MASTER).impact();
+            helper.succeedWhen(() -> {
+                helper.assertTrue(burstNear(centre, 1.0D).isPresent(), "the impact fuse should fire");
+                NukeEffects.clearAll(helper.getLevel().getServer());
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 120)
+    public static void theEmpFlickersRedstoneAndSettles(GameTestHelper helper) {
+        BlockPos torch = MASTER.offset(3, 0, 0);
+        helper.setBlock(torch, Blocks.REDSTONE_BLOCK);
+        BlockPos absolute = helper.absolutePos(torch);
+        Emp.Pulse pulse = Emp.pulse(helper.getLevel(), Vec3.atCenterOf(helper.absolutePos(MASTER)), 6.0D);
+        helper.assertTrue(Emp.strength(helper.getLevel(), absolute) > 0.5D, "the pulse should be strong this close");
+        boolean[] flickered = {false};
+        helper.onEachTick(() -> flickered[0] |= helper.getLevel().getBlockState(absolute)
+                .getSignal(helper.getLevel(), absolute, Direction.UP) == 0);
+        helper.runAfterDelay(80, () -> {
+            Emp.end(helper.getLevel().getServer(), pulse);
+            helper.assertTrue(flickered[0], "a redstone block inside the pulse never dropped out");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void theFuseSlidersSetTimeAndHeight(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_MEDIUM.get(), Direction.EAST));
+        NuclearBombBlockEntity bomb = entity(helper, MASTER);
+        FuseValueBehaviour slider = (FuseValueBehaviour) bomb.getBehaviour(FuseValueBehaviour.TYPE);
+        helper.assertTrue(!slider.isActive(), "a bomb without a fuse has nothing to set");
+        bomb.fit(BombFuse.TIMED);
+        helper.assertTrue(slider.isActive(), "a timed fuse should offer its slider");
+        var board = slider.createBoard(player, null);
+        helper.assertTrue(board.maxValue() == FuseValueBehaviour.MAX_SECONDS && board.rows().size() == 1,
+                "the timer board should run to 60 s on one row");
+        slider.setValueSettings(player, new com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour
+                .ValueSettings(0, 0), false);
+        helper.assertTrue(bomb.timerSeconds() == 1, "the timer should not go below 1 s, read " + bomb.timerSeconds());
+        slider.setValueSettings(player, new com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour
+                .ValueSettings(0, 37), false);
+        helper.assertTrue(bomb.timerSeconds() == 37 && slider.getValueSettings().value() == 37, "the timer should read 37 s");
+
+        var slot = slider.getSlotPositioning().getLocalOffset(helper.getLevel(), bomb.getBlockPos(), bomb.getBlockState());
+        float[] s = NuclearBombFittings.fuse(NuclearBombTier.MEDIUM, BombFuse.TIMED).slot();
+        Vec3 expected = FuseValueBehaviour.turn(new Vec3(s[0] / 16.0D, s[1] / 16.0D, s[2] / 16.0D), Direction.EAST)
+                .add(0.5D, 0.5D, 0.5D);
+        helper.assertTrue(slot.distanceTo(expected) < 0.1D, "the value box should sit on the gauge, " + slot + " vs " + expected);
+        helper.assertTrue(slider.testHit(Vec3.atLowerCornerOf(bomb.getBlockPos()).add(slot)), "the gauge should take a click");
+        Vec3 gaugeCell = Vec3.atLowerCornerOf(bomb.getBlockPos()).add(slot);
+        helper.assertTrue(NuclearBombBlock.bombAt(helper.getLevel(), BlockPos.containing(gaugeCell.add(
+                Vec3.atLowerCornerOf(Direction.EAST.getNormal()).scale(-0.2D)))) == bomb,
+                "the cell behind the gauge should lead back to this bomb");
+
+        bomb.fit(BombFuse.ALTITUDE);
+        int floor = helper.getLevel().getMinBuildHeight();
+        board = slider.createBoard(player, null);
+        int rows = (helper.getLevel().getMaxBuildHeight() - floor + 99) / 100;
+        helper.assertTrue(board.rows().size() == rows && board.maxValue() == 99, "the height board should have " + rows
+                + " rows of 100, has " + board.rows().size());
+        slider.setValueSettings(player, new com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour
+                .ValueSettings(2, 37), false);
+        helper.assertTrue(bomb.altitude() == floor + 237, "row 2, value 37 should be Y " + (floor + 237) + ", read "
+                + bomb.altitude());
+        var back = slider.getValueSettings();
+        helper.assertTrue(back.row() == 2 && back.value() == 37, "the height should read back as row 2, 37");
+
+        slider.setValueSettings(player, new com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour
+                .ValueSettings(0, 0), false);
+        helper.assertTrue(bomb.altitude() == floor, "the height should go down to the bottom of the world");
+        bomb.redstone(true);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(bomb.armed() && !slider.isActive(), "an armed fuse should lock its setting");
+            bomb.disarm(null);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void redstoneOnAnyCellLightsTheFuse(GameTestHelper helper) {
         Direction facing = Direction.NORTH;
         NuclearBombTier tier = NuclearBombTier.MEDIUM;
         helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_MEDIUM.get(), facing));
+        entity(helper, MASTER).fit(BombFuse.TIMED);
         helper.assertTrue(!entity(helper, MASTER).armed(), "a fresh bomb should be safe");
-        helper.setBlock(MASTER.offset(-3, -1, 1), Blocks.REDSTONE_BLOCK);
+        helper.setBlock(MASTER.offset(-3, -1, -1), Blocks.REDSTONE_BLOCK);
         helper.runAfterDelay(2, () -> {
             NuclearBombBlockEntity bomb = entity(helper, MASTER);
             helper.assertTrue(bomb.armed(), "a signal at the far end should light the fuse");
@@ -141,12 +351,14 @@ public class NuclearBombTest {
     @GameTest(template = TEMPLATE, timeoutTicks = 260)
     public static void theFuseBurnsDownToADetonation(GameTestHelper helper) {
         NuclearBombTier tier = NuclearBombTier.SMALL;
-        int before = NukeEffects.active().size();
+        Vec3 centre = Vec3.atCenterOf(helper.absolutePos(MASTER));
         helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), Direction.SOUTH));
+        entity(helper, MASTER).fit(BombFuse.TIMED);
+        entity(helper, MASTER).setTimerSeconds(3);
         helper.setBlock(MASTER.above(), Blocks.REDSTONE_BLOCK);
         helper.succeedWhen(() -> {
-            helper.assertTrue(NukeEffects.active().size() > before, "still burning");
-            float power = NukeEffects.active().stream().reduce((a, b) -> b).orElseThrow().power();
+            helper.assertTrue(burstNear(centre, 1.0D).isPresent(), "still burning");
+            float power = burstNear(centre, 1.0D).orElseThrow().power();
             NukeEffects.clearAll(helper.getLevel().getServer());
             helper.assertBlockNotPresent(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), MASTER);
             helper.assertTrue(power == tier.power(), "yield was " + power);

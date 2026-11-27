@@ -1,6 +1,9 @@
 package net.multyfora.sta.radiation;
 
+import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
+
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaAdvancements;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -20,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -38,6 +42,7 @@ public final class RadiationEvents {
     private static final double FOOD_CONTAMINATION_PER_RATE = 0.02D;
     private static final double MAX_FOOD_CONTAMINATION = 1.0D;
     private static final double MIN_FOOD_RATE = 0.01D;
+    private static final double CANNON_WITNESS_RADIUS = 32.0D;
     private static final double FOOD_UPTAKE = 0.5D;
 
     private RadiationEvents() {
@@ -131,6 +136,26 @@ public final class RadiationEvents {
             double factor = RadiationSymptoms.healFactor(RadiationRegistry.data(player));
             if (factor < 1.0D) {
                 event.setAmount((float) (event.getAmount() * Math.max(factor, 0.05D)));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDamaged(LivingDamageEvent.Post event) {
+        if (!(event.getSource().getDirectEntity() instanceof PotatoProjectileEntity shot)
+                || !shot.getItem().is(SplittheAtom.YELLOWCAKE.get())
+                || !(event.getEntity().level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (shot.getOwner() instanceof ServerPlayer shooter) {
+            StaAdvancements.award(shooter, StaAdvancements.CAKE_SHOT);
+            return;
+        }
+        double reach = CANNON_WITNESS_RADIUS * CANNON_WITNESS_RADIUS;
+        for (ServerPlayer player : level.players()) {
+            if (player != event.getEntity() && !player.isSpectator()
+                    && player.distanceToSqr(shot) <= reach) {
+                StaAdvancements.award(player, StaAdvancements.CAKE_SHOT);
             }
         }
     }

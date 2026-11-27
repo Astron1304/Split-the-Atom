@@ -4,6 +4,9 @@ import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.nuke.NukeEffects;
 
 import com.mojang.authlib.GameProfile;
+import com.simibubi.create.AllEntityTypes;
+import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
+import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -24,6 +27,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -1158,6 +1162,29 @@ public class RadiationTest {
                 helper.assertTrue(breached > 1.0E-3D, "a breached core should shine out: " + breached);
                 helper.succeed();
             });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = "radiation_yellowcake", timeoutTicks = 100)
+    public static void yellowcake_potatoCannonShotIrradiatesPlayer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(PotatoCannonProjectileType.getTypeForItem(level.registryAccess(),
+                SplittheAtom.YELLOWCAKE.get()).isPresent(), "yellowcake is not potato cannon ammo");
+        ServerPlayer player = survivor(helper, new Vec3(8.5, 2, 8.5));
+        ObfuscationReflectionHelper.setPrivateValue(ServerPlayer.class, player, 0, "spawnInvulnerableTime");
+        level.addFreshEntity(player);
+        PlayerRadiation data = RadiationRegistry.data(player);
+        PotatoProjectileEntity shot = AllEntityTypes.POTATO_PROJECTILE.create(level);
+        helper.assertTrue(shot != null, "no projectile");
+        shot.setItem(new ItemStack(SplittheAtom.YELLOWCAKE.get()));
+        Vec3 from = helper.absoluteVec(new Vec3(4.5, 3, 8.5));
+        shot.setPos(from);
+        shot.setDeltaMovement(player.position().add(0.0D, 1.0D, 0.0D).subtract(from).normalize().scale(1.5D));
+        level.addFreshEntity(shot);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(data.lifetime >= 3.0D && data.skinDose >= 6.0D,
+                    "dose after the hit: body " + data.lifetime + " skin " + data.skinDose);
+            player.discard();
         });
     }
 }

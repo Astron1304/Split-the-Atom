@@ -1,0 +1,23 @@
+{
+  "parent": "sta:fuel/cake_is_a_lie",
+  "display": {
+    "icon": {
+      "id": "create:blaze_burner"
+    },
+    "title": {
+      "translate": "advancements.sta.fuel.feed_me_seymour.title"
+    },
+    "description": {
+      "translate": "advancements.sta.fuel.feed_me_seymour.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

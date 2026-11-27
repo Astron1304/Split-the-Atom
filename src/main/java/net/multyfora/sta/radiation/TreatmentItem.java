@@ -1,11 +1,9 @@
 package net.multyfora.sta.radiation;
 
 import net.multyfora.sta.StaAdvancements;
-import net.multyfora.sta.StaSounds;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,23 +16,19 @@ import net.minecraft.world.level.Level;
 public class TreatmentItem extends Item {
 
     public enum Kind {
-        IODINE("iodine", 1.0D, 32, UseAnim.NONE, 30),
-        CHELATOR("chelator", 3.0D, 32, UseAnim.NONE, 40),
-        ANTIEMETIC("antiemetic", 0.5D, 32, UseAnim.NONE, 30),
-        STIMULANT("stimulant", 5.0D, 26, UseAnim.NONE, 60),
-        ANTIBIOTIC("antibiotic", 3.0D, 32, UseAnim.NONE, 30);
+        IODINE("iodine", 1.0D, 30),
+        CHELATOR("chelator", 3.0D, 40),
+        ANTIEMETIC("antiemetic", 0.5D, 30),
+        STIMULANT("stimulant", 5.0D, 60),
+        ANTIBIOTIC("antibiotic", 3.0D, 30);
 
         private final String key;
         private final double days;
-        private final int useTicks;
-        private final UseAnim anim;
         private final int cooldown;
 
-        Kind(String key, double days, int useTicks, UseAnim anim, int cooldown) {
+        Kind(String key, double days, int cooldown) {
             this.key = key;
             this.days = days;
-            this.useTicks = useTicks;
-            this.anim = anim;
             this.cooldown = cooldown;
         }
 
@@ -44,14 +38,6 @@ public class TreatmentItem extends Item {
 
         public double days() {
             return days;
-        }
-
-        public int useTicks() {
-            return useTicks;
-        }
-
-        public UseAnim anim() {
-            return anim;
         }
 
         public int cooldown() {
@@ -73,12 +59,12 @@ public class TreatmentItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        return kind.useTicks();
+        return MedicalMotion.of(kind).ticks();
     }
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return kind.anim();
+        return UseAnim.NONE;
     }
 
     @Override
@@ -97,7 +83,6 @@ public class TreatmentItem extends Item {
             }
             player.displayClientMessage(
                     Component.translatable("message.sta.radiation.treated." + kind.key()), true);
-            sound(player);
             player.getCooldowns().addCooldown(stack.getItem(), kind.cooldown());
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
@@ -106,31 +91,9 @@ public class TreatmentItem extends Item {
         return stack;
     }
 
-    private void sound(ServerPlayer player) {
-        if (kind != Kind.STIMULANT) {
-            player.level().playSound(null, player.blockPosition(), StaSounds.MEDICAL_SWALLOW.get(),
-                    SoundSource.PLAYERS, 0.45F, 0.95F + player.getRandom().nextFloat() * 0.1F);
-        }
-    }
-
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
-        if (level.isClientSide) {
-            return;
-        }
-        int used = kind.useTicks() - remaining;
-        if (kind == Kind.STIMULANT) {
-            if (used == Math.round(kind.useTicks() * 0.55F)) {
-                level.playSound(null, entity.blockPosition(), StaSounds.MEDICAL_INJECT.get(), SoundSource.PLAYERS,
-                        0.7F, 1.0F);
-            }
-        } else if (used == 1) {
-            level.playSound(null, entity.blockPosition(), StaSounds.MEDICAL_PILLS.get(), SoundSource.PLAYERS, 0.45F,
-                    1.0F);
-        } else if (used == 12 || used == 17 || used == 21) {
-            level.playSound(null, entity.blockPosition(), StaSounds.MEDICAL_PILLS.get(), SoundSource.PLAYERS, 0.22F,
-                    1.25F + entity.getRandom().nextFloat() * 0.15F);
-        }
+        MedicalMotion.of(kind).play(level, entity, remaining, 1.0F);
     }
 
     public static void apply(PlayerRadiation data, Kind kind) {

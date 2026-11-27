@@ -96,7 +96,7 @@ public class BlockLootTest {
     @GameTest(template = "empty3x3x4")
     public static void everyItemAPlayerMakesHasARecipe(GameTestHelper helper) {
         Set<String> notCrafted = Set.of("uranium_ore", "deepslate_uranium_ore", "fluorite_ore", "zirconium_ore",
-                "pegmatite", "heavy_mineral_grit", "uraninite_traces",
+                "pegmatite", "uranium_bearing_pegmatite", "heavy_mineral_grit", "uraninite_traces",
                 "raw_uranium", "raw_fluorite", "raw_zirconium", "uranium_hexafluoride", "nuclear_waste", "unfinished_warhead_part", "music_disc_geiger", "corium");
         var access = helper.getLevel().registryAccess();
         Set<Item> made = new HashSet<>();
@@ -115,7 +115,8 @@ public class BlockLootTest {
     }
 
     private static List<Block> uraniumOres() {
-        return List.of(SplittheAtom.URANIUM_ORE.get(), SplittheAtom.DEEPSLATE_URANIUM_ORE.get());
+        return List.of(SplittheAtom.URANIUM_ORE.get(), SplittheAtom.DEEPSLATE_URANIUM_ORE.get(),
+                SplittheAtom.URANIUM_BEARING_PEGMATITE.get());
     }
 
     private static Map<Block, Item> rawOres() {

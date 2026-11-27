@@ -13,10 +13,14 @@ version="${mod_version}"
 
 displayName="${mod_name}"
 
+logoFile="sta_logo.png"
+
+credits="multyfora, wanii, hollow_egg"
+
 enumExtensions="META-INF/enumextensions.json"
 
 description='''
-${mod_name}
+Creates most realistic nuclear mod
 '''
 
 [[mixins]]
@@ -24,6 +28,9 @@ config="${mod_id}.mixins.json"
 
 [[mixins]]
 config="${mod_id}.simulated.mixins.json"
+
+[[mixins]]
+config="${mod_id}.sable.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -58,7 +65,7 @@ config="${mod_id}.simulated.mixins.json"
 [[dependencies.${mod_id}]]
     modId="sable"
     type="optional"
-    reason="Steel cables span sub-levels."
+    reason="Steel cables span sub-levels; bombs fly, fall and burst on sub-levels."
     versionRange="[2.0.0,3.0.0)"
     ordering="AFTER"
     side="BOTH"

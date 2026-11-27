@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class NuclearBombFootprintBlock extends HorizontalDirectionalBlock {
@@ -39,7 +40,7 @@ public abstract class NuclearBombFootprintBlock extends HorizontalDirectionalBlo
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        return tier.cells().isEmpty() ? state.setValue(FACING, rotation.rotate(state.getValue(FACING))) : state;
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
@@ -52,7 +53,7 @@ public abstract class NuclearBombFootprintBlock extends HorizontalDirectionalBlo
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
+        if (!state.is(newState.getBlock()) && !movedByPiston) {
             tier.clearCells(level, pos, state.getValue(FACING));
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -60,7 +61,12 @@ public abstract class NuclearBombFootprintBlock extends HorizontalDirectionalBlo
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return tier.wholeShape(state.getValue(FACING));
+        return tier.cells().isEmpty() ? tier.wholeShape(state.getValue(FACING)) : getCollisionShape(state, level, pos, context);
+    }
+
+    @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return tier.cells().isEmpty() ? tier.wholeShape(state.getValue(FACING)) : Shapes.block();
     }
 
     @Override

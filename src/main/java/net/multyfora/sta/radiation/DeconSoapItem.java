@@ -1,7 +1,6 @@
 package net.multyfora.sta.radiation;
 
 import net.multyfora.sta.StaAdvancements;
-import net.multyfora.sta.StaSounds;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -22,8 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class DeconSoapItem extends Item {
 
-    private static final int USE_TICKS = 60;
-    private static final double WET = 0.03D;
+        private static final double WET = 0.03D;
     private static final double DRY = 0.5D;
 
     public DeconSoapItem(Properties properties) {
@@ -32,7 +30,7 @@ public class DeconSoapItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        return USE_TICKS;
+        return MedicalMotion.SOAP.ticks();
     }
 
     @Override
@@ -48,16 +46,21 @@ public class DeconSoapItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
-        if (remaining % 11 != 0 || !(entity instanceof ServerPlayer player)) {
+        boolean wet = entity.isInWaterOrRain();
+        MedicalMotion.SOAP.play(level, entity, remaining, wet ? 1.0F : 0.7F);
+        if (!(level instanceof ServerLevel server) || remaining % 5 != 0) {
             return;
         }
-        boolean wet = player.isInWaterOrRain();
-        level.playSound(null, player.blockPosition(), StaSounds.MEDICAL_SCRUB.get(), SoundSource.PLAYERS,
-                wet ? 0.45F : 0.35F, wet ? 1.1F : 0.9F + player.getRandom().nextFloat() * 0.15F);
-        Vec3 look = player.getLookAngle();
-        ((ServerLevel) level).sendParticles(wet ? ParticleTypes.BUBBLE_POP : ParticleTypes.WHITE_SMOKE,
-                player.getX() + look.x * 0.4D, player.getEyeY() - 0.6D, player.getZ() + look.z * 0.4D, 3, 0.2D,
-                0.15D, 0.2D, 0.0D);
+        Vec3 look = entity.getLookAngle();
+        double x = entity.getX() + look.x * 0.35D;
+        double y = entity.getEyeY() - 0.75D;
+        double z = entity.getZ() + look.z * 0.35D;
+        for (ServerPlayer viewer : server.players()) {
+            if (viewer != entity) {
+                server.sendParticles(viewer, wet ? ParticleTypes.BUBBLE_POP : ParticleTypes.WHITE_ASH, false, x, y, z,
+                        wet ? 3 : 2, 0.12D, 0.08D, 0.12D, 0.0D);
+            }
+        }
     }
 
     @Override

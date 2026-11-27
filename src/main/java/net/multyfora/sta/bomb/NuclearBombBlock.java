@@ -14,12 +14,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -48,18 +47,21 @@ public class NuclearBombBlock extends NuclearBombFootprintBlock implements IBE<N
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         super.onPlace(state, level, pos, oldState, isMoving);
-        if (level.isClientSide || state.is(oldState.getBlock())) {
-            return;
-        }
-        Direction facing = state.getValue(FACING);
-        checkSignal(state, level, pos, pos);
-        for (int[] c : tier().cells()) {
-            checkSignal(state, level, pos, tier().world(pos, c[0], c[1], c[2], facing));
+        if (!level.isClientSide && !state.is(oldState.getBlock())) {
+            checkSignal(state, level, pos);
         }
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && !movedByPiston && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof NuclearBombBlockEntity bomb && bomb.fuseType().present()) {
+            Block.popResource(level, pos, bomb.takeFuse());
+        }
+        if (!state.is(newState.getBlock()) && !movedByPiston && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof NuclearBombBlockEntity bomb) {
+            Block.popResource(level, pos, bomb.recase(BombCasing.DEFAULT));
+        }
         IBE.onRemove(state, level, pos, newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -67,20 +69,28 @@ public class NuclearBombBlock extends NuclearBombFootprintBlock implements IBE<N
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
             boolean isMoving) {
-        checkSignal(state, level, pos, pos);
+        checkSignal(state, level, pos);
     }
 
-    void checkSignal(BlockState state, Level level, BlockPos master, BlockPos cell) {
-        if (!level.isClientSide && !state.getValue(ARMED) && level.hasNeighborSignal(cell)
-                && level.getBlockEntity(master) instanceof NuclearBombBlockEntity bomb) {
-            bomb.arm();
+    void checkSignal(BlockState state, Level level, BlockPos master) {
+        if (level.isClientSide || !(level.getBlockEntity(master) instanceof NuclearBombBlockEntity bomb)) {
+            return;
         }
+        Direction facing = state.getValue(FACING);
+        boolean signal = level.hasNeighborSignal(master);
+        for (int[] c : tier().cells()) {
+            if (signal) {
+                break;
+            }
+            signal = level.hasNeighborSignal(tier().world(master, c[0], c[1], c[2], facing));
+        }
+        bomb.redstone(signal);
     }
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
-        if (!state.getValue(ARMED) || !(level.getBlockEntity(context.getClickedPos()) instanceof NuclearBombBlockEntity bomb)) {
+        if (!(level.getBlockEntity(context.getClickedPos()) instanceof NuclearBombBlockEntity bomb) || !bomb.armed()) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
@@ -96,6 +106,31 @@ public class NuclearBombBlock extends NuclearBombFootprintBlock implements IBE<N
     }
 
     @Override
+    public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        Level level = context.getLevel();
+        if (!(level.getBlockEntity(context.getClickedPos()) instanceof NuclearBombBlockEntity bomb)
+                || !bomb.fuseType().present()) {
+            return IWrenchable.super.onSneakWrenched(state, context);
+        }
+        Player player = context.getPlayer();
+        if (bomb.armed()) {
+            if (player != null && !level.isClientSide) {
+                player.displayClientMessage(Component.translatable("sta.nuclear_bomb.fuse_armed")
+                        .withStyle(ChatFormatting.RED), true);
+            }
+            return InteractionResult.FAIL;
+        }
+        if (!level.isClientSide) {
+            ItemStack fuse = bomb.takeFuse();
+            if (player == null || !player.getInventory().add(fuse)) {
+                Block.popResource(level, context.getClickedPos(), fuse);
+            }
+            IWrenchable.playRemoveSound(level, context.getClickedPos());
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public Class<NuclearBombBlockEntity> getBlockEntityClass() {
         return NuclearBombBlockEntity.class;
     }
@@ -106,12 +141,8 @@ public class NuclearBombBlock extends NuclearBombFootprintBlock implements IBE<N
     }
 
     @Nullable
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return state.getValue(ARMED) ? (tickerLevel, pos, tickerState, be) -> {
-            if (be instanceof NuclearBombBlockEntity bomb) {
-                bomb.tick();
-            }
-        } : null;
+    public static NuclearBombBlockEntity bombAt(Level level, BlockPos pos) {
+        BlockPos master = NuclearBombBlockEntity.masterOf(level, pos);
+        return master != null && level.getBlockEntity(master) instanceof NuclearBombBlockEntity bomb ? bomb : null;
     }
 }

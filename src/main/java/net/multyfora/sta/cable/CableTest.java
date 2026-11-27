@@ -2,19 +2,35 @@ package net.multyfora.sta.cable;
 
 import java.util.List;
 
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.accumulator.AccumulatorBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -267,5 +283,51 @@ public class CableTest {
             helper.assertBlockPresent(SplittheAtom.CABLE.get(), cable);
             helper.succeed();
         });
+    }
+
+    @GameTest(template = PLOT, timeoutTicks = 40)
+    public static void bracketsAndEveryCasingFitACable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        line(helper, SplittheAtom.CABLE.get(), abs(helper, 1, 2, 4), abs(helper, 12, 2, 4));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos braced = abs(helper, 2, 2, 4);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(CableShape.straight(level.getBlockState(braced)), "the run is straight");
+            use(level, player, braced, AllBlocks.METAL_BRACKET.asStack());
+            helper.assertTrue(bracketed(level, braced), "a bracket goes on a straight cable");
+            use(level, player, braced, new ItemStack(Items.KELP));
+            helper.assertTrue(level.getBlockState(braced).is(SplittheAtom.INSULATED_CABLE.get()), "kelp wraps it");
+            helper.assertTrue(bracketed(level, braced), "and the bracket stays on");
+            for (int i = 0; i < SplittheAtom.ENCASED_CABLES.size(); i++) {
+                EncasedCableBlock encased = SplittheAtom.ENCASED_CABLES.get(i).get();
+                BlockPos pos = braced.relative(towards(abs(helper, 1, 2, 4), braced), i + 1);
+                use(level, player, pos, new ItemStack(encased.getCasing()));
+                helper.assertTrue(level.getBlockState(pos).is(encased),
+                        "a cable takes " + BuiltInRegistries.BLOCK.getKey(encased.getCasing()));
+            }
+            use(level, player, braced, AllBlocks.ANDESITE_CASING.asStack());
+            helper.assertTrue(level.getBlockState(braced).getBlock() instanceof EncasedCableBlock,
+                    "a bracketed cable can be encased");
+            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(braced).inflate(1.5D),
+                    item -> item.getItem().is(AllBlocks.METAL_BRACKET.asItem())).size() == 1,
+                    "and its bracket drops");
+            helper.succeed();
+        });
+    }
+
+    private static void use(ServerLevel level, Player player, BlockPos pos, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        ItemInteractionResult result = level.getBlockState(pos).useItemOn(stack, level, player,
+                InteractionHand.MAIN_HAND, hit);
+        if (!result.consumesAction()) {
+            stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        }
+    }
+
+    private static boolean bracketed(ServerLevel level, BlockPos pos) {
+        BracketedBlockEntityBehaviour behaviour = BlockEntityBehaviour.get(level, pos,
+                BracketedBlockEntityBehaviour.TYPE);
+        return behaviour != null && behaviour.isBracketPresent();
     }
 }

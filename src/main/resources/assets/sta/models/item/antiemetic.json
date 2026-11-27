@@ -11,25 +11,5 @@
     "fixed": {
       "parent": "sta:item/antiemetic_icon"
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "sta:use": 0.3
-      },
-      "model": "sta:item/antiemetic_open"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.4
-      },
-      "model": "sta:item/antiemetic_pill"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.86
-      },
-      "model": "sta:item/antiemetic_taken"
-    }
-  ]
+  }
 }

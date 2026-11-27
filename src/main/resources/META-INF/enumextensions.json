@@ -2,38 +2,11 @@
   "entries": [
     {
       "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
-      "name": "STA_PILLS",
+      "name": "STA_MEDICAL",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
         "class": "net/multyfora/sta/radiation/client/UseAnimations",
-        "field": "PILLS_POSE"
-      }
-    },
-    {
-      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
-      "name": "STA_INJECT",
-      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
-      "parameters": {
-        "class": "net/multyfora/sta/radiation/client/UseAnimations",
-        "field": "INJECT_POSE"
-      }
-    },
-    {
-      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
-      "name": "STA_TEST",
-      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
-      "parameters": {
-        "class": "net/multyfora/sta/radiation/client/UseAnimations",
-        "field": "TEST_POSE"
-      }
-    },
-    {
-      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
-      "name": "STA_SCRUB",
-      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
-      "parameters": {
-        "class": "net/multyfora/sta/radiation/client/UseAnimations",
-        "field": "SCRUB_POSE"
+        "field": "MEDICAL_POSE"
       }
     },
     {

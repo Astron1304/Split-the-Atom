@@ -9,6 +9,7 @@ public final class WorldgenConfig {
     private static final ModConfigSpec.BooleanValue URANIUM;
     private static final ModConfigSpec.BooleanValue FLUORITE;
     private static final ModConfigSpec.BooleanValue ZIRCONIUM;
+    private static final ModConfigSpec.BooleanValue PEGMATITE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -17,6 +18,8 @@ public final class WorldgenConfig {
         URANIUM = builder.comment("Generate uranium deposits.").define("uranium", true);
         FLUORITE = builder.comment("Generate fluorite deposits.").define("fluorite", true);
         ZIRCONIUM = builder.comment("Generate zirconium deposits.").define("zirconium", true);
+        PEGMATITE = builder.comment("Generate large pegmatite deposits with granite bands and scattered uranium ore.")
+                .define("pegmatite", true);
         builder.pop();
         SPEC = builder.build();
     }
@@ -29,6 +32,7 @@ public final class WorldgenConfig {
             case "uranium" -> URANIUM;
             case "fluorite" -> FLUORITE;
             case "zirconium" -> ZIRCONIUM;
+            case "pegmatite" -> PEGMATITE;
             default -> null;
         };
         if (value == null) {

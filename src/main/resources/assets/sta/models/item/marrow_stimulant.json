@@ -11,19 +11,5 @@
     "fixed": {
       "parent": "sta:item/marrow_stimulant_icon"
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "sta:use": 0.25
-      },
-      "model": "sta:item/marrow_stimulant_uncapped"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.62
-      },
-      "model": "sta:item/marrow_stimulant_pressed"
-    }
-  ]
+  }
 }

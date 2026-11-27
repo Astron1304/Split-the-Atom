@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -21,67 +22,57 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public enum NuclearBombTier implements StringRepresentable {
 
     SMALL("small", 20.0F, 200, 0, 0, 0, 0, new double[][] {
-            {-8, -8, -6, 3, 4, 6},
-            {3, -5, -3, 5, 1, 3},
+            {-8, -8, -6, 4, 4, 6},
+            {4, -5, -3, 5, 1, 3},
             {5, -6, -4, 8, 2, 4},
-            {-3, 3, -2, 1, 8, 2}
+            {-4, 4, -3, 2, 8, 3}
     }, new int[0][]),
 
     MEDIUM("medium", 200.0F, 300, 2, -1, 1, 1, new double[][] {
-            {-38, -24, -18, 15, 12, 18},
-            {15, -16, -10, 25, 4, 10},
-            {25, -22, -16, 40, 10, 16},
-            {-22, 11, -8, 2, 24, 8}
-    }, new int[][] {{-1, 0, 0}, {1, 0, 0}}),
+            {-40, -24, -24, 8, 8, 8},
+            {8, -18, -18, 24, 2, 2},
+            {24, -24, -24, 40, 8, 8},
+            {-25, 8, -16, -1, 21, 0}
+    }, new int[][] {{-1, 0, -1}, {-1, 0, 0}, {1, 0, -1}, {1, 0, 0}}),
 
     LARGE("large", 2000.0F, 400, 4, -2, 2, 2, new double[][] {
-            {-70, -33, -25, 27, 17, 25},
-            {27, -23, -15, 46, 7, 15},
-            {46, -23, -15, 72, 7, 15},
-            {60, 16, -12, 72, 22, 12},
-            {60, -38, -12, 72, -32, 12},
-            {60, -20, 24, 72, 4, 30},
-            {60, -20, -30, 72, 4, -24},
-            {60, 10, 18, 72, 16, 24},
-            {60, 10, -24, 72, 16, -18},
-            {60, -32, 18, 72, -26, 24},
-            {60, -32, -24, 72, -26, -18},
-            {-10, 16, -7, 20, 29, 7},
-            {-48, 16, -9, -21, 39, 9},
-            {-54, -40, -5, -45, -33, 5},
-            {-19, -40, -5, -10, -33, 5},
-            {19, -40, -5, 28, -33, 5}
+            {-72, -40, -24, 24, 8, 24},
+            {24, -32, -16, 40, 0, 16},
+            {40, -31, -15, 60, -1, 15},
+            {60, -39, -23, 72, 7, 23},
+            {-10, 8, -7, 20, 21, 7},
+            {-48, 8, -9, -21, 31, 9}
     }, new int[][] {
             {-3, -1, -1}, {-3, -1, 1}, {-3, 1, -1}, {-3, 1, 1},
             {0, -1, -1}, {0, -1, 1}, {0, 1, -1}, {0, 1, 1},
-            {3, -1, -1}, {3, -1, 1}, {3, 1, -1}, {3, 1, 1}
+            {3, -1, -1}, {3, -1, 1}, {3, 1, -1}
     }),
 
     SMALL_STAND("small_stand", 0.0F, 0, 0, 0, 0, 0, new double[][] {
             {-7, -8, -7, 7, -4, -3},
             {-7, -8, 3, 7, -4, 7},
-            {-5, -4, -6, -2, 5, -3},
-            {-5, -4, 3, -2, 5, 6},
-            {2, -4, -6, 5, 5, -3},
-            {2, -4, 3, 5, 5, 6},
-            {-5, 5, -7, -2, 8, 7},
-            {2, 5, -7, 5, 8, 7}
+            {-6, -4, -6, -3, 5, -3},
+            {-6, -4, 3, -3, 5, 6},
+            {0, -4, -6, 3, 5, -3},
+            {0, -4, 3, 3, 5, 6},
+            {-6, 5, -7, -3, 8, 7},
+            {0, 5, -7, 3, 8, 7}
     }, new int[0][]),
 
-    MEDIUM_STAND("medium_stand", 0.0F, 0, 2, 0, 0, 1, new double[][] {
-            {-36, -8, -19, 24, 0, -13},
-            {-36, -8, 13, 24, 0, 19},
-            {-31, 0, -22, -23, 8, 22},
-            {8, 0, -22, 16, 8, 22},
-            {-10, -6, -13, -2, -2, 13}
-    }, new int[][] {{-1, 0, 0}, {1, 0, 0}}),
+    MEDIUM_STAND("medium_stand", 0.0F, 0, 2, 0, 0, 2, new double[][] {
+            {-40, -8, -27, 24, 0, -21},
+            {-40, -8, 5, 24, 0, 11},
+            {-34, 0, -29, -26, 8, 13},
+            {-6, 0, -29, 2, 8, 13},
+            {-20, -6, -21, -12, -2, 5}
+    }, new int[][] {{-1, 0, -1}, {-1, 0, 0}, {1, 0, -1}, {1, 0, 0}}),
 
     LARGE_STAND("large_stand", 0.0F, 0, 3, 0, 0, 2, new double[][] {
             {-56, -8, -28, 40, 0, -18},
             {-56, -8, 18, 40, 0, 28},
-            {-54, 0, -36, -45, 8, 36},
-            {-19, 0, -36, -10, 8, 36},
-            {19, 0, -36, 28, 8, 36},
+            {-54, 0, -35, -45, 8, 35},
+            {-20, 0, -35, -11, 8, 35},
+            {12, 0, -35, 21, 8, 35},
             {-36, -6, -18, -28, -2, 18},
             {2, -6, -18, 10, -2, 18}
     }, new int[][] {{-2, 0, -1}, {-2, 0, 1}, {0, 0, -1}, {0, 0, 1}, {2, 0, -1}, {2, 0, 1}});
@@ -179,6 +170,34 @@ public enum NuclearBombTier implements StringRepresentable {
             case WEST -> master.offset(z, y, -x);
             default -> master.offset(x, y, z);
         };
+    }
+
+    public static Vec3 turn(double x, double y, double z, Direction facing) {
+        return switch (facing) {
+            case EAST -> new Vec3(-z, y, x);
+            case SOUTH -> new Vec3(-x, y, -z);
+            case WEST -> new Vec3(z, y, -x);
+            default -> new Vec3(x, y, z);
+        };
+    }
+
+    public Vec3 nose(Direction facing) {
+        return turn(-1.0D, 0.0D, 0.0D, facing);
+    }
+
+    public Vec3 tail(Direction facing) {
+        double[] fins = boxes[0];
+        for (double[] box : boxes) {
+            if (box[3] > fins[3]) {
+                fins = box;
+            }
+        }
+        return turn((fins[0] + fins[3]) / 32.0D, (fins[1] + fins[4]) / 32.0D, (fins[2] + fins[5]) / 32.0D, facing);
+    }
+
+    public Vec3 body(Direction facing) {
+        double[] hull = boxes[0];
+        return turn((hull[0] + hull[3]) / 32.0D, (hull[1] + hull[4]) / 32.0D, (hull[2] + hull[5]) / 32.0D, facing);
     }
 
     public BlockPos masterOf(BlockPos cell, int index, Direction facing) {

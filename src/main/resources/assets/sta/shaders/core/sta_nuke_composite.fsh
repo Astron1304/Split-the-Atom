@@ -37,7 +37,6 @@ uniform vec3 CamForward;
 uniform float ShadowTaps;
 uniform float Toon;
 uniform float ToonPixel;
-uniform float Grade;
 uniform vec2 VolumeTexel;
 uniform vec2 DustTexel;
 
@@ -93,8 +92,8 @@ vec3 shoulder(vec3 c) {
     vec3 rolled = KNEE + (1.0 - KNEE) * (1.0 - exp(-over / (1.0 - KNEE)));
     vec3 mapped = mix(c, rolled, step(KNEE, c));
     float peak = max(max(c.r, c.g), c.b);
-    float bleach = smoothstep(2.0, 14.0, peak);
-    return mix(mapped, vec3(max(max(mapped.r, mapped.g), mapped.b)), bleach * 0.7);
+    float bleach = smoothstep(0.9, 6.0, peak);
+    return mix(mapped, vec3(max(max(mapped.r, mapped.g), mapped.b)), bleach * 0.85);
 }
 
 void main() {
@@ -152,6 +151,7 @@ void main() {
         float lum = dot(colour, vec3(0.2126, 0.7152, 0.0722));
         vec3 albedo = min(mix(vec3(0.3), colour / max(lum, 1e-4) * 0.3, smoothstep(0.0, 0.004, lum)), vec3(0.7));
         vec3 lit = max(colour * irradiance * 1.2, albedo * irradiance * 3.5) + irradiance * 0.002;
+        lit = mix(vec3(dot(lit, vec3(0.2126, 0.7152, 0.0722))), lit, 0.55);
         colour += lit / (1.0 + dot(lit, vec3(0.2126, 0.7152, 0.0722)) * 0.6);
 
         if (ShadowStrength > 0.0 && (P.y < CloudBand.x || P.y > CloudBand.y)) {
@@ -239,17 +239,7 @@ void main() {
     if (any(isnan(colour)) || any(isinf(colour))) {
         colour = toLinear(scene);
     }
-    float grade = Grade * max(volume.a, 1.0 - min(dustFront.a, dustBack.a));
-    if (grade > 0.0) {
-        colour *= mix(vec3(1.0), vec3(1.14, 0.99, 0.8), grade);
-    }
     colour = toGamma(shoulder(colour));
-    if (grade > 0.0) {
-        float luma = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-        colour = mix(vec3(luma), colour, 1.0 + 0.18 * grade);
-        colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), 0.35 * grade);
-        colour = max(colour, vec3(0.0));
-    }
     float dither = hash12(gl_FragCoord.xy + fract(Seconds) * 61.0) - 0.5;
     fragColor = vec4(colour + dither / 255.0, 1.0);
 }

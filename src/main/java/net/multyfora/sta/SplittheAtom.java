@@ -17,6 +17,8 @@ import net.multyfora.sta.flashlight.FlashlightBeams;
 import net.multyfora.sta.flashlight.FlashlightClient;
 import net.multyfora.sta.flashlight.FlashlightRegistry;
 import net.multyfora.sta.burns.SteamBurns;
+import net.multyfora.sta.bomb.BombFuse;
+import net.multyfora.sta.bomb.BombFuseItem;
 import net.multyfora.sta.bomb.NuclearBombBlock;
 import net.multyfora.sta.ponder.PonderExport;
 import net.multyfora.sta.ponder.StaPonderPlugin;
@@ -33,13 +35,16 @@ import net.multyfora.sta.accumulator.AccumulatorBlockEntity;
 import net.multyfora.sta.accumulator.AccumulatorItem;
 import net.multyfora.sta.accumulator.HorizontalAccumulatorBlock;
 import net.multyfora.sta.cable.CableBlock;
+import net.multyfora.sta.cable.CableBlockEntity;
 import net.multyfora.sta.cable.CableClient;
 import net.multyfora.sta.cable.CableConnectorBlock;
 import net.multyfora.sta.cable.CableConnectorBlockEntity;
 import net.multyfora.sta.cable.CableJunctionBlock;
 import net.multyfora.sta.cable.CableJunctionBlockEntity;
+import net.multyfora.sta.cable.CableModel;
 import net.multyfora.sta.cable.EncasedCableBlock;
 import net.multyfora.sta.cable.SteelCables;
+import net.multyfora.sta.compat.simulated.SimulatedBombAssembly;
 import net.multyfora.sta.compat.simulated.SteelCableClient;
 import net.multyfora.sta.compat.simulated.SteelCableItem;
 import net.multyfora.sta.casing.SteelCasingClient;
@@ -67,6 +72,7 @@ import net.multyfora.sta.centrifuge.BasicCentrifugeBlock;
 import net.multyfora.sta.cherenkov.CherenkovClient;
 import net.multyfora.sta.nuke.NukeClient;
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlockEntity;
+import net.multyfora.sta.centrifuge.CentrifugeArmPoint;
 import net.multyfora.sta.generator.GeneratorBlock;
 import net.multyfora.sta.generator.GeneratorBlockEntity;
 import net.multyfora.sta.generator.GeneratorClient;
@@ -113,6 +119,7 @@ import net.multyfora.sta.pump.IndustrialPumpBlock;
 import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
 import net.multyfora.sta.pump.IndustrialPumpRenderer;
 import net.multyfora.sta.radiation.DispersibleItem;
+import net.multyfora.sta.radiation.IrradiateHitAction;
 import net.multyfora.sta.radiation.RadiationClient;
 import net.multyfora.sta.radiation.RadiationConfig;
 import net.multyfora.sta.radiation.RadiationRegistry;
@@ -164,6 +171,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -283,6 +291,13 @@ public class SplittheAtom {
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.GRANITE).mapColor(MapColor.TERRACOTTA_WHITE)));
 
     public static final DeferredItem<BlockItem> PEGMATITE_ITEM = ITEMS.registerSimpleBlockItem(PEGMATITE);
+
+    public static final DeferredBlock<Block> URANIUM_BEARING_PEGMATITE = BLOCKS.register("uranium_bearing_pegmatite",
+            () -> new DropExperienceBlock(UniformInt.of(2, 4),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).mapColor(MapColor.TERRACOTTA_WHITE)));
+
+    public static final DeferredItem<BlockItem> URANIUM_BEARING_PEGMATITE_ITEM =
+            ITEMS.registerSimpleBlockItem(URANIUM_BEARING_PEGMATITE);
 
     public static final DeferredItem<Item> HEAVY_MINERAL_GRIT = ITEMS.registerSimpleItem("heavy_mineral_grit");
 
@@ -534,7 +549,10 @@ public class SplittheAtom {
             encasedCable("andesite", AllBlocks.ANDESITE_CASING::get, SoundType.WOOD),
             encasedCable("copper", AllBlocks.COPPER_CASING::get, SoundType.COPPER),
             encasedCable("brass", AllBlocks.BRASS_CASING::get, SoundType.WOOD),
-            encasedCable("steel", () -> SplittheAtom.STEEL_CASING.get(), SoundType.COPPER));
+            encasedCable("steel", () -> SplittheAtom.STEEL_CASING.get(), SoundType.COPPER),
+            encasedCable("railway", AllBlocks.RAILWAY_CASING::get, SoundType.NETHERITE_BLOCK),
+            encasedCable("shadow_steel", AllBlocks.SHADOW_STEEL_CASING::get, SoundType.WOOD),
+            encasedCable("refined_radiance", AllBlocks.REFINED_RADIANCE_CASING::get, SoundType.WOOD));
 
     public static final DeferredItem<BlockItem> CABLE_ITEM = ITEMS.registerSimpleBlockItem(CABLE);
 
@@ -556,6 +574,12 @@ public class SplittheAtom {
             BLOCK_ENTITIES.register("cable_connector", () -> BlockEntityType.Builder
                     .<CableConnectorBlockEntity>of((pos, state) -> new CableConnectorBlockEntity(
                             SplittheAtom.CABLE_CONNECTOR_ENTITY.get(), pos, state), CABLE_CONNECTOR.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CableBlockEntity>> CABLE_ENTITY =
+            BLOCK_ENTITIES.register("cable", () -> BlockEntityType.Builder
+                    .<CableBlockEntity>of((pos, state) -> new CableBlockEntity(SplittheAtom.CABLE_ENTITY.get(), pos,
+                            state), CABLE.get(), INSULATED_CABLE.get())
                     .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CableJunctionBlockEntity>> CABLE_JUNCTION_ENTITY =
@@ -630,6 +654,15 @@ public class SplittheAtom {
     public static final DeferredItem<NuclearBombItem> NUCLEAR_BOMB_STAND_LARGE_ITEM = ITEMS.registerItem("nuclear_bomb_stand_large",
             properties -> new NuclearBombItem(NUCLEAR_BOMB_STAND_LARGE.get(), properties));
 
+    public static final DeferredItem<BombFuseItem> TIMED_FUSE = ITEMS.registerItem("timed_fuse",
+            properties -> new BombFuseItem(BombFuse.TIMED, properties.stacksTo(16)));
+
+    public static final DeferredItem<BombFuseItem> ALTITUDE_FUSE = ITEMS.registerItem("altitude_fuse",
+            properties -> new BombFuseItem(BombFuse.ALTITUDE, properties.stacksTo(16)));
+
+    public static final DeferredItem<BombFuseItem> IMPACT_FUSE = ITEMS.registerItem("impact_fuse",
+            properties -> new BombFuseItem(BombFuse.IMPACT, properties.stacksTo(16)));
+
     public static final ResourceKey<JukeboxSong> GEIGER_SONG = ResourceKey.create(Registries.JUKEBOX_SONG,
             ResourceLocation.fromNamespaceAndPath(MODID, "geiger"));
 
@@ -667,6 +700,7 @@ public class SplittheAtom {
                     .displayItems((parameters, output) -> {
                         output.accept(URANIUM_ORE_ITEM.get());
                         output.accept(DEEPSLATE_URANIUM_ORE_ITEM.get());
+                        output.accept(URANIUM_BEARING_PEGMATITE_ITEM.get());
                         output.accept(FLUORITE_ORE_ITEM.get());
                         output.accept(ZIRCONIUM_ORE_ITEM.get());
                         output.accept(RAW_URANIUM_ITEM.get());
@@ -736,6 +770,9 @@ public class SplittheAtom {
                         output.accept(NUCLEAR_BOMB_STAND_SMALL_ITEM.get());
                         output.accept(NUCLEAR_BOMB_STAND_MEDIUM_ITEM.get());
                         output.accept(NUCLEAR_BOMB_STAND_LARGE_ITEM.get());
+                        output.accept(TIMED_FUSE.get());
+                        output.accept(ALTITUDE_FUSE.get());
+                        output.accept(IMPACT_FUSE.get());
                         RadiationRegistry.addToTab(output);
                         FlashlightRegistry.addToTab(output);
                         output.accept(MUSIC_DISC_GEIGER.get());
@@ -774,6 +811,7 @@ public class SplittheAtom {
             modEventBus.addListener(UraniumSolutionClientExtensions::onClientSetup);
             modEventBus.addListener(MineralBrineClientExtensions::onClientSetup);
             modEventBus.addListener(NuclearBombClient::onRegisterClientExtensions);
+            NuclearBombClient.init();
             PonderIndex.addPlugin(new StaPonderPlugin());
         }
 
@@ -797,6 +835,8 @@ public class SplittheAtom {
         RadiationRegistry.register(modEventBus);
         FlashlightRegistry.register(modEventBus);
         SteamBurns.register(modEventBus);
+        CentrifugeArmPoint.register(modEventBus);
+        IrradiateHitAction.register(modEventBus);
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
         modEventBus.addListener(TurbinePortBlockEntity::registerCapabilities);
@@ -930,6 +970,16 @@ public class SplittheAtom {
                 }
             }
         }
+        for (Block cable : List.of(CABLE.get(), INSULATED_CABLE.get())) {
+            for (var state : cable.getStateDefinition().getPossibleStates()) {
+                ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+                BakedModel model = models.get(location);
+                if (model != null && !(model instanceof CableModel)) {
+                    models.put(location, new CableModel(model));
+                    wrapped++;
+                }
+            }
+        }
         LOGGER.debug("Wrapped {} sta block models", wrapped);
     }
 
@@ -988,6 +1038,9 @@ public class SplittheAtom {
             ControlRodBlock.registerMovementChecks();
             ControlRodGuideBlock.registerMovementChecks();
             NuclearBombFootprintBlock.registerMovementChecks();
+            if (ModList.get().isLoaded("simulated")) {
+                SimulatedBombAssembly.register();
+            }
             RadiationSources.bootstrap();
             MineralBrineInteractions.register();
             BlockStressValues.IMPACTS.register(PRESSURISER.get(), () -> HeatTuning.PRESSURISER_STRESS_IMPACT);

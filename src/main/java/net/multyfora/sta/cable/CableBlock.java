@@ -1,7 +1,15 @@
 package net.multyfora.sta.cable;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.content.equipment.wrench.IWrenchableWithBracket;
+import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.multyfora.sta.SplittheAtom;
 
@@ -25,6 +33,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
@@ -34,7 +45,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CableBlock extends Block implements ProperWaterloggedBlock, IWrenchable {
+public class CableBlock extends Block implements ProperWaterloggedBlock, IWrenchableWithBracket, IBE<CableBlockEntity> {
 
     private static final VoxelShape[] SHAPES = shapes();
 
@@ -102,6 +113,9 @@ public class CableBlock extends Block implements ProperWaterloggedBlock, IWrench
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
             BlockPos pos, BlockPos neighbourPos) {
         updateWater(level, state, pos);
+        if (bracket(level, pos) != null) {
+            return state;
+        }
         return CableShape.updated(state, direction, neighbour);
     }
 
@@ -119,7 +133,10 @@ public class CableBlock extends Block implements ProperWaterloggedBlock, IWrench
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         CableNet.changed();
-        super.onRemove(state, level, pos, newState, moved);
+        if (!state.is(newState.getBlock()) && !moved) {
+            removeBracket(level, pos, true).ifPresent(stack -> Block.popResource(level, pos, stack));
+        }
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override
@@ -141,7 +158,17 @@ public class CableBlock extends Block implements ProperWaterloggedBlock, IWrench
             }
             BlockState wrapped = CableShape.copySides(state,
                     SplittheAtom.INSULATED_CABLE.get().defaultBlockState());
+            BracketedBlockEntityBehaviour held = bracket(level, pos);
+            BlockState kept = held == null ? null : held.getBracket();
+            if (held != null) {
+                held.removeBracket(true);
+            }
             level.setBlock(pos, wrapped, 3);
+            BracketedBlockEntityBehaviour moved = BlockEntityBehaviour.get(level, pos,
+                    BracketedBlockEntityBehaviour.TYPE);
+            if (kept != null && moved != null) {
+                moved.applyBracket(kept);
+            }
             level.playSound(null, pos, SoundType.WET_GRASS.getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
             if (!player.isCreative()) {
                 stack.shrink(1);
@@ -167,11 +194,44 @@ public class CableBlock extends Block implements ProperWaterloggedBlock, IWrench
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
+        if (tryRemoveBracket(context)) {
+            return InteractionResult.SUCCESS;
+        }
         if (!level.isClientSide()) {
             CableShape.relay(level, context.getClickedPos(), context.getClickedFace());
             IWrenchable.playRotateSound(level, context.getClickedPos());
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public Optional<ItemStack> removeBracket(BlockGetter level, BlockPos pos, boolean inOnReplacedContext) {
+        BracketedBlockEntityBehaviour behaviour = bracket(level, pos);
+        BlockState removed = behaviour == null ? null : behaviour.removeBracket(inOnReplacedContext);
+        return removed == null ? Optional.empty() : Optional.of(new ItemStack(removed.getBlock()));
+    }
+
+    @Nullable
+    private static BracketedBlockEntityBehaviour bracket(BlockGetter level, BlockPos pos) {
+        BracketedBlockEntityBehaviour behaviour = BlockEntityBehaviour.get(level, pos,
+                BracketedBlockEntityBehaviour.TYPE);
+        return behaviour != null && behaviour.isBracketPresent() ? behaviour : null;
+    }
+
+    @Override
+    public Class<CableBlockEntity> getBlockEntityClass() {
+        return CableBlockEntity.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends CableBlockEntity> getBlockEntityType() {
+        return SplittheAtom.CABLE_ENTITY.get();
+    }
+
+    @Override
+    public <S extends BlockEntity> BlockEntityTicker<S> getTicker(Level level, BlockState state,
+            BlockEntityType<S> type) {
+        return null;
     }
 
     @Override

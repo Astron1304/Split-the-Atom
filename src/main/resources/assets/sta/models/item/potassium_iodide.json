@@ -11,25 +11,5 @@
     "fixed": {
       "parent": "sta:item/potassium_iodide_icon"
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "sta:use": 0.3
-      },
-      "model": "sta:item/potassium_iodide_open"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.4
-      },
-      "model": "sta:item/potassium_iodide_pill"
-    },
-    {
-      "predicate": {
-        "sta:use": 0.86
-      },
-      "model": "sta:item/potassium_iodide_taken"
-    }
-  ]
+  }
 }

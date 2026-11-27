@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -65,12 +66,16 @@ public class NuclearBombPartBlock extends Block implements IWrenchable, IProxyHo
         return state.getValue(CELL) < tier.length() * tier.height() * tier.width();
     }
 
+    public static BlockPos masterPos(BlockState state, BlockPos pos) {
+        return master(state, pos);
+    }
+
     static BlockPos master(BlockState state, BlockPos pos) {
         return state.getValue(TIER).masterOf(pos, state.getValue(CELL), state.getValue(FACING));
     }
 
     @Nullable
-    private static BlockPos liveMaster(BlockState state, BlockGetter level, BlockPos pos) {
+    static BlockPos liveMaster(BlockState state, BlockGetter level, BlockPos pos) {
         if (!inRange(state)) {
             return null;
         }
@@ -81,8 +86,18 @@ public class NuclearBombPartBlock extends Block implements IWrenchable, IProxyHo
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return inRange(state) ? state.getValue(TIER).outlineFrom(state.getValue(FACING), state.getValue(CELL))
-                : Shapes.block();
+        return getCollisionShape(state, level, pos, context);
+    }
+
+    @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return inRange(state) && !state.getValue(TIER).collisionFrom(state.getValue(FACING), state.getValue(CELL)).isEmpty()
+                ? Shapes.block() : Shapes.empty();
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
@@ -103,7 +118,7 @@ public class NuclearBombPartBlock extends Block implements IWrenchable, IProxyHo
         }
         BlockState masterState = level.getBlockState(master);
         if (masterState.getBlock() instanceof NuclearBombBlock bomb) {
-            bomb.checkSignal(masterState, level, master, pos);
+            bomb.checkSignal(masterState, level, master);
         }
     }
 
@@ -118,7 +133,7 @@ public class NuclearBombPartBlock extends Block implements IWrenchable, IProxyHo
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide && !movedByPiston) {
             BlockPos master = liveMaster(state, level, pos);
             if (master != null) {
                 level.destroyBlock(master, true);

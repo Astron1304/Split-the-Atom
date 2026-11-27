@@ -68,6 +68,11 @@ public class GeneratorBlockEntity extends GeneratingKineticBlockEntity implement
     private boolean motor;
     private float generated;
     private float offered;
+    private int received;
+    private double income;
+    private double smoothFill;
+    private double smoothShare;
+    private int heldTicks;
     private float wantedSU;
     private float loadSU;
     private float impact;
@@ -281,6 +286,9 @@ public class GeneratorBlockEntity extends GeneratingKineticBlockEntity implement
 
     private void tickDriver() {
         boolean alternator = alternator();
+        income += (received - income) * GeneratorTuning.MOTOR_INCOME_RATE;
+        received = 0;
+        smoothFill += (energy / (double) energyCapacity() - smoothFill) * GeneratorTuning.MOTOR_FILL_RATE;
         if (motor) {
             tickMotor();
         } else if (alternator && getTheoreticalSpeed() != 0.0F) {
@@ -337,22 +345,25 @@ public class GeneratorBlockEntity extends GeneratingKineticBlockEntity implement
             generated = setting;
             updateGeneratedRotation();
         }
-        double fill = energy / (double) energyCapacity();
-        double share = Mth.clamp((fill - GeneratorTuning.MOTOR_FILL_LOW)
-                / (GeneratorTuning.MOTOR_FILL_HIGH - GeneratorTuning.MOTOR_FILL_LOW),
-                GeneratorTuning.MOTOR_IDLE_FRACTION, 1.0D);
-        float wanted = (float) Math.max(GeneratorTuning.MOTOR_IDLE_FRACTION,
-                Math.round(share * GeneratorTuning.MOTOR_STEPS) / (double) GeneratorTuning.MOTOR_STEPS);
-        if (wanted != offered) {
-            offered = wanted;
+        double rated = ratedSU();
+        double fed = income * size().efficiency() / (GeneratorTuning.FE_PER_SU * rated);
+        double share = Mth.clamp(fed + GeneratorTuning.MOTOR_FILL_GAIN
+                * (smoothFill - GeneratorTuning.MOTOR_FILL_TARGET), GeneratorTuning.MOTOR_IDLE_FRACTION, 1.0D);
+        smoothShare += (share - smoothShare) * GeneratorTuning.MOTOR_SHARE_RATE;
+        double drift = Math.abs(smoothShare - offered);
+        boolean pinned = share >= 1.0D || share <= GeneratorTuning.MOTOR_IDLE_FRACTION;
+        heldTicks = drift >= GeneratorTuning.MOTOR_DEADBAND || pinned && drift > 0.001D ? heldTicks + 1 : 0;
+        if (drift >= GeneratorTuning.MOTOR_JUMP || heldTicks >= GeneratorTuning.MOTOR_HOLD_TICKS) {
+            offered = (float) (pinned && Math.abs(share - smoothShare) < GeneratorTuning.MOTOR_DEADBAND ? share
+                    : smoothShare);
+            heldTicks = 0;
             KineticNetwork network = hasNetwork() ? getOrCreateNetwork() : null;
             if (network != null) {
                 network.updateCapacityFor(this, calculateAddedStressCapacity());
             }
         }
-        double used = ratedSU() * offered;
-        double cost = used * GeneratorTuning.FE_PER_SU / size().efficiency();
-        carry += cost;
+        double perSU = GeneratorTuning.FE_PER_SU / size().efficiency();
+        carry += rated * share * perSU;
         int whole = (int) carry;
         if (energy < whole) {
             carry = 0.0D;
@@ -361,8 +372,8 @@ public class GeneratorBlockEntity extends GeneratingKineticBlockEntity implement
         }
         carry -= whole;
         energy -= whole;
-        loadSU = (float) used;
-        rateFE = (float) cost;
+        loadSU = (float) (rated * offered);
+        rateFE = (float) (rated * offered * perSU);
         setChanged();
     }
 
@@ -384,6 +395,8 @@ public class GeneratorBlockEntity extends GeneratingKineticBlockEntity implement
             motor = true;
             generated = setting;
             offered = (float) GeneratorTuning.MOTOR_IDLE_FRACTION;
+            smoothShare = offered;
+            heldTicks = 0;
             carry = 0.0D;
             updateGeneratedRotation();
             sendData();
@@ -457,6 +470,7 @@ public class GeneratorBlockEntity extends GeneratingKineticBlockEntity implement
         if (!simulate) {
             if (taken > 0) {
                 energy += taken;
+                received += taken;
                 setChanged();
             }
         }

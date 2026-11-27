@@ -20,5 +20,7 @@ public final class NukeNetwork {
                 (payload, context) -> NukeClient.handleStart(payload));
         registrar.playToClient(NukeClearPayload.TYPE, NukeClearPayload.STREAM_CODEC,
                 (payload, context) -> NukeClient.handleClear());
+        registrar.playToClient(EmpPayload.TYPE, EmpPayload.STREAM_CODEC,
+                (payload, context) -> Emp.handleClient(payload));
     }
 }

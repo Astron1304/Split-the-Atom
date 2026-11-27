@@ -134,6 +134,9 @@ public final class NukeClient {
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
             ticks++;
         }
+        if (mc.level != null) {
+            Emp.tickClient(mc.level);
+        }
     }
 
     static void prune(ClientLevel level, double now) {
@@ -143,6 +146,7 @@ public final class NukeClient {
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         BLASTS.clear();
+        Emp.clearClient();
         NukeAudio.stopAll();
         NukeRenderer.releaseTargets();
     }
@@ -166,9 +170,9 @@ public final class NukeClient {
         if (seconds < 0.0D) {
             return 0.0D;
         }
-        double first = Math.exp(-seconds / 0.07D);
-        double second = Math.pow(Math.min(seconds / 0.35D, 1.0D), 2.5D) * Math.exp(-Math.max(seconds - 0.35D, 0.0D) / 0.6D);
-        return Math.min(1.0D, first + 0.8D * second);
+        double first = Math.exp(-seconds / 0.2D);
+        double second = Math.pow(Math.min(seconds / 0.5D, 1.0D), 2.5D) * Math.exp(-Math.max(seconds - 0.5D, 0.0D) / 1.3D);
+        return Math.min(1.0D, first + 0.9D * second);
     }
 
     static float[] blackbody(double kelvin) {

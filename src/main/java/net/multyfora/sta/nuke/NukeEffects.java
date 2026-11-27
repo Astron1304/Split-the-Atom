@@ -1,6 +1,8 @@
 package net.multyfora.sta.nuke;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -37,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -104,6 +107,11 @@ public final class NukeEffects {
         }
     }
 
+    public record Burst(Vec3 pos, float power) {
+    }
+
+    private static final int RECENT_KEPT = 64;
+    private static final Deque<Burst> RECENT = new ArrayDeque<>();
     private static final Map<Integer, Detonation> ACTIVE = new LinkedHashMap<>();
     private static final List<NukeDestruction> LINGERING = new ArrayList<>();
     private static int nextId = 1;
@@ -124,10 +132,15 @@ public final class NukeEffects {
         Detonation detonation = new Detonation(nextId++, level, pos, power, findGround(level, pos, true),
                 findGround(level, pos, false), destroyBlocks);
         ACTIVE.put(detonation.id, detonation);
+        RECENT.addLast(new Burst(pos, power));
+        if (RECENT.size() > RECENT_KEPT) {
+            RECENT.removeFirst();
+        }
         Fallout.prompt(level, pos, power);
         Fallout.depositBurst(level, pos, power, detonation.groundY);
         NukeWarnings.report(level, pos, power, NukeWarnings.AFTERMATH_TICKS);
         PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload(level.getGameTime()));
+        Emp.blast(level, pos, power);
         return detonation;
     }
 
@@ -158,6 +171,7 @@ public final class NukeEffects {
         int count = ACTIVE.size();
         ACTIVE.clear();
         LINGERING.clear();
+        Emp.clearBlasts(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PacketDistributor.sendToPlayer(player, new NukeClearPayload());
         }
@@ -175,6 +189,14 @@ public final class NukeEffects {
             PacketDistributor.sendToPlayersInDimension(level, detonation.toPayload(level.getGameTime()));
         }
         return ACTIVE.size();
+    }
+
+    public static boolean shatters(BlockState state, BlockPos pos, double distance, float power, double jitter) {
+        return NukeDestruction.shatters(state, pos, distance, power, jitter);
+    }
+
+    public static List<Burst> recentBursts() {
+        return List.copyOf(RECENT);
     }
 
     public static Collection<Detonation> active() {
@@ -303,6 +325,7 @@ public final class NukeEffects {
 
     private static void strikeEntities(ServerLevel level, Detonation detonation, double front) {
         double radius = Math.min(front, reach(detonation));
+        SableCompat.push(level, detonation.pos, detonation.power, radius, detonation.struck);
         List<Entity> reached = new ArrayList<>();
         for (Entity entity : level.getEntities((Entity) null, new AABB(detonation.pos, detonation.pos).inflate(radius),
                 entity -> !entity.isSpectator() && !(entity instanceof FallingBlockEntity))) {

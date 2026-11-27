@@ -369,6 +369,27 @@ final class NukeDestruction {
         }
     }
 
+    static boolean shatters(BlockState state, BlockPos pos, double distance, double power, double jitter) {
+        if (indestructible(state, pos)) {
+            return false;
+        }
+        double scale = NukeScale.scale(power);
+        if (distance < NukeScale.FIREBALL * scale * 0.62D) {
+            return true;
+        }
+        if (state.is(BlockTags.LEAVES)) {
+            return distance < NukeScale.THERMAL * scale * 1.5D * jitter;
+        }
+        if (state.is(Tags.Blocks.GLASS_BLOCKS) || state.is(Tags.Blocks.GLASS_PANES)) {
+            return distance < NukeScale.GLASS * scale * jitter;
+        }
+        if (state.canBeReplaced() || state.is(BlockTags.FLOWERS) || state.is(BlockTags.SAPLINGS)) {
+            return distance < NukeScale.THERMAL * scale * 1.25D * jitter;
+        }
+        return state.getBlock().getExplosionResistance()
+                < RESISTANCE_PER_PRESSURE * NukeScale.overpressure(power, distance) * jitter;
+    }
+
     private boolean blast(BlockPos pos, BlockState state, boolean exposed) {
         if (indestructible(state, pos)) {
             return false;

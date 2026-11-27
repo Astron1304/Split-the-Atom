@@ -366,14 +366,6 @@
             ]
         },
         {
-            "name": "Grade",
-            "type": "float",
-            "count": 1,
-            "values": [
-                0.0
-            ]
-        },
-        {
             "name": "VolumeTexel",
             "type": "float",
             "count": 2,
