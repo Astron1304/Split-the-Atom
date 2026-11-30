@@ -121,6 +121,7 @@ public final class RadiationEvents {
     public static void onServerStopped(ServerStoppedEvent event) {
         RadiationExposure.forgetAll();
         SourceCache.clear();
+        ContraptionSources.clear();
     }
 
     @SubscribeEvent

@@ -29,6 +29,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.multyfora.sta.StaClientConfig;
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.turbine.TurbineRotorBlock;
 
@@ -94,9 +95,12 @@ public class SteamJetParticle extends Particle {
 
     private final MouthKey mouthKey;
     private final boolean isPrecursorLeak;
-    private final float dirX, dirY, dirZ;
-    private final float bAX, bAY, bAZ;
-    private final float bBX, bBY, bBZ;
+    private final Vec3 mouth;
+    private final Direction face;
+    private final boolean onSubLevel;
+    private float dirX, dirY, dirZ;
+    private float bAX, bAY, bAZ;
+    private float bBX, bBY, bBZ;
     private final float phaseA, phaseB;
 
 
@@ -189,25 +193,10 @@ public class SteamJetParticle extends Particle {
         this.currentPressure = this.targetPressure;
         this.currentTemperature = this.targetTemperature;
 
-        Direction face = options.face();
-        this.dirX = face.getStepX();
-        this.dirY = face.getStepY();
-        this.dirZ = face.getStepZ();
-        if (Math.abs(dirY) > 0.9F) {
-            this.bAX = 1.0F;
-            this.bAY = 0.0F;
-            this.bAZ = 0.0F;
-            this.bBX = 0.0F;
-            this.bBY = 0.0F;
-            this.bBZ = 1.0F;
-        } else {
-            this.bAX = -dirZ;
-            this.bAY = 0.0F;
-            this.bAZ = dirX;
-            this.bBX = 0.0F;
-            this.bBY = 1.0F;
-            this.bBZ = 0.0F;
-        }
+        this.mouth = new Vec3(x, y, z);
+        this.face = options.face();
+        this.onSubLevel = SableCompat.onSubLevel(level, mouth);
+        aim();
 
 
         long uniqueSeed = System.nanoTime()
@@ -223,6 +212,49 @@ public class SteamJetParticle extends Particle {
 
         updateAxisCollision();
         spawnInitialStartPop();
+    }
+
+    private boolean aim() {
+        float[] frame = frame(level, mouth, face, onSubLevel, 1.0F);
+        if (frame == null) {
+            return false;
+        }
+        if (onSubLevel) {
+            setPos(frame[9], frame[10], frame[11]);
+        }
+        dirX = frame[0];
+        dirY = frame[1];
+        dirZ = frame[2];
+        bAX = frame[3];
+        bAY = frame[4];
+        bAZ = frame[5];
+        bBX = frame[6];
+        bBY = frame[7];
+        bBZ = frame[8];
+        return true;
+    }
+
+    static float[] frame(ClientLevel level, Vec3 mouth, Direction face, boolean onSubLevel, float up) {
+        Vec3 at = mouth;
+        Vec3 dir = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
+        if (onSubLevel) {
+            if (!SableCompat.onSubLevel(level, mouth)) {
+                return null;
+            }
+            at = SableCompat.toWorld(level, mouth);
+            dir = SableCompat.toWorldNormal(level, mouth, dir).normalize();
+        }
+        Vec3 a;
+        Vec3 b;
+        if (Math.abs(dir.y) > 0.9D) {
+            a = new Vec3(1.0D, 0.0D, 0.0D).subtract(dir.scale(dir.x)).normalize();
+            b = a.cross(dir).normalize().scale(Math.signum(dir.y));
+        } else {
+            a = new Vec3(-dir.z, 0.0D, dir.x).normalize();
+            b = a.cross(dir).normalize().scale(up);
+        }
+        return new float[] { (float) dir.x, (float) dir.y, (float) dir.z, (float) a.x, (float) a.y, (float) a.z,
+                (float) b.x, (float) b.y, (float) b.z, (float) at.x, (float) at.y, (float) at.z };
     }
 
     public void keepAlive(SteamJetOptions options) {
@@ -377,7 +409,11 @@ public class SteamJetParticle extends Particle {
         this.currentPressure = Mth.lerp(0.20F, this.currentPressure, this.targetPressure);
         this.currentTemperature = Mth.lerp(0.15F, this.currentTemperature, this.targetTemperature);
 
-        if ((activeAge & 3) == 0) {
+        if (onSubLevel && !aim()) {
+            stopping = true;
+        }
+
+        if (onSubLevel || (activeAge & 3) == 0) {
             updateAxisCollision();
         }
 

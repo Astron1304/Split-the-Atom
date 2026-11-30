@@ -196,6 +196,7 @@ public final class HydrogenClouds {
         Vec3 at = cloud.top;
         float power = explosionPower(energy);
         ReactorAccidents.explode(level, at, power, true);
+        MeltdownVisuals.fireball(level, at, power, detonation);
         for (BlockPos cell : cloud.cells) {
             if (level.random.nextInt(24) == 0) {
                 level.sendParticles(ParticleTypes.FLAME, cell.getX() + 0.5D, cell.getY() + 0.5D, cell.getZ() + 0.5D,

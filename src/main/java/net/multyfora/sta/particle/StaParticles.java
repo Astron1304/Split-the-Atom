@@ -90,6 +90,25 @@ public final class StaParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ELECTRIC_SPARK =
             PARTICLES.register("electric_spark", () -> new SimpleParticleType(true));
 
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ReactorSmokeOptions>> REACTOR_SMOKE =
+            PARTICLES.register("reactor_smoke", () -> new ParticleType<ReactorSmokeOptions>(true) {
+                @Override
+                public MapCodec<ReactorSmokeOptions> codec() {
+                    return ReactorSmokeOptions.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, ReactorSmokeOptions> streamCodec() {
+                    return ReactorSmokeOptions.STREAM_CODEC;
+                }
+            });
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER =
+            PARTICLES.register("ember", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> IONIZED_AIR =
+            PARTICLES.register("ionized_air", () -> new SimpleParticleType(true));
+
     private StaParticles() {
     }
 }

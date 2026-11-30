@@ -13,6 +13,7 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaGoggles;
+import net.multyfora.sta.StaNbt;
 import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.cherenkov.CherenkovClient;
 import net.multyfora.sta.fuel.FuelRodBlockEntity;
@@ -20,13 +21,16 @@ import net.multyfora.sta.fuel.RodThermal;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.TankHeat;
 import net.multyfora.sta.heat.WaterPhysics;
+import net.multyfora.sta.particle.ReactorSmokeOptions;
 import net.multyfora.sta.particle.StaParticles;
 import net.multyfora.sta.particle.SteamJetOptions;
 import net.multyfora.sta.radiation.Irradiation;
 import net.multyfora.sta.reactor.ControlRodBlock;
 import net.multyfora.sta.reactor.HeatPipeNetwork;
 import net.multyfora.sta.reactor.HydrogenClouds;
+import net.multyfora.sta.reactor.LidLaunch;
 import net.multyfora.sta.reactor.MeltdownTuning;
+import net.multyfora.sta.reactor.MeltdownVisuals;
 import net.multyfora.sta.reactor.ReactorAccidents;
 import net.multyfora.sta.reactor.ReactorCore;
 import net.multyfora.sta.reactor.ReactorKinetics;
@@ -41,7 +45,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -211,13 +214,17 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (level == null || level.isClientSide) {
             return;
         }
-        if (isController() || (controller == null && isFloorCorner())) {
+        if (isController() || (controller == null && isFloorCorner()) || isOrphaned()) {
             SteelVatStructure.rebuild(level, worldPosition);
         }
         if (isController() && (Math.abs(temperature - syncedTemperature) >= HeatTuning.TANK_SYNC_EPSILON
                 || Math.abs(pressure - syncedPressure) >= 1.0D)) {
             notifyUpdate();
         }
+    }
+
+    private boolean isOrphaned() {
+        return controller != null && level.isLoaded(controller) && getControllerBE() == null;
     }
 
     private boolean isFloorCorner() {
@@ -540,8 +547,9 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         Vec3 at = Vec3.atCenterOf(worldPosition).add(0.0D, shape.height() / 2.0D, 0.0D);
         BlockPos vent = ventPos();
         StaAdvancements.awardNear(level, at, WITNESS_RADIUS * 4.0D, StaAdvancements.MELTDOWN);
-        blowLid(level, shape);
-        ReactorAccidents.steamExplosion(level, at, MeltdownTuning.FCI_EFFICIENCY * fragmentHeat);
+        blowLid(level, shape, MeltdownTuning.explosionPower(MeltdownTuning.FCI_EFFICIENCY * fragmentHeat));
+        ReactorAccidents.steamExplosion(level, at, MeltdownTuning.FCI_EFFICIENCY * fragmentHeat, 2 * radius + 1,
+                shape.height(), true);
         dumpAccident(level, at, vent);
         scanCooldown = 0;
         return true;
@@ -680,9 +688,14 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         int dz = level.random.nextInt(2 * reach + 1) - reach;
         double x = worldPosition.getX() + dx + level.random.nextDouble();
         double z = worldPosition.getZ() + dz + level.random.nextDouble();
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, top, z, 1, 0.2D, 0.1D, 0.2D, 0.04D);
+        float glow = meltedRods > 0 ? Math.min(1.0F, 0.35F + meltedRods * 0.08F) : 0.0F;
+        MeltdownVisuals.send(level, new ReactorSmokeOptions(0.8F + radius * 0.25F, glow, 1.0F), x, top, z, 1, 0.3D,
+                0.1D, 0.3D, 0.02D);
         if (meltedRods > 0) {
             level.sendParticles(StaParticles.FALLOUT_DUST.get(), x, top, z, 2, 0.4D, 0.3D, 0.4D, 0.01D);
+            if (level.random.nextInt(3) == 0) {
+                MeltdownVisuals.embers(level, new Vec3(x, top, z), 2 + level.random.nextInt(4), 0.3D, 0.12D);
+            }
         }
     }
 
@@ -1160,15 +1173,20 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         BlockPos vented = ventPos();
         Vec3 at = Vec3.atCenterOf(worldPosition.above(shape.height()));
         StaAdvancements.awardNear(level, at, WITNESS_RADIUS, StaAdvancements.TANK_BURST);
-        blowLid(level, shape);
+        blowLid(level, shape, MeltdownTuning.explosionPower(burstEnergy()));
         dumpAccident(level, at, vented);
         emergency = true;
     }
 
+    private double burstEnergy() {
+        double superheat = Math.max(0.0D, temperature - 373.15D) * HeatTuning.TANK_LIQUID_SPECIFIC_HEAT;
+        return Math.max(0.0D, pressure - HeatTuning.AMBIENT_PRESSURE) * gasVolume() / 0.33D
+                + tank.getFluidAmount() * superheat * 0.05D;
+    }
+
     private void dumpAccident(ServerLevel level, Vec3 at, BlockPos vented) {
         double superheat = Math.max(0.0D, temperature - 373.15D) * HeatTuning.TANK_LIQUID_SPECIFIC_HEAT;
-        double energy = Math.max(0.0D, pressure - HeatTuning.AMBIENT_PRESSURE) * gasVolume() / 0.33D
-                + tank.getFluidAmount() * superheat * 0.05D;
+        double energy = burstEnergy();
         boolean bursting = pressure > 10.0D * HeatTuning.AMBIENT_PRESSURE;
         if (bursting) {
             int flashed = (int) (tank.getFluidAmount() * superheat / (superheat + HeatTuning.TANK_LATENT_HEAT));
@@ -1187,14 +1205,20 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
         double longLived = retainedLong + pendingLong;
         retainedShort = retainedLong = pendingShort = pendingLong = 0.0D;
         if (bursting) {
-            ReactorAccidents.steamExplosion(level, at, energy);
+            SteelVatStructure.Shape shape = getShape();
+            ReactorAccidents.steamExplosion(level, at, energy, 2 * radius + 1, shape == null ? 1 : shape.height(),
+                    meltedRods > 0);
         }
         ReactorAccidents.release(level, at, shortLived, longLived);
         HydrogenClouds.ignite(level, vented);
     }
 
-    private void blowLid(ServerLevel level, SteelVatStructure.Shape shape) {
+    private void blowLid(ServerLevel level, SteelVatStructure.Shape shape, float power) {
         if (!shape.closed()) {
+            return;
+        }
+        if (LidLaunch.fly(level, worldPosition, LidLaunch.blocks(level, worldPosition, shape),
+                LidLaunch.speedFor(power), LidLaunch.spinFor(power), level.random) != null) {
             return;
         }
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -1472,7 +1496,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         if (controller != null) {
-            tag.put(KEY_CONTROLLER, NbtUtils.writeBlockPos(controller));
+            StaNbt.putRelative(tag, KEY_CONTROLLER, worldPosition, controller);
             tag.putInt(KEY_RADIUS, radius);
             tag.putInt(KEY_BEVEL, bevel);
             tag.putInt(KEY_HEIGHT, height);
@@ -1538,7 +1562,7 @@ public class SteelVatBlockEntity extends SmartBlockEntity implements IHaveGoggle
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         SteelVatStructure.Shape before = getShape();
-        controller = NbtUtils.readBlockPos(tag, KEY_CONTROLLER).orElse(null);
+controller = StaNbt.getRelative(tag, KEY_CONTROLLER, worldPosition);
         radius = controller == null ? 0 : tag.getInt(KEY_RADIUS);
         bevel = controller == null ? 0 : tag.contains(KEY_BEVEL) ? tag.getInt(KEY_BEVEL) : radius;
         height = controller == null ? 0 : tag.getInt(KEY_HEIGHT);

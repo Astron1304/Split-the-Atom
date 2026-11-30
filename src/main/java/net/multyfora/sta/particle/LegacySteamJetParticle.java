@@ -32,6 +32,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.turbine.TurbineRotorBlock;
 
@@ -101,25 +102,21 @@ public class LegacySteamJetParticle extends Particle {
         super(level, x, y, z);
         this.reach = Math.max(options.reach(), 1.0F);
         this.size = Math.max(options.size(), 0.1F);
-        Direction face = options.face();
-        this.dirX = face.getStepX();
-        this.dirY = face.getStepY();
-        this.dirZ = face.getStepZ();
-        if (Math.abs(dirY) > 0.9F) {
-            this.bAX = 1.0F;
-            this.bAY = 0.0F;
-            this.bAZ = 0.0F;
-            this.bBX = 0.0F;
-            this.bBY = 0.0F;
-            this.bBZ = 1.0F;
-        } else {
-            this.bAX = -dirZ;
-            this.bAY = 0.0F;
-            this.bAZ = dirX;
-            this.bBX = 0.0F;
-            this.bBY = -1.0F;
-            this.bBZ = 0.0F;
+        Vec3 mouth = new Vec3(x, y, z);
+        boolean onSubLevel = SableCompat.onSubLevel(level, mouth);
+        float[] frame = SteamJetParticle.frame(level, mouth, options.face(), onSubLevel, -1.0F);
+        if (onSubLevel) {
+            setPos(frame[9], frame[10], frame[11]);
         }
+        this.dirX = frame[0];
+        this.dirY = frame[1];
+        this.dirZ = frame[2];
+        this.bAX = frame[3];
+        this.bAY = frame[4];
+        this.bAZ = frame[5];
+        this.bBX = frame[6];
+        this.bBY = frame[7];
+        this.bBZ = frame[8];
         this.liftScale = 1.0F - Math.abs(dirY);
         this.lifetime = HeatTuning.STEAM_JET_LIFE;
         this.hasPhysics = false;

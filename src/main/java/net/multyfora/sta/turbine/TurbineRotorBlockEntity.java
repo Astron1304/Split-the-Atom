@@ -7,11 +7,11 @@ import org.jetbrains.annotations.Nullable;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaNbt;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -80,13 +80,13 @@ public class TurbineRotorBlockEntity extends KineticBlockEntity implements Turbi
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         if (controller != null) {
-            tag.put(KEY_CONTROLLER, NbtUtils.writeBlockPos(controller));
+            StaNbt.putRelative(tag, KEY_CONTROLLER, worldPosition, controller);
         }
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        controller = NbtUtils.readBlockPos(tag, KEY_CONTROLLER).orElse(null);
+        controller = StaNbt.getRelative(tag, KEY_CONTROLLER, worldPosition);
     }
 }

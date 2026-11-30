@@ -1,5 +1,6 @@
 package net.multyfora.sta.radiation;
 
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.nuke.NukeScale;
 
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +18,7 @@ public final class Fallout {
         if (!RadiationConfig.enabled() || !RadiationConfig.falloutEnabled()) {
             return null;
         }
+        burst = SableCompat.toWorld(level, burst);
         double scale = NukeScale.scale(power);
         double height = Math.max(0.0D, burst.y - groundY);
         double ratio = height / (NukeScale.FIREBALL * scale);
@@ -31,6 +33,7 @@ public final class Fallout {
         if (!RadiationConfig.enabled() || !RadiationConfig.falloutEnabled()) {
             return null;
         }
+        pos = SableCompat.toWorld(level, pos);
         RandomSource random = RandomSource.create(level.getGameTime() ^ Double.doubleToLongBits(pos.x * 17.0D + pos.z));
         FalloutPlume plume = FalloutPlume.spill(pos.x, pos.z, level.getGameTime(), referenceRate, radius,
                 Math.max(halfLifeDays, 1.0D), random);
@@ -57,6 +60,7 @@ public final class Fallout {
         if (!RadiationConfig.enabled()) {
             return 0;
         }
+        burst = SableCompat.toWorld(level, burst);
         double radius = promptRadius(power);
         int hit = 0;
         for (ServerPlayer player : level.players()) {

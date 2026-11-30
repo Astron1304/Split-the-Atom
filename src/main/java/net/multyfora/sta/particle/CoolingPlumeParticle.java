@@ -7,8 +7,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
+import org.joml.Matrix4d;
+import org.joml.Vector3d;
+
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.tower.CoolingTowerBlockEntity;
 import net.multyfora.sta.tower.DraftField;
 import net.multyfora.sta.tower.DraftSite;
@@ -142,7 +148,29 @@ public class CoolingPlumeParticle extends Particle {
 
     @Override
     public AABB getRenderBoundingBox(float partialTicks) {
-        return new AABB(boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
+        Matrix4d toWorld = toWorld();
+        if (toWorld == null) {
+            return new AABB(boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
+        }
+        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        Vector3d corner = new Vector3d();
+        for (int i = 0; i < 8; i++) {
+            toWorld.transformPosition(corner.set((i & 1) == 0 ? boxMinX : boxMaxX, (i & 2) == 0 ? boxMinY : boxMaxY,
+                    (i & 4) == 0 ? boxMinZ : boxMaxZ));
+            minX = Math.min(minX, corner.x);
+            minY = Math.min(minY, corner.y);
+            minZ = Math.min(minZ, corner.z);
+            maxX = Math.max(maxX, corner.x);
+            maxY = Math.max(maxY, corner.y);
+            maxZ = Math.max(maxZ, corner.z);
+        }
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    @Nullable
+    private Matrix4d toWorld() {
+        return SableCompat.renderMatrix(level, new Vec3(site.centreX(), site.baseY(), site.centreZ()));
     }
 
     @Override
@@ -404,15 +432,22 @@ public class CoolingPlumeParticle extends Particle {
         double camX = cam.x;
         double camY = cam.y;
         double camZ = cam.z;
+        Matrix4d toWorld = toWorld();
+        Vector3d at = new Vector3d();
 
         int count = 0;
         for (int i = 0; i < MAX_PUFFS; i++) {
             if (!pAlive[i]) {
                 continue;
             }
-            double ix = Mth.lerp(partialTicks, pxo[i], px[i]) - camX;
-            double iy = Mth.lerp(partialTicks, pyo[i], py[i]) - camY;
-            double iz = Mth.lerp(partialTicks, pzo[i], pz[i]) - camZ;
+            at.set(Mth.lerp(partialTicks, pxo[i], px[i]), Mth.lerp(partialTicks, pyo[i], py[i]),
+                    Mth.lerp(partialTicks, pzo[i], pz[i]));
+            if (toWorld != null) {
+                toWorld.transformPosition(at);
+            }
+            double ix = at.x - camX;
+            double iy = at.y - camY;
+            double iz = at.z - camZ;
             double distSq = ix * ix + iy * iy + iz * iz;
             long distBits = (0x7FFFFFFFL - (long) Math.min(distSq * 64.0D, 2.0E9D)) & 0x7FFFFFFFL;
             sortKeys[count++] = (distBits << 16) | (i & 0xFFFF);
@@ -442,9 +477,13 @@ public class CoolingPlumeParticle extends Particle {
             float wx = (float) Mth.lerp(partialTicks, pxo[i], px[i]);
             float wy = (float) Mth.lerp(partialTicks, pyo[i], py[i]);
             float wz = (float) Mth.lerp(partialTicks, pzo[i], pz[i]);
-            float rx = (float) (wx - camX);
-            float ry = (float) (wy - camY);
-            float rz = (float) (wz - camZ);
+            at.set(wx, wy, wz);
+            if (toWorld != null) {
+                toWorld.transformPosition(at);
+            }
+            float rx = (float) (at.x - camX);
+            float ry = (float) (at.y - camY);
+            float rz = (float) (at.z - camZ);
             float viewDist = Mth.sqrt(rx * rx + ry * ry + rz * rz);
             float size = Mth.lerp(partialTicks, pSizeOld[i], pSize[i]);
             if (viewDist < 0.1F) {

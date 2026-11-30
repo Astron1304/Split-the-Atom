@@ -6,7 +6,6 @@ import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.particle.StaParticles;
 import net.multyfora.sta.radiation.Fallout;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,6 +24,10 @@ public final class ReactorAccidents {
         breakBlocks = value;
     }
 
+    public static boolean breakBlocks() {
+        return breakBlocks;
+    }
+
     public static float lastPower() {
         return lastPower;
     }
@@ -36,15 +39,19 @@ public final class ReactorAccidents {
     }
 
     public static float steamExplosion(ServerLevel level, Vec3 at, double kilojoules) {
+        return steamExplosion(level, at, kilojoules, 1.0F, 1.0F, false);
+    }
+
+    public static float steamExplosion(ServerLevel level, Vec3 at, double kilojoules, float width, float height,
+            boolean molten) {
         float power = explosionPower(kilojoules);
         if (power <= 0.0F) {
             return 0.0F;
         }
         explode(level, at, power, false);
         double spread = power * 0.6D;
-        level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 40, spread, spread * 0.6D, spread, 0.05D);
         level.sendParticles(StaParticles.STEAM.get(), at.x, at.y, at.z, 160, spread, spread, spread, 0.25D);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 30, spread, spread * 0.5D, spread, 0.03D);
+        MeltdownVisuals.steamBurst(level, at, power, width, height, molten ? 1400.0F : 620.0F, molten);
         SteamBurns.cloud(level, at, power * 1.5D);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4.0F, 0.5F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 3.0F, 0.5F);

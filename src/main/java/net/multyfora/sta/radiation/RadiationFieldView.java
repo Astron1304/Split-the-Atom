@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.bus.api.SubscribeEvent;
@@ -58,6 +59,7 @@ public final class RadiationFieldView {
         final double[] rates;
         BlockPos centre;
         List<SourceCache.Point> sources = List.of();
+        List<MovingFrame> frames = List.of();
         int slice;
         int age;
 
@@ -96,6 +98,7 @@ public final class RadiationFieldView {
         View view = new View(level, player.blockPosition(), radius, threshold,
                 level.getGameTime() + seconds * 20L);
         view.sources = sources(view);
+        view.frames = frames(view);
         sample(view, 0, view.offsets.size());
         VIEWS.put(player.getUUID(), view);
         double peak = 0.0D;
@@ -148,6 +151,7 @@ public final class RadiationFieldView {
         if (view.slice == 0) {
             view.centre = player.blockPosition();
             view.sources = sources(view);
+            view.frames = frames(view);
         }
         int size = view.offsets.size();
         sample(view, size * view.slice / SLICES, size * (view.slice + 1) / SLICES);
@@ -193,6 +197,11 @@ public final class RadiationFieldView {
                 view.radius + RadiationConfig.scanRadius(), FIELD_SOURCES);
     }
 
+    private static List<MovingFrame> frames(View view) {
+        return Shielding.frames(view.level,
+                new AABB(view.centre).inflate(view.radius + RadiationConfig.scanRadius()));
+    }
+
     private static double rateAt(View view, BlockPos pos) {
         ServerLevel level = view.level;
         if (!level.isLoaded(pos)) {
@@ -220,7 +229,7 @@ public final class RadiationFieldView {
             if (range > 0.0D && distanceSq >= range * range) {
                 continue;
             }
-            double depth = Shielding.rayDepth(level, point.pos(), at);
+            double depth = Shielding.rayDepth(level, point.pos(), at, view.frames);
             reading.addPoint(point.emission(), Math.max(Math.sqrt(distanceSq), 0.5D), depth, 1.0D, false);
         }
         return reading.body();

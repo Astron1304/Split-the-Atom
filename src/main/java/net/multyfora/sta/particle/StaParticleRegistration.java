@@ -37,5 +37,8 @@ public final class StaParticleRegistration {
         event.registerSpecial(StaParticles.STEAM_JET.get(), new SteamJetParticle.Provider());
         event.registerSpecial(StaParticles.ELECTRIC_ARC.get(), new ElectricArcParticle.Provider());
         event.registerSpecial(StaParticles.ELECTRIC_SPARK.get(), new ElectricSparkParticle.Provider());
+        event.registerSpriteSet(StaParticles.REACTOR_SMOKE.get(), ReactorSmokeParticle.Provider::new);
+        event.registerSpecial(StaParticles.EMBER.get(), new EmberParticle.Provider());
+        event.registerSpriteSet(StaParticles.IONIZED_AIR.get(), IonizedAirParticle.Provider::new);
     }
 }

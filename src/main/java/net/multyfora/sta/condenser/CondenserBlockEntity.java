@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaGoggles;
+import net.multyfora.sta.StaNbt;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.SteamSink;
@@ -21,7 +22,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -400,7 +400,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggl
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         if (shape != null) {
-            tag.put(KEY_SHAPE, NbtUtils.writeBlockPos(shape.min()));
+            StaNbt.putRelative(tag, KEY_SHAPE, worldPosition, shape.min());
             tag.putIntArray(KEY_SIZE, new int[] { shape.sizeX(), shape.sizeY(), shape.sizeZ(),
                     shape.square() == Direction.Axis.Z ? 1 : 0 });
         }
@@ -423,10 +423,9 @@ public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggl
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         int[] size = tag.getIntArray(KEY_SIZE);
-        shape = size.length >= 3 ? NbtUtils.readBlockPos(tag, KEY_SHAPE)
-                .map(min -> new CondenserStructure.Shape(min, size[0], size[1], size[2],
-                        size.length > 3 && size[3] == 1 ? Direction.Axis.Z : Direction.Axis.X))
-                .orElse(null) : null;
+        BlockPos min = size.length >= 3 ? StaNbt.getRelative(tag, KEY_SHAPE, worldPosition) : null;
+        shape = min == null ? null : new CondenserStructure.Shape(min, size[0], size[1], size[2],
+                size.length > 3 && size[3] == 1 ? Direction.Axis.Z : Direction.Axis.X);
         steam = Math.max(0, tag.getInt(KEY_STEAM));
         water = Math.max(0, tag.getInt(KEY_WATER));
         condensed = Math.max(0, tag.getInt(KEY_CONDENSED));

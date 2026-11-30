@@ -311,7 +311,7 @@ public class CoriumBlockEntity extends BlockEntity {
     private void fuelCoolantInteraction(ServerLevel level) {
         double energy = FCI_EFFICIENCY * capacity * Math.max(0.0D, kelvin - 373.15D);
         kelvin = Math.max(CORIUM_SOLIDUS_K - 100.0D, kelvin - FCI_EFFICIENCY * (kelvin - 373.15D) * 4.0D);
-        ReactorAccidents.steamExplosion(level, Vec3.atCenterOf(worldPosition), energy);
+        ReactorAccidents.steamExplosion(level, Vec3.atCenterOf(worldPosition), energy, 1.0F, 1.0F, true);
     }
 
     private static boolean passable(ServerLevel level, BlockPos pos, BlockState state) {

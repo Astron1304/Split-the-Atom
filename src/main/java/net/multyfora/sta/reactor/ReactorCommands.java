@@ -5,14 +5,19 @@ import java.util.Locale;
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
+import net.multyfora.sta.reactor.chernobyl.Chernobyl;
+import net.multyfora.sta.reactor.chernobyl.ChernobylOptions;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
 import net.multyfora.sta.vat.SteelVatStructure;
 import net.multyfora.sta.vat.VatCommands;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -86,7 +91,79 @@ public final class ReactorCommands {
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(context -> status(context, BlockPosArgument.getLoadedBlockPos(context, "pos")))))
                 .then(Commands.literal("panel").executes(ReactorCommands::panel))
+                .then(chernobylNode())
                 .build();
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> chernobylNode() {
+        return Commands.literal("chernobyl")
+                .executes(context -> chernobyl(context, null, ""))
+                .then(Commands.literal("retake").executes(ReactorCommands::chernobylRetake))
+                .then(Commands.literal("stop").executes(ReactorCommands::chernobylStop))
+                .then(Commands.literal("help").executes(ReactorCommands::chernobylHelp))
+                .then(Commands.literal("at")
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                .executes(context -> chernobyl(context, BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                        ""))
+                                .then(Commands.argument("options", StringArgumentType.greedyString())
+                                        .suggests((context, builder) -> ChernobylOptions.suggest(builder))
+                                        .executes(context -> chernobyl(context,
+                                                BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                                StringArgumentType.getString(context, "options"))))))
+                .then(Commands.argument("options", StringArgumentType.greedyString())
+                        .suggests((context, builder) -> ChernobylOptions.suggest(builder))
+                        .executes(context -> chernobyl(context, null,
+                                StringArgumentType.getString(context, "options"))));
+    }
+
+    private static int chernobyl(CommandContext<CommandSourceStack> context, @Nullable BlockPos pos, String input)
+            throws CommandSyntaxException {
+        ChernobylOptions options = ChernobylOptions.parse(input);
+        CommandSourceStack source = context.getSource();
+        SteelVatBlockEntity vat = VatCommands.target(source, pos);
+        if (vat == null || vat.getShape() == null) {
+            source.sendFailure(Component.translatable("commands.sta.vat.no_vat"));
+            return 0;
+        }
+        int started = Chernobyl.start(source.getLevel(), vat, options);
+        if (started < 0) {
+            source.sendFailure(Component.translatable("commands.sta.reactor.chernobyl.running"));
+            return 0;
+        }
+        SteelVatStructure.Shape shape = vat.getShape();
+        String steam = String.format(Locale.ROOT, "%.1f", options.steamPower(shape.radius()));
+        String blast = String.format(Locale.ROOT, "%.1f", options.blastPower(shape.radius()));
+        String timing = String.format(Locale.ROOT, "%.1f", options.delay + options.surge);
+        source.sendSuccess(() -> Component.translatable("commands.sta.reactor.chernobyl.started", timing, steam, blast),
+                true);
+        return started;
+    }
+
+    private static int chernobylRetake(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        int changed = Chernobyl.retake(source.getLevel(), source.getPosition());
+        if (changed < 0) {
+            source.sendFailure(Component.translatable("commands.sta.reactor.chernobyl.no_take"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("commands.sta.reactor.chernobyl.retake", changed), true);
+        return Math.max(1, changed);
+    }
+
+    private static int chernobylStop(CommandContext<CommandSourceStack> context) {
+        int stopped = Chernobyl.stop(context.getSource().getServer());
+        context.getSource().sendSuccess(() -> Component.translatable("commands.sta.reactor.chernobyl.stopped", stopped),
+                true);
+        return stopped;
+    }
+
+    private static int chernobylHelp(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        source.sendSuccess(() -> Component.translatable("commands.sta.reactor.chernobyl.help"), false);
+        ChernobylOptions.help().forEach((key, text) -> source.sendSuccess(
+                () -> Component.literal(" " + key + "=").withStyle(ChatFormatting.GOLD)
+                        .append(Component.literal(text).withStyle(ChatFormatting.GRAY)), false));
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> fault(String name, Fault fault) {

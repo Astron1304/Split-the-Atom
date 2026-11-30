@@ -124,7 +124,8 @@ public class TurbinePortBlock extends Block implements IBE<TurbinePortBlockEntit
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TurbinePortBlockEntity port) {
+        if (!state.is(newState.getBlock()) && !movedByPiston
+                && level.getBlockEntity(pos) instanceof TurbinePortBlockEntity port) {
             BlockPos controller = port.controllerPos();
             port.leaveTurbine();
             TurbineStructure.breakUp(level, controller);

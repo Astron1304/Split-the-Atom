@@ -22,6 +22,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -359,6 +360,12 @@ public class AccumulatorBlockEntity extends SmartBlockEntity
         updateConnectivity = tag.contains(KEY_UNINITIALIZED);
         lastKnownPos = NbtUtils.readBlockPos(tag, KEY_LAST_POS).orElse(null);
         controller = NbtUtils.readBlockPos(tag, KEY_CONTROLLER).orElse(null);
+        if (lastKnownPos != null && !lastKnownPos.equals(worldPosition) && Level.isInSpawnableBounds(lastKnownPos)) {
+            if (controller != null) {
+                controller = controller.offset(worldPosition.subtract(lastKnownPos));
+            }
+            lastKnownPos = worldPosition;
+        }
         width = Math.max(1, tag.getInt(KEY_WIDTH));
         height = Math.max(1, tag.getInt(KEY_HEIGHT));
         energy = tag.getInt(KEY_ENERGY);

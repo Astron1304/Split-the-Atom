@@ -1,6 +1,7 @@
 package net.multyfora.sta.radiation;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -41,6 +42,16 @@ public class FalloutSavedData extends SavedData {
         prune(gameTime);
         changed = true;
         setDirty();
+    }
+
+    public int forget(Collection<FalloutPlume> gone) {
+        int before = plumes.size();
+        plumes.removeIf(plume -> gone.stream().anyMatch(other -> other == plume));
+        if (plumes.size() != before) {
+            changed = true;
+            setDirty();
+        }
+        return before - plumes.size();
     }
 
     public int clear() {

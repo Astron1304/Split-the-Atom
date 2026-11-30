@@ -20,6 +20,7 @@ import net.createmod.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import com.simibubi.create.content.kinetics.KineticNetwork;
 import net.minecraft.core.BlockPos;
@@ -772,6 +773,12 @@ public class GeneratorBlockEntity extends GeneratingKineticBlockEntity implement
         updateConnectivity = tag.contains(KEY_UNINITIALIZED);
         lastKnownPos = NbtUtils.readBlockPos(tag, KEY_LAST_POS).orElse(null);
         controller = NbtUtils.readBlockPos(tag, KEY_CONTROLLER).orElse(null);
+        if (lastKnownPos != null && !lastKnownPos.equals(worldPosition) && Level.isInSpawnableBounds(lastKnownPos)) {
+            if (controller != null) {
+                controller = controller.offset(worldPosition.subtract(lastKnownPos));
+            }
+            lastKnownPos = worldPosition;
+        }
         width = Math.max(1, tag.getInt(KEY_WIDTH));
         length = Math.max(1, tag.getInt(KEY_LENGTH));
         energy = tag.getInt(KEY_ENERGY);

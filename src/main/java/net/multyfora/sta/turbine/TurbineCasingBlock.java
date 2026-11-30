@@ -80,7 +80,7 @@ public class TurbineCasingBlock extends DirectionalBlock implements IWrenchable,
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide()) {
+        if (!state.is(newState.getBlock()) && !movedByPiston && !level.isClientSide()) {
             BlockPos next = pos.relative(state.getValue(FACING));
             BlockPos controller = level.getBlockState(next).getBlock() instanceof TurbineCasingBlock
                     || level.getBlockEntity(next) instanceof TurbineComponent ? TurbineStructure.controllerOf(level, next)

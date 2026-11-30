@@ -10,6 +10,8 @@ import java.util.WeakHashMap;
 
 import net.multyfora.sta.SplittheAtom;
 
+import net.multyfora.sta.compat.sable.SableCompat;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -98,7 +100,8 @@ public final class SteamBurns {
         jet(level, x, y, z, Direction.UP, BurnTuning.PUFF_REACH, BurnTuning.PUFF_SIZE, BurnTuning.PUFF_DAMAGE);
     }
 
-    public static void cloud(ServerLevel level, Vec3 centre, double radius) {
+    public static void cloud(ServerLevel level, Vec3 at, double radius) {
+        Vec3 centre = SableCompat.toWorld(level, at);
         double reach = radius + BurnTuning.CLOUD_EXTRA_RADIUS;
         Zone zone = new Zone(centre, new Vec3(0.0D, 1.0D, 0.0D), 0.0D, reach, reach,
                 level.getGameTime() + BurnTuning.CLOUD_LINGER, BurnTuning.CLOUD_LINGER, BurnTuning.CLOUD_DAMAGE, true);
@@ -122,6 +125,8 @@ public final class SteamBurns {
         Vec3 start = new Vec3(x, y, z);
         Vec3 axis = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
         double length = clip(level, start, axis, reach);
+        axis = SableCompat.toWorldNormal(level, start, axis);
+        start = SableCompat.toWorld(level, start);
         double root = BurnTuning.JET_ROOT_RADIUS + BurnTuning.JET_RADIUS_PER_SIZE * size;
         add(level, new Zone(start, axis, length, root, root + length * BurnTuning.JET_SPREAD,
                 level.getGameTime() + BurnTuning.JET_LINGER, BurnTuning.JET_LINGER, damage, false));

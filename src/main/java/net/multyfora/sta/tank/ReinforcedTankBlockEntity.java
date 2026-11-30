@@ -15,6 +15,7 @@ import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaAdvancements;
 import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.burns.SteamBurns;
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.SteamSink;
 import net.multyfora.sta.pipe.SteamVents;
@@ -788,8 +789,9 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
         level.explode(null, Explosion.getDefaultDamageSource(level, null), null,
                 centreX, centreY, centreZ, radius, false, Level.ExplosionInteraction.NONE,
                 glowOptions, glowOptions, SoundEvents.GENERIC_EXPLODE);
+        Vec3 base = SableCompat.toWorld(level, new Vec3(centreX, worldPosition.getY() + 0.5D, centreZ));
         level.sendParticles(new BurstParticleOptions(radius, width, height, tempK, steamRatio, liquidRatio),
-                centreX, worldPosition.getY() + 0.5D, centreZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                base.x, base.y, base.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         SteamBurns.cloud(level, new Vec3(centreX, centreY, centreZ), radius + Math.max(width, height) / 2.0D);
         level.sendParticles(ParticleTypes.CLOUD, centreX, centreY, centreZ,
                 HeatTuning.TANK_BURST_CLOUD_PARTICLES, spreadX, spreadY, spreadZ, 0.02D);
@@ -1099,6 +1101,12 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(compound, registries, clientPacket);
+        if (lastKnownPos != null && !lastKnownPos.equals(worldPosition) && Level.isInSpawnableBounds(lastKnownPos)) {
+            if (controller != null) {
+                controller = controller.offset(worldPosition.subtract(lastKnownPos));
+            }
+            lastKnownPos = worldPosition;
+        }
         pressure = compound.contains(KEY_PRESSURE, Tag.TAG_DOUBLE)
                 ? Mth.clamp(compound.getDouble(KEY_PRESSURE), HeatTuning.TANK_MIN_PRESSURE,
                         HeatTuning.TANK_MAX_PRESSURE)

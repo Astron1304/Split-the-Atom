@@ -3,6 +3,7 @@ package net.multyfora.sta.cable;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.minecraft.world.entity.player.Player;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaAdvancements;
@@ -90,8 +91,9 @@ public final class CableShock {
     }
 
     private static Vec3 contact(ServerLevel level, BlockPos pos, BlockState state, LivingEntity living) {
-        AABB body = living.getBoundingBox();
-        Vec3 centre = body.getCenter();
+        AABB world = living.getBoundingBox();
+        Vec3 centre = SableCompat.toLocal(level, Vec3.atCenterOf(pos), world.getCenter());
+        AABB body = world.move(centre.subtract(world.getCenter()));
         Vec3 best = null;
         double bestDistance = Double.MAX_VALUE;
         for (AABB part : state.getShape(level, pos).toAabbs()) {
@@ -107,7 +109,7 @@ public final class CableShock {
                 best = point;
             }
         }
-        return best;
+        return best == null ? null : SableCompat.toWorld(level, best);
     }
 
     public static float power(Level level, BlockPos pos, BlockState state) {

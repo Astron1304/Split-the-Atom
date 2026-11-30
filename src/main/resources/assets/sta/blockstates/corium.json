@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "lit=false,molten=false": {
       "model": "sta:block/corium"
+    },
+    "lit=true,molten=false": {
+      "model": "sta:block/corium_hot"
+    },
+    "lit=false,molten=true": {
+      "model": "sta:block/corium_molten"
+    },
+    "lit=true,molten=true": {
+      "model": "sta:block/corium_molten"
     }
   }
 }

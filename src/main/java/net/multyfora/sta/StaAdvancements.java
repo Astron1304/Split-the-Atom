@@ -1,5 +1,7 @@
 package net.multyfora.sta;
 
+import net.multyfora.sta.compat.sable.SableCompat;
+
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.resources.ResourceLocation;
@@ -47,7 +49,8 @@ public final class StaAdvancements {
         }
     }
 
-    public static void awardNear(ServerLevel level, Vec3 centre, double radius, String id) {
+    public static void awardNear(ServerLevel level, Vec3 at, double radius, String id) {
+        Vec3 centre = SableCompat.toWorld(level, at);
         double reach = radius * radius;
         for (ServerPlayer player : level.players()) {
             if (!player.isSpectator() && player.position().distanceToSqr(centre) <= reach) {

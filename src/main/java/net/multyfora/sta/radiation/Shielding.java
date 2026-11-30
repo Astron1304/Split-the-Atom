@@ -1,10 +1,16 @@
 package net.multyfora.sta.radiation;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+
+import net.multyfora.sta.compat.sable.SableCompat;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -24,6 +30,7 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Shielding {
@@ -175,25 +182,59 @@ public final class Shielding {
         return Math.max(Math.exp(-tau), RadiationConfig.leakage());
     }
 
+    public static List<MovingFrame> frames(ServerLevel level, AABB area) {
+        List<MovingFrame> frames = new ArrayList<>();
+        ContraptionSources.frames(level, area, ContraptionSources.Placement.WORLD, frames);
+        SableCompat.radiationFrames(level, area, frames);
+        return frames;
+    }
+
     public static double rayDepth(Level level, Vec3 from, Vec3 to) {
+        return rayDepth(level, from, to, level instanceof ServerLevel server
+                ? frames(server, new AABB(from, to).inflate(0.5D)) : List.of());
+    }
+
+    public static double rayDepth(Level level, Vec3 from, Vec3 to, List<MovingFrame> frames) {
         double length = from.distanceTo(to);
         if (length < 0.6D) {
             return 0.0D;
         }
+        double depth = march(from, to, length, 0.0D,
+                cursor -> level.isLoaded(cursor) ? level.getBlockState(cursor) : null);
+        if (frames.isEmpty()) {
+            return depth;
+        }
+        AABB ray = new AABB(from, to).inflate(0.5D);
+        for (MovingFrame frame : frames) {
+            if (depth > CUTOFF_DEPTH) {
+                break;
+            }
+            if (frame.bounds().intersects(ray)) {
+                depth = march(frame.toLocal(from), frame.toLocal(to), length, depth, frame::blockAt);
+            }
+        }
+        return depth;
+    }
+
+    private static double march(Vec3 from, Vec3 to, double length, double depth,
+            Function<BlockPos, BlockState> blocks) {
         int steps = Math.max(1, (int) Math.ceil(length / 0.5D));
         double step = length / steps;
         BlockPos start = BlockPos.containing(from);
         BlockPos end = BlockPos.containing(to);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        double depth = 0.0D;
         for (int i = 0; i < steps; i++) {
             double t = (i + 0.5D) / steps;
             cursor.set(Mth.floor(from.x + (to.x - from.x) * t), Mth.floor(from.y + (to.y - from.y) * t),
                     Mth.floor(from.z + (to.z - from.z) * t));
-            if (cursor.equals(start) || cursor.equals(end) || !level.isLoaded(cursor)) {
+            if (cursor.equals(start) || cursor.equals(end)) {
                 continue;
             }
-            depth += weight(level.getBlockState(cursor)) * step;
+            BlockState state = blocks.apply(cursor);
+            if (state == null) {
+                continue;
+            }
+            depth += weight(state) * step;
             if (depth > CUTOFF_DEPTH) {
                 break;
             }

@@ -64,7 +64,8 @@ public class TurbineSteamChestBlock extends Block implements IBE<TurbineSteamChe
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TurbineSteamChestBlockEntity chest) {
+        if (!state.is(newState.getBlock()) && !movedByPiston
+                && level.getBlockEntity(pos) instanceof TurbineSteamChestBlockEntity chest) {
             chest.disassemble();
         }
         IBE.onRemove(state, level, pos, newState);

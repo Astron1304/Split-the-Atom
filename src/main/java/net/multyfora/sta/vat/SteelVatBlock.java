@@ -96,7 +96,7 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !level.isClientSide) {
-            if (level.getBlockEntity(pos) instanceof SteelVatBlockEntity vat) {
+            if (!movedByPiston && level.getBlockEntity(pos) instanceof SteelVatBlockEntity vat) {
                 vat.broken();
             }
             for (Direction direction : Direction.values()) {
@@ -107,7 +107,9 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
-        IBE.onRemove(state, level, pos, newState);
+        if (!movedByPiston) {
+            IBE.onRemove(state, level, pos, newState);
+        }
     }
 
     @Override

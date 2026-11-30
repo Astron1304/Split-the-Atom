@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.multyfora.sta.compat.sable.SableCompat;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -98,6 +100,7 @@ public final class RadiationExposure {
 
         long now = level.getGameTime();
         double radius = RadiationConfig.scanRadius();
+        List<MovingFrame> frames = Shielding.frames(level, new AABB(chest, chest).inflate(radius * 2.0D));
         for (ServerPlayer other : level.players()) {
             if (other == player) {
                 continue;
@@ -110,7 +113,7 @@ public final class RadiationExposure {
             if (distance > radius * 2.0D) {
                 continue;
             }
-            double depth = Shielding.rayDepth(level, carry.pos(), chest);
+            double depth = Shielding.rayDepth(level, carry.pos(), chest, frames);
             ExposureReading part = new ExposureReading();
             part.addPoint(carry.emission(), Math.max(distance, 0.8D), depth, 1.0D, false);
             reading.neighbours += part.world;
@@ -120,7 +123,7 @@ public final class RadiationExposure {
         if (RadiationConfig.itemSources() || RadiationConfig.blockSources()) {
             for (SourceCache.Point point : gather(level, chest)) {
                 double distance = point.pos().distanceTo(chest);
-                double depth = Shielding.rayDepth(level, point.pos(), chest);
+                double depth = Shielding.rayDepth(level, point.pos(), chest, frames);
                 reading.addPoint(point.emission(), Math.max(distance, 0.5D), depth, 1.0D, false);
             }
         }
@@ -136,8 +139,8 @@ public final class RadiationExposure {
         List<SourceCache.Point> points = new ArrayList<>();
         long now = level.getGameTime();
 
+        AABB box = new AABB(center, center).inflate(radius);
         if (RadiationConfig.itemSources()) {
-            AABB box = new AABB(center, center).inflate(radius);
             for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, box)) {
                 if (entity.position().distanceToSqr(center) > radiusSq) {
                     continue;
@@ -164,6 +167,11 @@ public final class RadiationExposure {
                 collect(SourceCache.blockEntities(level, chunk), center, radiusSq, points);
             }
         }
+
+        List<SourceCache.Point> moving = new ArrayList<>();
+        ContraptionSources.sources(level, box, ContraptionSources.Placement.WORLD, moving);
+        SableCompat.radiationSources(level, box, moving);
+        collect(moving, center, radiusSq, points);
 
         if (points.size() > maxSources) {
             points.sort(Comparator.comparingDouble((SourceCache.Point p) -> -p.emission().total()

@@ -8,13 +8,13 @@ import com.simibubi.create.content.kinetics.KineticNetwork;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaNbt;
 import net.multyfora.sta.StaSounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -172,7 +172,7 @@ public class TurbineGeneratorBlockEntity extends GeneratingKineticBlockEntity im
         tag.put(KEY_ROTOR, rotor.write());
         tag.putFloat(KEY_GENERATED, generatedSpeed);
         if (controller != null) {
-            tag.put(KEY_CONTROLLER, NbtUtils.writeBlockPos(controller));
+            StaNbt.putRelative(tag, KEY_CONTROLLER, worldPosition, controller);
         }
         if (size != null) {
             tag.put(KEY_SIZE, size.write());
@@ -184,7 +184,7 @@ public class TurbineGeneratorBlockEntity extends GeneratingKineticBlockEntity im
         super.read(tag, registries, clientPacket);
         rotor.read(tag.getCompound(KEY_ROTOR));
         generatedSpeed = tag.getFloat(KEY_GENERATED);
-        controller = NbtUtils.readBlockPos(tag, KEY_CONTROLLER).orElse(null);
+        controller = StaNbt.getRelative(tag, KEY_CONTROLLER, worldPosition);
         size = tag.contains(KEY_SIZE) ? TurbineSize.read(tag.getCompound(KEY_SIZE)) : null;
         offeredCapacity = capacityFor(generatedSpeed);
     }

@@ -14,16 +14,21 @@ import net.multyfora.sta.radiation.TreatmentItem;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -185,11 +190,16 @@ public final class MedicalHands {
         pose.pushPose();
         pose.mulPose(side > 0 ? RIGHT_FRAME : LEFT_FRAME);
         pose.translate(side * (slim ? 5.5F : 6.0F) / 16.0F, -10.0F / 16.0F, 0.0F);
-        if (side > 0) {
-            renderer.renderRightHand(pose, buffer, light, player);
-        } else {
-            renderer.renderLeftHand(pose, buffer, light, player);
-        }
+        PlayerModel<AbstractClientPlayer> model = renderer.getModel();
+        ModelPart limb = side > 0 ? model.rightArm : model.leftArm;
+        ModelPart sleeve = side > 0 ? model.rightSleeve : model.leftSleeve;
+        ResourceLocation skin = player.getSkin().texture();
+        limb.resetPose();
+        limb.visible = true;
+        limb.render(pose, buffer.getBuffer(RenderType.entitySolid(skin)), light, OverlayTexture.NO_OVERLAY);
+        sleeve.resetPose();
+        sleeve.visible = player.isModelPartShown(side > 0 ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE);
+        sleeve.render(pose, buffer.getBuffer(RenderType.entityTranslucent(skin)), light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 

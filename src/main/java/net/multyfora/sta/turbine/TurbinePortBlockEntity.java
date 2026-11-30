@@ -3,13 +3,13 @@ package net.multyfora.sta.turbine;
 import org.jetbrains.annotations.Nullable;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaNbt;
 import net.multyfora.sta.fluid.StaFluids;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -94,14 +94,14 @@ public class TurbinePortBlockEntity extends BlockEntity implements TurbineCompon
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (controller != null) {
-            tag.put(KEY_CONTROLLER, NbtUtils.writeBlockPos(controller));
+            StaNbt.putRelative(tag, KEY_CONTROLLER, worldPosition, controller);
         }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        controller = NbtUtils.readBlockPos(tag, KEY_CONTROLLER).orElse(null);
+        controller = StaNbt.getRelative(tag, KEY_CONTROLLER, worldPosition);
     }
 
     private class PortHandler implements IFluidHandler {

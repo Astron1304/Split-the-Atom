@@ -103,7 +103,7 @@ public abstract class TurbineShaftBlock extends HorizontalKineticBlock implement
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock()) && state.getValue(ASSEMBLED)
+        if (!state.is(newState.getBlock()) && !isMoving && state.getValue(ASSEMBLED)
                 && level.getBlockEntity(pos) instanceof TurbineComponent component) {
             BlockPos controller = component.controllerPos();
             component.leaveTurbine();

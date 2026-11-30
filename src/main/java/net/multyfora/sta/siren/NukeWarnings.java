@@ -6,6 +6,7 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.nuke.NukeScale;
 
 import net.minecraft.resources.ResourceKey;
@@ -32,7 +33,8 @@ public final class NukeWarnings {
         return Math.max(MIN_RADIUS, NukeScale.GLASS * NukeScale.scale(power) * RADIUS_PER_GLASS);
     }
 
-    public static void report(ServerLevel level, Vec3 pos, double power, int ticks) {
+    public static void report(ServerLevel level, Vec3 at, double power, int ticks) {
+        Vec3 pos = SableCompat.toWorld(level, at);
         long until = level.getGameTime() + ticks;
         double radius = warningRadius(power);
         THREATS.computeIfAbsent(level.dimension(), key -> new HashMap<>()).merge(pos, new Threat(pos, radius, until),
@@ -40,7 +42,8 @@ public final class NukeWarnings {
     }
 
     @Nullable
-    public static Threat nearest(ServerLevel level, Vec3 from) {
+    public static Threat nearest(ServerLevel level, Vec3 at) {
+        Vec3 from = SableCompat.toWorld(level, at);
         Map<Vec3, Threat> threats = THREATS.get(level.dimension());
         if (threats == null || threats.isEmpty()) {
             return null;

@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +32,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
+public class BasicCentrifugeBlockEntity extends KineticBlockEntity implements Clearable {
 
     static final int YELLOWCAKE = 0;
     static final int FLUORIDE = 1;
@@ -201,6 +202,13 @@ public class BasicCentrifugeBlockEntity extends KineticBlockEntity {
 
     private boolean isLidOpen() {
         return getBlockState().getValue(BasicCentrifugeBlock.OPEN);
+    }
+
+    @Override
+    public void clearContent() {
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            inventory.setStackInSlot(slot, ItemStack.EMPTY);
+        }
     }
 
     @Override

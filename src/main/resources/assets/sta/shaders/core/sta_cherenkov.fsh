@@ -13,6 +13,7 @@ uniform float Time;
 uniform float Seed;
 uniform float Intensity;
 uniform vec3 CamForward;
+uniform mat3 Frame;
 uniform float PixelAngle;
 uniform int Steps;
 uniform float OuterRadius;
@@ -582,7 +583,8 @@ void coreSample(vec3 p, out float body, out float filament, out float sigma) {
 }
 
 void main() {
-    vec3 rd = normalize(vRel);
+    vec3 view = normalize(vRel);
+    vec3 rd = Frame * view;
     vec3 ro = -Center / Scale;
 
     vec2 uv = gl_FragCoord.xy / TargetSize;
@@ -593,7 +595,7 @@ void main() {
     if (hasScene) {
         float ndc = depth * 2.0 - 1.0;
         float viewZ = abs(ProjMat[3][2] / (ndc + ProjMat[2][2]));
-        tScene = viewZ / max(dot(rd, CamForward), 1e-3) / Scale;
+        tScene = viewZ / max(dot(view, CamForward), 1e-3) / Scale;
         surface = rd * tScene;
     }
 

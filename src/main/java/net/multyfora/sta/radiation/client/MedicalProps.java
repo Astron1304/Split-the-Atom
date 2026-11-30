@@ -214,15 +214,16 @@ public final class MedicalProps {
                 if (clip.value("screen", t) > 0.5F) {
                     int lit = LightTexture.FULL_BRIGHT;
                     draw(parts.get("screen"), ms, buffer, lit);
-                    int bars = Mth.floor(clip.value("bars", t));
-                    for (int i = 0; i < Math.min(bars, 5); i++) {
-                        ms.pushPose();
-                        ms.translate(i * 0.65F * PX, 0.0F, 0.0F);
-                        draw(parts.get("bar"), ms, buffer, lit);
-                        ms.popPose();
-                    }
                     if (clip.value("result", t) > 0.5F) {
                         draw(parts.get("result"), ms, buffer, lit);
+                    } else {
+                        int bars = Mth.floor(clip.value("bars", t));
+                        for (int i = 0; i < Math.min(bars, 5); i++) {
+                            ms.pushPose();
+                            ms.translate(i * 0.75F * PX, 0.0F, 0.0F);
+                            draw(parts.get("bar"), ms, buffer, lit);
+                            ms.popPose();
+                        }
                     }
                 }
             }

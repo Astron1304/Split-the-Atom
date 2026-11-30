@@ -8,8 +8,11 @@ import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
+import org.joml.Matrix3f;
+import org.joml.Matrix4d;
 import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
@@ -28,6 +31,7 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaClientConfig;
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.particle.BurstRenderTypes;
 import net.multyfora.sta.reactor.ReactorCore;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
@@ -101,8 +105,10 @@ public final class CherenkovRenderer {
 
     private record Visible(@Nullable CherenkovClient.Glow glow, @Nullable CherenkovClient.Reactor reactor,
             Vector3f centre, float distance, float intensity, Vector3f proxyMin, Vector3f proxyMax,
-            @Nullable VesselShape vessel, @Nullable ReactorShape reactorShape) {
+            @Nullable VesselShape vessel, @Nullable ReactorShape reactorShape, Matrix3f frame) {
     }
+
+    private static final Matrix3f WORLD_FRAME = new Matrix3f();
 
     @Nullable
     private static ShaderInstance volumeShader;
@@ -270,7 +276,7 @@ public final class CherenkovRenderer {
                     envelope * distanceFade * inside,
                     new Vector3f((float) (bounds.minX - cam.x), (float) (bounds.minY - cam.y), (float) (bounds.minZ - cam.z)),
                     new Vector3f((float) (bounds.maxX - cam.x), (float) (bounds.maxY - cam.y), (float) (bounds.maxZ - cam.z)),
-                    vessel, null));
+                    vessel, null, WORLD_FRAME));
         }
         for (CherenkovClient.Reactor reactor : CherenkovClient.reactors()) {
             if (reactor.shown <= 0.002F) {
@@ -281,10 +287,20 @@ public final class CherenkovRenderer {
                 continue;
             }
             BlockPos floor = reactor.shape.center();
-            double dx = floor.getX() + 0.5D - cam.x;
-            double dy = floor.getY() + 1.0D - cam.y;
-            double dz = floor.getZ() + 0.5D - cam.z;
+            Vec3 eye = cam;
+            Matrix3f frame = WORLD_FRAME;
             AABB bounds = shape.bounds();
+            Matrix4d toWorld = SableCompat.renderMatrix(level, Vec3.atCenterOf(floor));
+            if (toWorld != null) {
+                Matrix4d toLocal = new Matrix4d(toWorld).invert();
+                Vector3d local = toLocal.transformPosition(new Vector3d(cam.x, cam.y, cam.z));
+                eye = new Vec3(local.x, local.y, local.z);
+                frame = new Matrix3f(new Matrix4f(toLocal));
+                bounds = transformed(toWorld, bounds);
+            }
+            double dx = floor.getX() + 0.5D - eye.x;
+            double dy = floor.getY() + 1.0D - eye.y;
+            double dz = floor.getZ() + 0.5D - eye.z;
             double distance = Math.sqrt(bounds.distanceToSqr(cam));
             double maxDistance = BASE_VIEW_DISTANCE + bounds.getSize();
             if (distance > maxDistance || !event.getFrustum().isVisible(bounds)) {
@@ -295,12 +311,29 @@ public final class CherenkovRenderer {
                     reactor.shown * distanceFade,
                     new Vector3f((float) (bounds.minX - cam.x), (float) (bounds.minY - cam.y), (float) (bounds.minZ - cam.z)),
                     new Vector3f((float) (bounds.maxX - cam.x), (float) (bounds.maxY - cam.y), (float) (bounds.maxZ - cam.z)),
-                    null, shape));
+                    null, shape, frame));
         }
         if (VISIBLE.size() > tier.maxRendered()) {
             VISIBLE.sort((a, b) -> Float.compare(a.distance(), b.distance()));
             VISIBLE.subList(tier.maxRendered(), VISIBLE.size()).clear();
         }
+    }
+
+    private static AABB transformed(Matrix4d toWorld, AABB box) {
+        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        Vector3d corner = new Vector3d();
+        for (int i = 0; i < 8; i++) {
+            toWorld.transformPosition(corner.set((i & 1) == 0 ? box.minX : box.maxX, (i & 2) == 0 ? box.minY : box.maxY,
+                    (i & 4) == 0 ? box.minZ : box.maxZ));
+            minX = Math.min(minX, corner.x);
+            minY = Math.min(minY, corner.y);
+            minZ = Math.min(minZ, corner.z);
+            maxX = Math.max(maxX, corner.x);
+            maxY = Math.max(maxY, corner.y);
+            maxZ = Math.max(maxZ, corner.z);
+        }
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     @Nullable
@@ -539,6 +572,7 @@ public final class CherenkovRenderer {
                     projectedCore / tier.pixelsPerStep())));
 
             volumeShader.safeGetUniform("Center").set(visible.centre().x(), visible.centre().y(), visible.centre().z());
+            volumeShader.safeGetUniform("Frame").set(visible.frame());
             volumeShader.safeGetUniform("ProxyMin").set(visible.proxyMin());
             volumeShader.safeGetUniform("ProxyMax").set(visible.proxyMax());
             volumeShader.safeGetUniform("Scale").set(glow.scale);
@@ -579,6 +613,7 @@ public final class CherenkovRenderer {
         volumeShader.safeGetUniform("LightSize").set(shape.lightSize());
         volumeShader.safeGetUniform("Vessel").set(VESSEL_REACTOR);
         volumeShader.safeGetUniform("Center").set(visible.centre().x(), visible.centre().y(), visible.centre().z());
+        volumeShader.safeGetUniform("Frame").set(visible.frame());
         volumeShader.safeGetUniform("ProxyMin").set(visible.proxyMin());
         volumeShader.safeGetUniform("ProxyMax").set(visible.proxyMax());
         volumeShader.safeGetUniform("Scale").set(1.0F);
