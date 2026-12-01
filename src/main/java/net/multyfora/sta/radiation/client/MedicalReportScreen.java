@@ -85,7 +85,7 @@ public class MedicalReportScreen extends Screen {
     private static final float Z_STAMP = 3.6F;
     private static final float Z_PEN = 4.0F;
     private static final float Z_CLIP = 8.0F;
-    private static final float Z_GLARE = 3.5F;
+    private static final float Z_GLARE = 9.5F;
     private static final float Z_NOTE = 14.0F;
 
     private static final int INK = 0xFF25272C;
