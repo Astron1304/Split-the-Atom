@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -15,9 +16,15 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 @EventBusSubscriber(modid = SplittheAtom.MODID, value = Dist.CLIENT)
 public final class BetaWatermark {
 
-    private static final Component TEXT = Component.literal("Split the Atom Beta test. Not for share");
+    private static final Component TEXT = Component.literal("Split the Atom Beta test " + version() + ". Not for share");
 
     private BetaWatermark() {
+    }
+
+    private static String version() {
+        return ModList.get().getModContainerById(SplittheAtom.MODID)
+                .map(container -> "v" + container.getModInfo().getVersion())
+                .orElse("");
     }
 
     @SubscribeEvent
