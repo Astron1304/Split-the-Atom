@@ -53,6 +53,18 @@ public final class SableCompat {
         return LOADED && level != null && SableBridge.onSubLevel(level, pos);
     }
 
+    public static void registerEvents() {
+        if (LOADED) {
+            SableThrust.register();
+        }
+    }
+
+    public static void thrust(ServerLevel level, Vec3 at, Vec3 force, int ticks) {
+        if (LOADED) {
+            SableThrust.push(level, at, force, ticks);
+        }
+    }
+
     public static void push(ServerLevel level, Vec3 centre, float power, double radius, Set<UUID> struck) {
         if (LOADED) {
             SableBridge.push(level, centre, power, radius, struck);

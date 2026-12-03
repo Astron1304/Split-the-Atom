@@ -14,6 +14,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -256,6 +262,30 @@ public class NuclearBombTest {
                 helper.assertTrue(burstNear(centre, 1.0D).isPresent(), "the impact fuse should fire");
                 NukeEffects.clearAll(helper.getLevel().getServer());
             });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void theBlastKillsTheDragonInOneShot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        EnderDragon dragon = EntityType.ENDER_DRAGON.create(level);
+        Vec3 centre = Vec3.atCenterOf(helper.absolutePos(MASTER));
+        dragon.moveTo(centre.x, centre.y + 3.0D, centre.z, 0.0F, 0.0F);
+        dragon.setNoAi(true);
+        level.addFreshEntity(dragon);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, MASTER.offset(7, 0, 0));
+        zombie.setNoAi(true);
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+        zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+        zombie.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
+        zombie.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
+        NukeEffects.detonate(level, centre, 0.1F, false);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(dragon.isDeadOrDying()
+                    || dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.DYING,
+                    "the dragon should die in one blast, health " + dragon.getHealth());
+            helper.assertTrue(!zombie.isAlive(), "netherite should not save a zombie");
+            NukeEffects.clearAll(level.getServer());
         });
     }
 

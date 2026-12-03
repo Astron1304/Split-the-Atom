@@ -113,7 +113,7 @@ public class InstrumentBlock extends Block implements ProperWaterloggedBlock, IB
 
     @Override
     protected boolean isSignalSource(BlockState state) {
-        return type == InstrumentType.LAMP || type == InstrumentType.ANNUNCIATOR;
+        return type.emitsLight();
     }
 
     @Override

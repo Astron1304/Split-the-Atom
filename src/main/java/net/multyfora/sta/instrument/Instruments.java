@@ -43,8 +43,11 @@ public final class Instruments {
     public static final DeferredBlock<InstrumentBlock> ANNUNCIATOR_PANEL = instrument("annunciator_panel",
             InstrumentType.ANNUNCIATOR);
 
+    public static final DeferredBlock<InstrumentBlock> LID_MONITOR = instrument("lid_monitor",
+            InstrumentType.LID_MONITOR);
+
     public static final List<DeferredBlock<InstrumentBlock>> INSTRUMENTS = List.of(READOUT_SCREEN, ANALOGUE_GAUGE,
-            LEVEL_METER, WARNING_LIGHT, ANNUNCIATOR_PANEL);
+            LEVEL_METER, WARNING_LIGHT, ANNUNCIATOR_PANEL, LID_MONITOR);
 
     public static final List<DeferredItem<InstrumentItem>> INSTRUMENT_ITEMS = INSTRUMENTS.stream()
             .map(block -> SplittheAtom.ITEMS.registerItem(block.getId().getPath(),

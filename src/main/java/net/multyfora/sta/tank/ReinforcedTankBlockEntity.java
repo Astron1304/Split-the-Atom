@@ -17,6 +17,7 @@ import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.SteamThrust;
 import net.multyfora.sta.heat.SteamSink;
 import net.multyfora.sta.pipe.SteamVents;
 import net.multyfora.sta.heat.TankHeat;
@@ -1030,6 +1031,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
                             -1.0F),
                     lx, seamY, lz, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             SteamBurns.jet(level, lx, seamY, lz, face, leakReach, leakSize, strain * 0.5D);
+            SteamThrust.jet(level, lx, seamY, lz, face, currentPressure, HeatTuning.STEAM_SEAM_AREA * strain);
             if (s == 0 && level.random.nextFloat() < 0.45F + 0.45F * (float) strain) {
                 level.playSound(null, lx, seamY, lz, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
                         0.18F + 0.25F * (float) strain, 1.75F + level.random.nextFloat() * 0.25F);

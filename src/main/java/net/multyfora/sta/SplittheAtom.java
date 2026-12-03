@@ -17,6 +17,7 @@ import net.multyfora.sta.flashlight.FlashlightBeams;
 import net.multyfora.sta.flashlight.FlashlightClient;
 import net.multyfora.sta.flashlight.FlashlightRegistry;
 import net.multyfora.sta.burns.SteamBurns;
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.bomb.BombFuse;
 import net.multyfora.sta.bomb.BombFuseItem;
 import net.multyfora.sta.bomb.NuclearBombBlock;
@@ -80,6 +81,10 @@ import net.multyfora.sta.generator.GeneratorItem;
 import net.multyfora.sta.fuel.Burnup;
 import net.multyfora.sta.fuel.Enrichment;
 import net.multyfora.sta.fuel.EnrichmentShapedRecipe;
+import net.multyfora.sta.fuel.FuelGrappleBlock;
+import net.multyfora.sta.fuel.FuelGrappleBlockEntity;
+import net.multyfora.sta.fuel.FuelGrappleItem;
+import net.multyfora.sta.fuel.FuelGrappleRenderer;
 import net.multyfora.sta.fuel.FuelRodBlock;
 import net.multyfora.sta.fuel.FuelRodBlockEntity;
 import net.multyfora.sta.fuel.FuelRodClient;
@@ -248,6 +253,19 @@ public class SplittheAtom {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelRodBlockEntity>> FUEL_ROD_ENTITY =
             BLOCK_ENTITIES.register("fuel_rod", () -> BlockEntityType.Builder
                     .of(FuelRodBlockEntity::new, FUEL_ROD.get())
+                    .build(null));
+
+    public static final DeferredBlock<FuelGrappleBlock> FUEL_GRAPPLE = BLOCKS.register("fuel_grapple",
+            () -> new FuelGrappleBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_GRAY)
+                    .sound(SoundType.NETHERITE_BLOCK).noOcclusion().isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+
+    public static final DeferredItem<FuelGrappleItem> FUEL_GRAPPLE_ITEM = ITEMS.registerItem(
+            "fuel_grapple", properties -> new FuelGrappleItem(FUEL_GRAPPLE.get(), properties));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelGrappleBlockEntity>> FUEL_GRAPPLE_ENTITY =
+            BLOCK_ENTITIES.register("fuel_grapple", () -> BlockEntityType.Builder
+                    .of(FuelGrappleBlockEntity::new, FUEL_GRAPPLE.get())
                     .build(null));
 
     public static final DeferredBlock<CoriumBlock> CORIUM = BLOCKS.register("corium",
@@ -724,6 +742,7 @@ public class SplittheAtom {
                         output.accept(FUEL_ROD_ITEM.get());
                         output.accept(CONTROL_ROD_ITEM.get());
                         output.accept(CONTROL_ROD_GUIDE_ITEM.get());
+                        output.accept(FUEL_GRAPPLE_ITEM.get());
                         output.accept(REACTOR_HEAT_PIPE_ITEM.get());
                         output.accept(REACTOR_GLASS_CASING_ITEM.get());
                         output.accept(NUCLEAR_WASTE.get());
@@ -858,6 +877,7 @@ public class SplittheAtom {
         NeoForge.EVENT_BUS.addListener(HydrogenClouds::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(DraftSite::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(SteamBurns::onLevelUnload);
+        SableCompat.registerEvents();
     }
 
     private static BlockBehaviour.Properties coolingTowerProperties() {
@@ -924,6 +944,7 @@ public class SplittheAtom {
         event.registerBlockEntityRenderer(INDUSTRIAL_PUMP_ENTITY.get(), IndustrialPumpRenderer::new);
         event.registerBlockEntityRenderer(STEEL_VAT_ENTITY.get(), SteelVatRenderer::new);
         event.registerBlockEntityRenderer(FUEL_ROD_ENTITY.get(), FuelRodRenderer::new);
+        event.registerBlockEntityRenderer(FUEL_GRAPPLE_ENTITY.get(), FuelGrappleRenderer::new);
         TurbineClient.registerRenderers(event);
         PressuriserClient.registerRenderers(event);
         GeneratorClient.registerRenderers(event);
@@ -941,6 +962,7 @@ public class SplittheAtom {
         event.register(BasicCentrifugeRenderer.LID_MODEL);
         IndustrialPumpRenderer.registerAdditionalModels(event);
         FuelRodRenderer.registerAdditionalModels(event);
+        FuelGrappleRenderer.registerAdditionalModels(event);
         ReinforcedPipeModel.registerAdditionalModels(event);
         TurbineClient.registerAdditionalModels(event);
         GeneratorClient.registerAdditionalModels(event);
@@ -1037,6 +1059,7 @@ public class SplittheAtom {
             SteelVatBlock.registerMovementChecks();
             ControlRodBlock.registerMovementChecks();
             ControlRodGuideBlock.registerMovementChecks();
+            FuelGrappleBlock.registerMovementChecks();
             NuclearBombFootprintBlock.registerMovementChecks();
             if (ModList.get().isLoaded("simulated")) {
                 SimulatedBombAssembly.register();

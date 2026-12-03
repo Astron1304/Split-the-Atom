@@ -68,7 +68,13 @@ public enum Alarm {
     AIR_CLEAR(Lamp.GREEN),
     CORIUM_MOLTEN(Lamp.RED),
     CORIUM_HOT(Lamp.AMBER),
-    CORIUM_COLD(Lamp.GREEN);
+    CORIUM_COLD(Lamp.GREEN),
+    LID_RODS_OUT(Lamp.RED),
+    LID_FLOODED(Lamp.RED),
+    LID_PRESSURISED(Lamp.RED),
+    LID_FUEL_HOT(Lamp.RED),
+    LID_HYDROGEN(Lamp.RED),
+    LID_SAFE(Lamp.GREEN);
 
     public enum Lamp {
         RED(0xFF3B2B, true),

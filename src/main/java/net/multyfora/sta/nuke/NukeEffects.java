@@ -20,14 +20,19 @@ import net.multyfora.sta.radiation.Fallout;
 import net.multyfora.sta.siren.NukeWarnings;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +46,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.multyfora.sta.compat.sable.SableCompat;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -53,7 +59,9 @@ public final class NukeEffects {
 
     public static final int MAX_ACTIVE = 8;
     private static final double THERMAL_PULSE_SECONDS = 0.15D;
-    private static final double LETHAL_DAMAGE = 220.0D;
+    private static final double LETHAL_DAMAGE = 5000.0D;
+    public static final ResourceKey<DamageType> NUCLEAR_BLAST = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "nuclear_blast"));
 
     public static final class Detonation {
         final int id;
@@ -323,12 +331,18 @@ public final class NukeEffects {
         return true;
     }
 
+    private static DamageSource blast(ServerLevel level) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(NUCLEAR_BLAST));
+    }
+
     private static void strikeEntities(ServerLevel level, Detonation detonation, double front) {
         double radius = Math.min(front, reach(detonation));
         SableCompat.push(level, detonation.pos, detonation.power, radius, detonation.struck);
         List<Entity> reached = new ArrayList<>();
         for (Entity entity : level.getEntities((Entity) null, new AABB(detonation.pos, detonation.pos).inflate(radius),
-                entity -> !entity.isSpectator() && !(entity instanceof FallingBlockEntity))) {
+                entity -> !entity.isSpectator() && !(entity instanceof FallingBlockEntity)
+                        && !(entity instanceof PartEntity<?>))) {
             if (entity.position().distanceTo(detonation.pos) <= radius && !detonation.struck.contains(entity.getUUID())) {
                 reached.add(entity);
             }
@@ -343,8 +357,10 @@ public final class NukeEffects {
             }
             if (entity instanceof Player player && player.getAbilities().invulnerable) {
                 pressure *= 0.6D;
+            } else if (entity instanceof EnderDragon dragon) {
+                dragon.hurt(dragon.head, blast(level), (float) (LETHAL_DAMAGE * pressure));
             } else if (entity instanceof LivingEntity) {
-                entity.hurt(level.damageSources().explosion(null, null), (float) (LETHAL_DAMAGE * pressure));
+                entity.hurt(blast(level), (float) (LETHAL_DAMAGE * pressure));
                 if (entity instanceof Player player && player.isAlive()) {
                     StaAdvancements.award(player, StaAdvancements.NUKE_SURVIVED);
                 }

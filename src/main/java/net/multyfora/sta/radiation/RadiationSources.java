@@ -99,17 +99,11 @@ public final class RadiationSources {
                 SourceSpec.of(0.05D, RadiationType.GAMMA, 24.0D).dispersible(30.0D * 365.0D));
         registerItem(SplittheAtom.NUCLEAR_WASTE.get(),
                 SourceSpec.of(0.02D, RadiationType.GAMMA, 32.0D).dispersible(30.0D * 365.0D));
-        registerItem(SplittheAtom.NUCLEAR_BOMB_SMALL_ITEM.get(), SourceSpec.of(5.0E-5D, RadiationType.GAMMA, 12.0D));
-        registerItem(SplittheAtom.NUCLEAR_BOMB_MEDIUM_ITEM.get(), SourceSpec.of(1.0E-4D, RadiationType.GAMMA, 14.0D));
-        registerItem(SplittheAtom.NUCLEAR_BOMB_LARGE_ITEM.get(), SourceSpec.of(1.5E-4D, RadiationType.GAMMA, 16.0D));
 
         registerBlock(SplittheAtom.URANIUM_ORE.get(), ore);
         registerBlock(SplittheAtom.DEEPSLATE_URANIUM_ORE.get(), deepOre);
         registerBlock(SplittheAtom.URANIUM_BEARING_PEGMATITE.get(), ore);
         registerBlock(SplittheAtom.FUEL_ROD.get(), SourceSpec.of(2.0E-5D, RadiationType.GAMMA, 12.0D));
-        registerBlock(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), SourceSpec.of(5.0E-5D, RadiationType.GAMMA, 12.0D));
-        registerBlock(SplittheAtom.NUCLEAR_BOMB_MEDIUM.get(), SourceSpec.of(1.0E-4D, RadiationType.GAMMA, 14.0D));
-        registerBlock(SplittheAtom.NUCLEAR_BOMB_LARGE.get(), SourceSpec.of(1.5E-4D, RadiationType.GAMMA, 16.0D));
     }
 
     public static double enrichmentFactor(@Nullable Float enrichment) {

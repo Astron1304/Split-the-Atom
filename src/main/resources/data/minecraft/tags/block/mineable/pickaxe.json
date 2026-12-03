@@ -63,6 +63,8 @@
     "sta:civil_defense_siren",
     "sta:siren_pole",
     "sta:pegmatite",
-    "sta:corium"
+    "sta:corium",
+    "sta:fuel_grapple",
+    "sta:lid_monitor"
   ]
 }

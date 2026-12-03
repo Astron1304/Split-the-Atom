@@ -16,6 +16,8 @@ public enum InstrumentType {
     LAMP(2, InstrumentShapes.horizontal(new double[] {3, 3, 9, 13, 13, 16}),
             InstrumentShapes.horizontal(new double[] {3, 3, 11, 13, 13, 16})),
     ANNUNCIATOR(2, InstrumentShapes.horizontal(new double[] {0, 0, 12, 16, 16, 16}),
+            InstrumentShapes.horizontal(new double[] {0, 0, 14, 16, 16, 16})),
+    LID_MONITOR(2, InstrumentShapes.horizontal(new double[] {0, 0, 12, 16, 16, 16}),
             InstrumentShapes.horizontal(new double[] {0, 0, 14, 16, 16, 16}));
 
     public static final int TILES = 6;
@@ -43,7 +45,7 @@ public enum InstrumentType {
     }
 
     public boolean emitsLight() {
-        return this == LAMP || this == ANNUNCIATOR;
+        return this == LAMP || this == ANNUNCIATOR || this == LID_MONITOR;
     }
 
     public boolean analog() {

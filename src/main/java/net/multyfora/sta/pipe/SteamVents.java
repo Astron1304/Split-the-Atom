@@ -12,6 +12,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.SteamThrust;
 import net.multyfora.sta.particle.SteamJetOptions;
 import net.multyfora.sta.pump.IndustrialPumpBlock;
 
@@ -121,6 +122,7 @@ public final class SteamVents {
         level.sendParticles(new SteamJetOptions((float) reach, (float) size, face.get3DDataValue(), (float) pressure,
                 (float) temperature, (float) mouth.driveSpeed()), x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         SteamBurns.jet(level, x, y, z, face, reach, size, across);
+        SteamThrust.jet(level, x, y, z, face, pressure, HeatTuning.STEAM_VENT_AREA);
         float pNorm = (float) across;
         float pitch = 1.15F + 0.65F * (float) Math.pow(pNorm, 0.6D) + (level.random.nextFloat() - 0.5F) * 0.14F;
         float vol = (0.38F + 0.62F * (float) Math.sqrt(pNorm)) * (0.75F + 0.25F * (float) size);

@@ -50,9 +50,13 @@ public class SteelVatBlock extends Block implements IBE<SteelVatBlockEntity>, IW
     }
 
     public static void registerMovementChecks() {
-        BlockMovementChecks.registerMovementAllowedCheck((state, level, pos) -> state.getBlock() instanceof SteelVatBlock
-                && level.getBlockEntity(pos) instanceof SteelVatBlockEntity vat && vat.isFormed()
-                        ? CheckResult.FAIL : CheckResult.PASS);
+        BlockMovementChecks.registerMovementAllowedCheck((state, level, pos) -> {
+            if (!(state.getBlock() instanceof SteelVatBlock)
+                    || !(level.getBlockEntity(pos) instanceof SteelVatBlockEntity vat) || !vat.isFormed()) {
+                return CheckResult.PASS;
+            }
+            return VatLid.isLid(level, pos) ? CheckResult.SUCCESS : CheckResult.FAIL;
+        });
     }
 
     @Override

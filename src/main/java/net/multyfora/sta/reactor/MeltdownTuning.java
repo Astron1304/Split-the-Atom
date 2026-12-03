@@ -22,6 +22,7 @@ public final class MeltdownTuning {
     public static final double PROMPT_SUBSTEP_DOLLARS = 0.9D;
     public static final int PROMPT_SUBSTEPS = 20;
     public static final double VOID_SMOOTHING = 0.05D;
+    public static final double PERIOD_SMOOTHING = 0.025D;
 
     public static final double[] DECAY_FRACTIONS = { 0.0329D, 0.0208D, 0.0135D, 0.0076D, 0.0066D, 0.0081D };
     public static final double[] DECAY_SECONDS = { 1.0D, 10.0D, 100.0D, 1000.0D, 1.0E4D, 1.0E6D };

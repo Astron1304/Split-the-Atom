@@ -75,7 +75,8 @@ public class InstrumentBlockEntity extends SmartBlockEntity implements IHaveGogg
     @Nullable
     public SystemReading reading() {
         SystemLinkBlockEntity link = link();
-        return link == null ? null : link.reading();
+        SystemReading reading = link == null ? null : link.reading();
+        return type() == InstrumentType.LID_MONITOR ? LidPermit.of(reading) : reading;
     }
 
     public String selection() {
@@ -159,6 +160,7 @@ public class InstrumentBlockEntity extends SmartBlockEntity implements IHaveGogg
                 options.add("");
                 reading.kind().alarms().forEach(a -> options.add(a.id()));
             }
+            case LID_MONITOR -> options.add("0");
             case ANNUNCIATOR -> {
                 int banks = (reading.kind().alarms().size() + InstrumentType.TILES - 1) / InstrumentType.TILES;
                 for (int i = 0; i < Math.max(1, banks); i++) {
@@ -196,7 +198,7 @@ public class InstrumentBlockEntity extends SmartBlockEntity implements IHaveGogg
                 Alarm alarm = lampAlarm(reading);
                 yield alarm == null ? "" : alarm.id();
             }
-            case ANNUNCIATOR -> Integer.toString(bank(reading));
+            case ANNUNCIATOR, LID_MONITOR -> Integer.toString(bank(reading));
             case SCREEN -> showsAlarms() || channel(reading) != null ? selection : "";
         };
     }
@@ -217,6 +219,7 @@ public class InstrumentBlockEntity extends SmartBlockEntity implements IHaveGogg
                 yield alarm == null ? Component.translatable("sta.instrument.mode.any_fault") : alarm.label();
             }
             case ANNUNCIATOR -> Component.translatable("sta.instrument.mode.bank", bank(reading) + 1);
+            case LID_MONITOR -> Component.translatable("sta.instrument.mode.lid");
         };
     }
 
@@ -243,6 +246,7 @@ public class InstrumentBlockEntity extends SmartBlockEntity implements IHaveGogg
         if (type.emitsLight()) {
             boolean lit = reading != null && switch (type) {
                 case LAMP -> lampActive(reading);
+                case LID_MONITOR -> reading.active(Alarm.LID_SAFE);
                 default -> tiles(reading).stream().anyMatch(a -> a.lamp().fault() && reading.active(a));
             };
             BlockState state = getBlockState();
@@ -319,7 +323,8 @@ public class InstrumentBlockEntity extends SmartBlockEntity implements IHaveGogg
         }
         StaGoggles.stat(tooltip, "system_link_system", reading.kind().title().copy().withStyle(ChatFormatting.AQUA));
         Channel channel = channel(reading);
-        if (channel != null && type() != InstrumentType.LAMP && type() != InstrumentType.ANNUNCIATOR) {
+        if (channel != null && type() != InstrumentType.LAMP && type() != InstrumentType.ANNUNCIATOR
+                && type() != InstrumentType.LID_MONITOR) {
             StaGoggles.stat(tooltip, "instrument_reading",
                     channel.label().copy().append(": " + reading.format(channel)).withStyle(ChatFormatting.GOLD));
         } else {

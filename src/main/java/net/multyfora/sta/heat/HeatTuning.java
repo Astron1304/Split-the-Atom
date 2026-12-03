@@ -61,6 +61,10 @@ public final class HeatTuning {
     public static final int STEAM_JET_LIFE = 34;
     public static final double STEAM_JET_SIZE_MIN = 0.6D;
     public static final double STEAM_JET_SIZE_MAX = 2.1D;
+    public static final double STEAM_THRUST_COEFFICIENT = 1.26D;
+    public static final double STEAM_VENT_AREA = 0.1D;
+    public static final double STEAM_SEAM_AREA = 0.005D;
+    public static final int STEAM_THRUST_HOLD = STEAM_JET_INTERVAL + 2;
     public static final double TANK_SYNC_EPSILON = 0.05D;
     public static final int PIPE_BURST_INTERVAL = 40;
     public static final double PIPE_MAX_PRESSURE = 400.0D;

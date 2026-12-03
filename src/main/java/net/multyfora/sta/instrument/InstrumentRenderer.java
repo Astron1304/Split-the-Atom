@@ -70,7 +70,7 @@ public class InstrumentRenderer implements BlockEntityRenderer<InstrumentBlockEn
             case GAUGE -> gauge(be, reading, partialTick, ms, buffers, light, state);
             case METER -> meter(be, reading, partialTick, now, ms, buffers, light);
             case LAMP -> lamp(be, reading, now, ms, buffers, light);
-            case ANNUNCIATOR -> annunciator(be, reading, now, ms, buffers, light);
+            case ANNUNCIATOR, LID_MONITOR -> annunciator(be, reading, now, ms, buffers, light);
         }
         ms.popPose();
     }

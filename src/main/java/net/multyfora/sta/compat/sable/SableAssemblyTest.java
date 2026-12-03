@@ -13,6 +13,8 @@ import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.condenser.CondenserBlockEntity;
 import net.multyfora.sta.generator.GeneratorBlock;
 import net.multyfora.sta.generator.GeneratorBlockEntity;
+import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.SteamThrust;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 import net.multyfora.sta.turbine.TurbineComponent;
 import net.multyfora.sta.turbine.TurbineLayout;
@@ -339,5 +341,26 @@ public class SableAssemblyTest {
         helper.assertTrue(SteamBurns.inSteam(helper.getLevel(), golem),
                 "a jet blown east out of the sublevel should reach the golem standing east of it");
         helper.succeed();
+    }
+
+    @GameTest(template = PLOT, batch = BATCH, timeoutTicks = 100)
+    public static void steamBlowingEastPushesTheSublevelWest(GameTestHelper helper) {
+        if (skip(helper)) {
+            return;
+        }
+        BlockPos block = new BlockPos(8, 8, 8);
+        helper.setBlock(block, Blocks.STONE);
+        Ship ship = assemble(helper, block, block);
+        ServerLevel level = helper.getLevel();
+        Vec3 nozzle = Vec3.atCenterOf(ship.plot(helper.absolutePos(block))).add(0.51D, 0.0D, 0.0D);
+        Vec3 start = SableCompat.position(level, ship.subLevel().getUniqueId());
+        helper.onEachTick(() -> SteamThrust.jet(level, nozzle.x, nozzle.y, nozzle.z, Direction.EAST, 2000.0D,
+                HeatTuning.STEAM_VENT_AREA));
+        helper.runAfterDelay(10L, () -> {
+            Vec3 now = SableCompat.position(level, ship.subLevel().getUniqueId());
+            helper.assertTrue(now != null && now.x < start.x - 1.0D,
+                    "an east jet should shove the ship west, it went from " + start + " to " + now);
+            helper.succeed();
+        });
     }
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "latched=false": {
+      "model": "sta:block/fuel_grapple"
+    },
+    "latched=true": {
+      "model": "sta:block/fuel_grapple"
+    }
+  }
+}

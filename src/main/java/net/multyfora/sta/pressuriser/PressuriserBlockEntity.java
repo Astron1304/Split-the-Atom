@@ -8,6 +8,7 @@ import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaGoggles;
 import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.SteamThrust;
 import net.multyfora.sta.heat.WaterPhysics;
 import net.multyfora.sta.particle.SteamJetOptions;
 import net.multyfora.sta.pipe.PipePressure;
@@ -147,6 +148,7 @@ public class PressuriserBlockEntity extends KineticBlockEntity {
                         (float) WaterPhysics.boilingPointKelvin(felt), 32.0F),
                 x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         SteamBurns.jet(server, x, y, z, Direction.UP, reach, size, across);
+        SteamThrust.jet(server, x, y, z, Direction.UP, felt, HeatTuning.STEAM_VENT_AREA * across);
         if (server.random.nextFloat() < 0.5F) {
             server.playSound(null, x, y, z, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
                     0.25F + 0.45F * (float) across, 1.5F + 0.4F * server.random.nextFloat());

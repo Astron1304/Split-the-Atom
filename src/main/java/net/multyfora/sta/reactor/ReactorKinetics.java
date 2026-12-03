@@ -27,6 +27,7 @@ public final class ReactorKinetics {
     private double voidFraction;
     private double reactivity;
     private double period = Double.POSITIVE_INFINITY;
+    private double growth;
     private double burst;
     private boolean prompt;
 
@@ -76,7 +77,8 @@ public final class ReactorKinetics {
         if (power < 1.0E-9D) {
             power = 0.0D;
         }
-        double growth = before > 1.0E-6D && power > 1.0E-6D ? Math.log(power / before) / SECONDS_PER_TICK : 0.0D;
+        double rate = before > 1.0E-6D && power > 1.0E-6D ? Math.log(power / before) / SECONDS_PER_TICK : 0.0D;
+        growth += (rate - growth) * PERIOD_SMOOTHING;
         period = Math.abs(growth) < 1.0E-4D ? Double.POSITIVE_INFINITY : 1.0D / growth;
         return power;
     }
@@ -149,6 +151,7 @@ public final class ReactorKinetics {
         voidFraction = 0.0D;
         reactivity = 0.0D;
         period = Double.POSITIVE_INFINITY;
+        growth = 0.0D;
         burst = 0.0D;
         prompt = false;
         Arrays.fill(precursors, 0.0D);

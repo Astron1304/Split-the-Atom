@@ -2,6 +2,9 @@ package net.multyfora.sta.reactor;
 
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.contraption.BlockMovementChecks.CheckResult;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +34,39 @@ public class ControlRodBlock extends Block {
 
     public static void registerMovementChecks() {
         BlockMovementChecks.registerAttachedCheck(ControlRodBlock::isAttachedTowards);
+        BlockMovementChecks.registerAttachedCheck(ControlRodBlock::driveHoldsRods);
+        BlockMovementChecks.registerMovementAllowedCheck((state, level, pos) -> isRope(state) && ropeEndsOnRod(level, pos)
+                ? CheckResult.SUCCESS : CheckResult.PASS);
+    }
+
+    private static boolean isRope(BlockState state) {
+        return state.getBlock() instanceof PulleyBlock.RopeBlock || state.getBlock() instanceof PulleyBlock.MagnetBlock;
+    }
+
+    private static CheckResult driveHoldsRods(BlockState state, Level level, BlockPos pos, Direction direction) {
+        if (direction != Direction.DOWN) {
+            return CheckResult.PASS;
+        }
+        Block block = state.getBlock();
+        if (block instanceof MechanicalPistonHeadBlock || block instanceof MechanicalPistonBlock) {
+            return state.getValue(BlockStateProperties.FACING) == Direction.DOWN
+                    && isRod(level.getBlockState(pos.below())) ? CheckResult.SUCCESS : CheckResult.PASS;
+        }
+        if (block instanceof PulleyBlock || isRope(state)) {
+            return ropeEndsOnRod(level, pos) ? CheckResult.SUCCESS : CheckResult.PASS;
+        }
+        return CheckResult.PASS;
+    }
+
+    private static boolean ropeEndsOnRod(Level level, BlockPos pos) {
+        BlockPos.MutableBlockPos cursor = pos.mutable();
+        for (int i = 0; i < 512; i++) {
+            BlockState below = level.getBlockState(cursor.move(Direction.DOWN));
+            if (!isRope(below)) {
+                return isRod(below);
+            }
+        }
+        return false;
     }
 
     private static CheckResult isAttachedTowards(BlockState state, Level level, BlockPos pos, Direction direction) {
