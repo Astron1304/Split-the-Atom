@@ -1,11 +1,23 @@
 package net.multyfora.sta.fluid;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.FluidReactions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.material.Fluids;
 
 import net.multyfora.sta.SplittheAtom;
@@ -59,6 +71,76 @@ public class MineralBrineTest {
         helper.assertTrue(helper.getLevel().getBlockState(second).is(SplittheAtom.PEGMATITE.get()),
                 "a brine pipe spilling into flowing lava should leave pegmatite");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void drillPlacedIntoBrineIsBrinelogged(GameTestHelper helper) {
+        floor(helper);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos, StaFluids.MINERAL_BRINE_BLOCK.get().defaultBlockState());
+        ItemStack stack = AllBlocks.MECHANICAL_DRILL.asStack();
+        BlockPlaceContext context = new BlockPlaceContext(helper.getLevel(), helper.makeMockPlayer(GameType.CREATIVE),
+                InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        ((BlockItem) stack.getItem()).place(context);
+        BlockState state = helper.getLevel().getBlockState(pos);
+        helper.assertTrue(AllBlocks.MECHANICAL_DRILL.has(state), "the drill should be placed");
+        helper.assertTrue(Brinelogging.isLogged(state), "a drill placed into brine should be brinelogged");
+        helper.assertTrue(Brinelogging.isBrineSource(state.getFluidState()), "a brinelogged drill should hold brine");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void brineBucketLogsAndUnlogsADrill(GameTestHelper helper) {
+        floor(helper);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 3, 1));
+        BlockState drill = AllBlocks.MECHANICAL_DRILL.getDefaultState();
+        helper.getLevel().setBlockAndUpdate(pos, drill);
+        LiquidBlockContainer container = (LiquidBlockContainer) drill.getBlock();
+        helper.assertTrue(container.canPlaceLiquid(null, helper.getLevel(), pos, drill, StaFluids.MINERAL_BRINE.get()),
+                "a drill should accept brine");
+        container.placeLiquid(helper.getLevel(), pos, drill, StaFluids.MINERAL_BRINE.get().getSource(false));
+        helper.assertTrue(Brinelogging.isLogged(helper.getLevel().getBlockState(pos)), "the bucket should brinelog the drill");
+        ItemStack picked = ((net.minecraft.world.level.block.BucketPickup) drill.getBlock())
+                .pickupBlock(null, helper.getLevel(), pos, helper.getLevel().getBlockState(pos));
+        helper.assertTrue(picked.is(StaFluids.MINERAL_BRINE_BUCKET.get()), "picking up should give a brine bucket");
+        BlockState after = helper.getLevel().getBlockState(pos);
+        helper.assertTrue(!after.getValue(BlockStateProperties.WATERLOGGED) && !after.getValue(Brinelogging.BRINELOGGED),
+                "picking up should empty the drill");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void drainingWaterloggedClearsBrine(GameTestHelper helper) {
+        BlockState logged = Brinelogging.log(AllBlocks.MECHANICAL_DRILL.getDefaultState());
+        BlockState drained = logged.setValue(BlockStateProperties.WATERLOGGED, false);
+        helper.assertTrue(!drained.getValue(Brinelogging.BRINELOGGED), "clearing waterlogged should clear brine");
+        helper.assertTrue(!Brinelogging.isLogged(Blocks.OAK_SLAB.defaultBlockState()), "default states hold no brine");
+        helper.assertTrue(Blocks.OAK_SLAB.defaultBlockState().hasProperty(Brinelogging.BRINELOGGED),
+                "vanilla waterloggable blocks should take brine");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 200)
+    public static void brineloggedDrillSetsPegmatiteFromFlowingLava(GameTestHelper helper) {
+        floor(helper);
+        BlockPos drill = new BlockPos(0, 2, 1);
+        BlockPos lava = new BlockPos(1, 2, 1);
+        helper.setBlock(drill, Brinelogging.log(AllBlocks.MECHANICAL_DRILL.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST)));
+        helper.setBlock(lava, Fluids.FLOWING_LAVA.getFlowing(4, false).createLegacyBlock());
+        helper.succeedWhen(() -> helper.assertBlockPresent(SplittheAtom.PEGMATITE.get(), lava));
+    }
+
+    @GameTest(template = "empty3x3x4", timeoutTicks = 200)
+    public static void brineloggedSlabSpillsBrine(GameTestHelper helper) {
+        floor(helper);
+        BlockPos slab = new BlockPos(0, 2, 1);
+        BlockPos beside = new BlockPos(1, 2, 1);
+        helper.setBlock(slab, Brinelogging.log(Blocks.OAK_SLAB.defaultBlockState()));
+        helper.getLevel().scheduleTick(helper.absolutePos(slab), Fluids.WATER, Fluids.WATER.getTickDelay(helper.getLevel()));
+        helper.succeedWhen(() -> helper.assertTrue(
+                helper.getLevel().getFluidState(helper.absolutePos(beside)).getType().isSame(StaFluids.MINERAL_BRINE.get()),
+                "brine should flow out of a brinelogged slab"));
     }
 
     private static void floor(GameTestHelper helper) {

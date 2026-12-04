@@ -25,6 +25,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class TurbineShaftBlock extends HorizontalKineticBlock implements TurbinePartBlock {
 
@@ -94,6 +97,14 @@ public abstract class TurbineShaftBlock extends HorizontalKineticBlock implement
                 size.vaned(), size.stages()).withStyle(size.vaned() < size.stages() ? ChatFormatting.GOLD
                         : ChatFormatting.GREEN), true);
         return ItemInteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (!part.blading() || state.getValue(ASSEMBLED)) {
+            return Shapes.block();
+        }
+        return TurbineShapes.loosePart(part, state.getValue(FACING).getAxis());
     }
 
     @Override

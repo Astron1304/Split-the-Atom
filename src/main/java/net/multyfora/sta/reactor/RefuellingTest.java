@@ -121,17 +121,53 @@ public class RefuellingTest {
     }
 
     @GameTest(template = "empty16x32x16")
-    public static void grabbingAnEmptyGuideStillTakesTheWholeLid(GameTestHelper helper) {
+    public static void grabbingAnEmptyGuideLeavesTheLidAlone(GameTestHelper helper) {
         build(helper);
         pistonDrive(helper);
         helper.runAfterDelay(5L, () -> {
-            Contraption lift = search(helper, lid(EMPTY));
-            assertWholeLid(helper, lift);
-            helper.assertTrue(captured(helper, lift, lid(DRIVEN).above(STROKE + 1)) != null,
-                    "the drive on the far guide rides along");
-            helper.assertTrue(captured(helper, lift, lid(DRIVEN).below()) == null, "the core rod stays put");
+            PulleyContraption grab = new PulleyContraption(0);
+            try {
+                grab.assemble(helper.getLevel(), helper.absolutePos(lid(EMPTY)));
+            } catch (AssemblyException e) {
+                helper.succeed();
+                return;
+            }
+            assertLidStays(helper, grab);
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty16x32x16")
+    public static void aFullyLoweredRopePulleyRaisesOnlyItsRods(GameTestHelper helper) {
+        build(helper);
+        helper.setBlock(lid(DRIVEN), ControlRodGuideBlock.rodPlaced(
+                SplittheAtom.CONTROL_ROD_GUIDE.get().defaultBlockState()));
+        helper.setBlock(lid(DRIVEN).below(), SplittheAtom.CONTROL_ROD.get());
+        helper.setBlock(lid(DRIVEN).above(), AllBlocks.PULLEY_MAGNET.getDefaultState());
+        helper.setBlock(lid(DRIVEN).above(2), AllBlocks.ROPE.getDefaultState());
+        helper.setBlock(lid(DRIVEN).above(3), AllBlocks.ROPE_PULLEY.getDefaultState()
+                .setValue(HorizontalAxisKineticBlock.HORIZONTAL_AXIS, Direction.Axis.X));
+        helper.runAfterDelay(5L, () -> {
+            Contraption pull = search(helper, lid(DRIVEN));
+            StructureBlockInfo guide = captured(helper, pull, lid(DRIVEN));
+            helper.assertTrue(guide != null && guide.state().getBlock() instanceof ControlRodBlock,
+                    "the pulley should draw the rod out of the guide, not the guide, got " + guide);
+            helper.assertTrue(captured(helper, pull, lid(DRIVEN).below()) != null,
+                    "and the rod below the lid comes with it");
+            assertLidStays(helper, pull);
+            helper.succeed();
+        });
+    }
+
+    private static void assertLidStays(GameTestHelper helper, Contraption contraption) {
+        for (int dx = -RADIUS - 1; dx <= RADIUS + 1; dx++) {
+            for (int dz = -RADIUS - 1; dz <= RADIUS + 1; dz++) {
+                BlockPos at = lid(new BlockPos(dx, 0, dz));
+                StructureBlockInfo info = captured(helper, contraption, at);
+                helper.assertTrue(info == null || !(info.state().getBlock() instanceof SteelVatBlock),
+                        "the lid must stay on, but " + at + " came along");
+            }
+        }
     }
 
     @GameTest(template = "empty16x32x16", timeoutTicks = 200)
