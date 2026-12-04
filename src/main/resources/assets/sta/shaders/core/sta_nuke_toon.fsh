@@ -175,10 +175,10 @@ vec3 palette(float heat, float shade, bool dusty) {
         smoke = mix(vec3(0.52, 0.42, 0.31), vec3(0.64, 0.57, 0.5), smoothstep(30.0, 90.0, Tau));
     }
     if (shade > 0.8) {
-        return srgb(smoke * (dusty ? 1.32 : 1.3));
+        return srgb(smoke * mix(1.3, 1.32, float(dusty)));
     }
     if (shade > 0.66) {
-        return srgb(smoke * (dusty ? 1.1 : 1.3));
+        return srgb(smoke * mix(1.3, 1.1, float(dusty)));
     }
     if (shade > 0.33) {
         return srgb(smoke);

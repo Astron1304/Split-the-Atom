@@ -14,12 +14,16 @@ import org.jetbrains.annotations.Nullable;
 
 import net.multyfora.sta.condenser.CondenserBlockEntity;
 import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.SteamSink;
+import net.multyfora.sta.pump.IndustrialPumpBlock;
+import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock;
+import com.simibubi.create.content.fluids.pump.PumpBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +31,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class PipePressure {
 
@@ -45,15 +52,27 @@ public final class PipePressure {
 
     private static final double UNSET = -1.0D;
 
+    private enum Flow {
+        ANY,
+        OUTWARD,
+        INWARD
+    }
+
     private static final class Links {
 
         private final Level level;
         private final boolean valvesClose;
+        private final Flow flow;
         private final Map<BlockPos, List<Direction>> known = new HashMap<>();
 
         Links(Level level, boolean valvesClose) {
+            this(level, valvesClose, Flow.ANY);
+        }
+
+        Links(Level level, boolean valvesClose, Flow flow) {
             this.level = level;
             this.valvesClose = valvesClose;
+            this.flow = flow;
         }
 
         boolean opens(BlockPos pos, Direction side) {
@@ -65,6 +84,12 @@ public final class PipePressure {
             BlockPos to = from.relative(side);
             if (valvesClose && (isClosedValve(level.getBlockState(from)) || isClosedValve(level.getBlockState(to)))) {
                 return false;
+            }
+            if (flow != Flow.ANY) {
+                Direction travel = flow == Flow.OUTWARD ? side : side.getOpposite();
+                if (!passes(level, from, travel) || !passes(level, to, travel)) {
+                    return false;
+                }
             }
             return opens(from, side) && opens(to, side.getOpposite());
         }
@@ -117,7 +142,7 @@ public final class PipePressure {
         if (!throughClosedValves && isClosedValve(level.getBlockState(origin))) {
             return null;
         }
-        Links links = new Links(level, !throughClosedValves);
+        Links links = new Links(level, !throughClosedValves, Flow.OUTWARD);
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         frontier.add(origin.immutable());
@@ -158,7 +183,7 @@ public final class PipePressure {
         if (!throughClosedValves && isClosedValve(level.getBlockState(origin))) {
             return null;
         }
-        Links links = new Links(level, !throughClosedValves);
+        Links links = new Links(level, !throughClosedValves, Flow.INWARD);
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         frontier.add(origin.immutable());
@@ -190,12 +215,29 @@ public final class PipePressure {
         return state.getBlock() instanceof FluidValveBlock && !state.getValue(FluidValveBlock.ENABLED);
     }
 
+    public static boolean isPump(BlockState state) {
+        return PumpBlock.isPump(state) || state.getBlock() instanceof IndustrialPumpBlock;
+    }
+
+    public static boolean passes(Level level, BlockPos pos, Direction travel) {
+        return pointsAlong(level.getBlockState(pos), travel) && admitsSteam(level, pos);
+    }
+
+    public static boolean pointsAlong(BlockState state, Direction travel) {
+        return !isPump(state) || state.getValue(BlockStateProperties.FACING) == travel;
+    }
+
+    public static boolean admitsSteam(Level level, BlockPos pos) {
+        return !(level.getBlockEntity(pos) instanceof IndustrialPumpBlockEntity pump) || pump.getFiltering() == null
+                || pump.getFiltering().test(new FluidStack(StaFluids.STEAM.get(), 1));
+    }
+
     public static Reading scan(Level level, BlockPos origin, int budget) {
         if (budget <= 0) {
             return scanNeighbours(level, origin);
         }
 
-        Links links = new Links(level, true);
+        Links links = new Links(level, true, Flow.INWARD);
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         frontier.add(origin.immutable());
@@ -236,7 +278,7 @@ public final class PipePressure {
         boolean found = false;
         for (Direction direction : Direction.values()) {
             BlockPos neighbour = pos.relative(direction);
-            if (level.isLoaded(neighbour) && links.opens(pos, direction)
+            if (level.isLoaded(neighbour) && links.opens(pos, direction) && passes(level, pos, direction.getOpposite())
                     && level.getBlockEntity(neighbour) instanceof ReinforcedTankBlockEntity tank) {
                 found = true;
                 pressure = Math.max(pressure, tank.getPressure());
@@ -350,7 +392,7 @@ public final class PipePressure {
 
     public static int burst(Level level, BlockPos origin, int budget) {
         List<BlockPos> doomed = new ArrayList<>();
-        Links links = new Links(level, true);
+        Links links = new Links(level, true, Flow.OUTWARD);
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         frontier.add(origin.immutable());

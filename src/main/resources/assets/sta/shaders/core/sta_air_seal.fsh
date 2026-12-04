@@ -35,7 +35,7 @@ float hash13(vec3 p) {
     return fract((p.x + p.y) * p.z);
 }
 
-float noise3(vec3 p) {
+float valueNoise3(vec3 p) {
     vec3 i = floor(p);
     vec3 f = fract(p);
     vec3 u = f * f * (3.0 - 2.0 * f);
@@ -55,7 +55,7 @@ float fbm(vec3 p) {
     float v = 0.0;
     float a = 0.5;
     for (int i = 0; i < 3; i++) {
-        v += a * noise3(p);
+        v += a * valueNoise3(p);
         p = p * 2.07 + vec3(3.1, 7.7, 1.9);
         a *= 0.5;
     }
@@ -194,7 +194,7 @@ void main() {
 
     float flowTime = Age * (Mode == 0 ? 2.2 : -2.6);
     vec2 warpCoord = screenUV * vec2(ScreenSize.x / ScreenSize.y, 1.0) * 11.0;
-    vec2 warp = vec2(noise3(vec3(warpCoord, flowTime)), noise3(vec3(warpCoord + 17.3, flowTime + 4.1))) - 0.5;
+    vec2 warp = vec2(valueNoise3(vec3(warpCoord, flowTime)), valueNoise3(vec3(warpCoord + 17.3, flowTime + 4.1))) - 0.5;
     vec2 offsetPx = warp * min(haze * 6.0, 1.0) * 5.0 * Strength;
     vec3 refracted = texture(Sampler0, screenUV + offsetPx / ScreenSize).rgb;
 

@@ -7,6 +7,8 @@ import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.WaterPhysics;
+import net.multyfora.sta.pump.IndustrialPumpBlock;
+import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
 import net.multyfora.sta.tank.ReinforcedFluidTank;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
@@ -383,6 +385,62 @@ public class ReinforcedPipeTest {
                     "and the vessel does not reach through its side");
             helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.east(), 16) == null,
                     "so a pipe run behind it finds no vessel");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void aPumpFacingTheTankHoldsBackPressurisedSteam(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 0, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(source.above(), AllBlocks.MECHANICAL_PUMP.get().defaultBlockState()
+                .setValue(PumpBlock.FACING, Direction.DOWN));
+        helper.setBlock(source.above(2), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+        BlockPos pump = helper.absolutePos(source.above());
+        helper.runAfterDelay(2L, () -> {
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a pump facing the tank is a check valve, found " + mouths);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) == null,
+                    "so the pipe past it reaches no vessel");
+            helper.assertTrue(!PipePressure.scan(helper.getLevel(), pump.above(), 16).foundVessel(),
+                    "and reads no vessel pressure");
+            helper.setBlock(source.above(), AllBlocks.MECHANICAL_PUMP.get().defaultBlockState()
+                    .setValue(PumpBlock.FACING, Direction.UP));
+            List<SteamVents.Mouth> forward = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, forward);
+            helper.assertTrue(!forward.isEmpty(), "turned outward it lets the steam through");
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) != null,
+                    "and the pipe past it reaches the vessel");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void anIndustrialPumpFilteredForAnotherFluidHoldsBackSteam(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 0, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(source.above(), SplittheAtom.INDUSTRIAL_PUMP.get().defaultBlockState()
+                .setValue(IndustrialPumpBlock.FACING, Direction.UP));
+        helper.setBlock(source.above(2), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+        BlockPos pump = helper.absolutePos(source.above());
+        helper.runAfterDelay(2L, () -> {
+            IndustrialPumpBlockEntity industrial = (IndustrialPumpBlockEntity) helper.getLevel().getBlockEntity(pump);
+            industrial.setFilterFluid(Fluids.WATER.builtInRegistryHolder().key().location());
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a water-filtered pump lets no steam out, found " + mouths);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) == null,
+                    "so the pipe past it reaches no vessel");
+            helper.assertTrue(!PipePressure.scan(helper.getLevel(), pump.above(), 16).foundVessel(),
+                    "and reads no vessel pressure");
+            industrial.setFilterFluid(StaFluids.STEAM.getId());
+            List<SteamVents.Mouth> forward = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, forward);
+            helper.assertTrue(!forward.isEmpty(), "filtered for steam it lets the steam through");
+            industrial.setFilterFluid(null);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) != null,
+                    "and with no filter the pipe past it reaches the vessel");
             helper.succeed();
         });
     }

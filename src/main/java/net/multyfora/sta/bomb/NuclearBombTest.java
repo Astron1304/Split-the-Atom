@@ -396,6 +396,60 @@ public class NuclearBombTest {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void aTickingFuseKeepsItsChunkLoaded(GameTestHelper helper) {
+        BlockPos master = helper.absolutePos(MASTER);
+        helper.setBlock(MASTER, bomb(SplittheAtom.NUCLEAR_BOMB_SMALL.get(), Direction.SOUTH));
+        NuclearBombBlockEntity bomb = entity(helper, MASTER);
+        bomb.fit(BombFuse.TIMED);
+        bomb.setTimerSeconds(60);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(!chunkHeld(helper.getLevel(), master), "a safe bomb should not hold its chunk");
+            bomb.redstone(true);
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(chunkHeld(helper.getLevel(), master), "a counting fuse should hold its chunk");
+                bomb.disarm(null);
+                helper.runAfterDelay(2, () -> {
+                    helper.assertTrue(!chunkHeld(helper.getLevel(), master), "a defused bomb should let its chunk go");
+                    bomb.redstone(false);
+                    bomb.redstone(true);
+                    helper.runAfterDelay(2, () -> {
+                        helper.assertTrue(chunkHeld(helper.getLevel(), master), "a relit fuse should hold again");
+                        helper.setBlock(MASTER, Blocks.AIR);
+                        helper.runAfterDelay(2, () -> {
+                            helper.assertTrue(!chunkHeld(helper.getLevel(), master),
+                                    "a broken bomb should let its chunk go");
+                            helper.succeed();
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    private static boolean chunkHeld(ServerLevel level, BlockPos owner) {
+        net.minecraft.nbt.CompoundTag saved = new net.minecraft.nbt.CompoundTag();
+        net.minecraft.world.level.ForcedChunksSavedData data = level.getDataStorage()
+                .computeIfAbsent(net.minecraft.world.level.ForcedChunksSavedData.factory(), "chunks");
+        net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.writeModForcedChunks(saved,
+                data.getBlockForcedChunks(), data.getEntityForcedChunks());
+        net.minecraft.nbt.CompoundTag pos = net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.writeBlockPos(owner);
+        for (net.minecraft.nbt.Tag controller : saved.getList("ModForced", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            net.minecraft.nbt.CompoundTag entry = (net.minecraft.nbt.CompoundTag) controller;
+            if (!entry.getString("Controller").equals(SplittheAtom.MODID + ":bomb_fuse")) {
+                continue;
+            }
+            for (net.minecraft.nbt.Tag chunk : entry.getList("ModForced", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                net.minecraft.nbt.CompoundTag forced = (net.minecraft.nbt.CompoundTag) chunk;
+                if (forced.getLong("Chunk") == new net.minecraft.world.level.ChunkPos(owner).toLong()
+                        && forced.getList("TickingBlocks", net.minecraft.nbt.Tag.TAG_COMPOUND).contains(pos)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void biggerBombsHitHarder(GameTestHelper helper) {
         helper.assertTrue(NuclearBombTier.SMALL.power() < NuclearBombTier.MEDIUM.power()
                 && NuclearBombTier.MEDIUM.power() < NuclearBombTier.LARGE.power(), "each size should outdo the last");

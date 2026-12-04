@@ -36,7 +36,7 @@ public final class StaVisualsPrompt {
 
     public static Screen visualsScreen(Screen parent) {
         ConfigScreen.modID = SplittheAtom.MODID;
-        return new SubMenuConfigScreen(parent, ModConfig.Type.CLIENT, StaClientConfig.SPEC);
+        return new SubMenuConfigScreen(new BaseConfigScreen(parent, SplittheAtom.MODID), ModConfig.Type.CLIENT, StaClientConfig.SPEC);
     }
 
     private static void onScreenOpening(ScreenEvent.Opening event) {

@@ -15,6 +15,7 @@ import org.lwjgl.system.MemoryUtil;
 import com.mojang.blaze3d.platform.GlStateManager;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaTextureUpload;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -63,12 +64,10 @@ final class NukeNoise {
         GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL12.GL_TEXTURE_WRAP_R, GL11.GL_REPEAT);
         GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
         GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
-        GL12.glTexImage3D(GL12.GL_TEXTURE_3D, 0, GL11.GL_RGBA8, SIZE, SIZE, SIZE, 0, GL11.GL_RGBA,
-                GL11.GL_UNSIGNED_BYTE, data);
+        StaTextureUpload.withTightUnpack(() -> GL12.glTexImage3D(GL12.GL_TEXTURE_3D, 0, GL11.GL_RGBA8, SIZE, SIZE,
+                SIZE, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, data));
         GL30.glGenerateMipmap(GL12.GL_TEXTURE_3D);
         GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 4);
         MemoryUtil.memFree(data);
         return texture;
     }

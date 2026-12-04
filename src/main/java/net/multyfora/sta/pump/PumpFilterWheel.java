@@ -139,7 +139,8 @@ public class PumpFilterWheel {
                 continue;
             fluids.add(fluid);
         }
-        fluids.sort(Comparator.comparing(BuiltInRegistries.FLUID::getKey));
+        fluids.sort(Comparator.comparingInt((Fluid fluid) -> namespaceRank(BuiltInRegistries.FLUID.getKey(fluid)))
+                .thenComparing(BuiltInRegistries.FLUID::getKey));
 
         page = 0;
         selectedIndex = -1;
@@ -363,6 +364,14 @@ public class PumpFilterWheel {
     private static int alphaColor(float alpha, int rgb) {
         int a = Math.max(4, Math.min(255, (int) (alpha * 255.0f)));
         return (a << 24) | rgb;
+    }
+
+    private static int namespaceRank(ResourceLocation id) {
+        if (id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE))
+            return 0;
+        if (id.getNamespace().equals(SplittheAtom.MODID))
+            return 1;
+        return 2;
     }
 
     private static double clamp01(double t) {

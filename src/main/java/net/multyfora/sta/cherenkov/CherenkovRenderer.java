@@ -31,6 +31,7 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaClientConfig;
+import net.multyfora.sta.StaTextureUpload;
 import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.particle.BurstRenderTypes;
 import net.multyfora.sta.reactor.ReactorCore;
@@ -438,8 +439,8 @@ public final class CherenkovRenderer {
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL30.GL_CLAMP_TO_EDGE);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL30.GL_CLAMP_TO_EDGE);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 4);
-        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_FLOAT, buffer);
+        StaTextureUpload.withTightUnpack(() -> GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, internalFormat, width, height,
+                0, format, GL_FLOAT, buffer));
         GlStateManager._bindTexture(0);
     }
 

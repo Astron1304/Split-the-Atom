@@ -65,6 +65,7 @@ public class NuclearBombBlockEntity extends SmartBlockEntity implements IHaveGog
     private boolean armedFlag;
     private boolean powered;
     private boolean impactPending;
+    private boolean chunkHeld;
     @Nullable
     private Float enrichment;
     @Nullable
@@ -260,6 +261,10 @@ public class NuclearBombBlockEntity extends SmartBlockEntity implements IHaveGog
         if (level == null) {
             return;
         }
+        if (level instanceof ServerLevel server && counting() != chunkHeld) {
+            chunkHeld = counting();
+            BombChunkLoading.hold(server, worldPosition, chunkHeld);
+        }
         if (counting()) {
             if (fuse > 0) {
                 fuse--;
@@ -314,6 +319,14 @@ public class NuclearBombBlockEntity extends SmartBlockEntity implements IHaveGog
         casing = BombCasing.DEFAULT;
         server.removeBlock(worldPosition, false);
         NukeEffects.detonate(server, burst, power, true);
+    }
+
+    @Override
+    public void remove() {
+        if (level instanceof ServerLevel server) {
+            chunkHeld = false;
+            BombChunkLoading.hold(server, worldPosition, false);
+        }
     }
 
     private void sync() {

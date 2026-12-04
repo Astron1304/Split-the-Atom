@@ -7,14 +7,12 @@ import java.util.List;
 import java.util.Set;
 
 import com.simibubi.create.content.fluids.FluidPropagator;
-import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.SteamThrust;
 import net.multyfora.sta.particle.SteamJetOptions;
-import net.multyfora.sta.pump.IndustrialPumpBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,8 +46,10 @@ public final class SteamVents {
                 continue;
             }
             scanned++;
+            BlockState state = level.getBlockState(step.pos());
             if (!pipeConnections(level, step.pos()).contains(step.entry().getOpposite())
-                    || PipePressure.isClosedValve(level.getBlockState(step.pos()))) {
+                    || PipePressure.isClosedValve(state) || !PipePressure.pointsAlong(state, step.entry())
+                    || steamSpace && !PipePressure.admitsSteam(level, step.pos())) {
                 continue;
             }
             double drive = Math.max(step.drive(), outwardDriveAlong(level, step.pos(), step.entry()));
@@ -154,8 +154,7 @@ public final class SteamVents {
 
     private static double outwardDriveAlong(ServerLevel level, BlockPos pos, Direction travel) {
         BlockState state = level.getBlockState(pos);
-        boolean driven = PumpBlock.isPump(state) || state.getBlock() instanceof IndustrialPumpBlock;
-        if (!driven || state.getValue(BlockStateProperties.FACING) != travel) {
+        if (!PipePressure.isPump(state) || state.getValue(BlockStateProperties.FACING) != travel) {
             return 0.0D;
         }
         if (!(level.getBlockEntity(pos) instanceof KineticBlockEntity kinetic)) {
