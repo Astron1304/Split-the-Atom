@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,part=single": {
+      "model": "sta:block/siren/pole_single"
+    },
+    "facing=north,part=bottom": {
+      "model": "sta:block/siren/pole_bottom"
+    },
+    "facing=north,part=middle": {
+      "model": "sta:block/siren/pole_middle"
+    },
+    "facing=north,part=top": {
+      "model": "sta:block/siren/pole_top"
+    },
+    "facing=east,part=single": {
+      "model": "sta:block/siren/pole_single",
+      "y": 90
+    },
+    "facing=east,part=bottom": {
+      "model": "sta:block/siren/pole_bottom",
+      "y": 90
+    },
+    "facing=east,part=middle": {
+      "model": "sta:block/siren/pole_middle",
+      "y": 90
+    },
+    "facing=east,part=top": {
+      "model": "sta:block/siren/pole_top",
+      "y": 90
+    },
+    "facing=south,part=single": {
+      "model": "sta:block/siren/pole_single",
+      "y": 180
+    },
+    "facing=south,part=bottom": {
+      "model": "sta:block/siren/pole_bottom",
+      "y": 180
+    },
+    "facing=south,part=middle": {
+      "model": "sta:block/siren/pole_middle",
+      "y": 180
+    },
+    "facing=south,part=top": {
+      "model": "sta:block/siren/pole_top",
+      "y": 180
+    },
+    "facing=west,part=single": {
+      "model": "sta:block/siren/pole_single",
+      "y": 270
+    },
+    "facing=west,part=bottom": {
+      "model": "sta:block/siren/pole_bottom",
+      "y": 270
+    },
+    "facing=west,part=middle": {
+      "model": "sta:block/siren/pole_middle",
+      "y": 270
+    },
+    "facing=west,part=top": {
+      "model": "sta:block/siren/pole_top",
+      "y": 270
+    }
+  }
+}

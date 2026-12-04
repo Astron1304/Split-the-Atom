@@ -1,0 +1,6 @@
+newmtl atlas
+map_Kd #atlas
+newmtl axis
+map_Kd #axis
+newmtl axis_top
+map_Kd #axis_top

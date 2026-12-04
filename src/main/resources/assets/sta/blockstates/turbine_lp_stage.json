@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "assembled=false,facing=north": {
+      "model": "sta:block/turbine/lp_stage"
+    },
+    "assembled=true,facing=north": {
+      "model": "sta:block/turbine/lp_stage"
+    },
+    "assembled=false,facing=east": {
+      "model": "sta:block/turbine/lp_stage",
+      "y": 90
+    },
+    "assembled=true,facing=east": {
+      "model": "sta:block/turbine/lp_stage",
+      "y": 90
+    },
+    "assembled=false,facing=south": {
+      "model": "sta:block/turbine/lp_stage",
+      "y": 180
+    },
+    "assembled=true,facing=south": {
+      "model": "sta:block/turbine/lp_stage",
+      "y": 180
+    },
+    "assembled=false,facing=west": {
+      "model": "sta:block/turbine/lp_stage",
+      "y": 270
+    },
+    "assembled=true,facing=west": {
+      "model": "sta:block/turbine/lp_stage",
+      "y": 270
+    }
+  }
+}

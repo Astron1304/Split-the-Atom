@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sta:item/depleted_uranium_tamper"
+  }
+}

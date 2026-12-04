@@ -1,0 +1,23 @@
+{
+  "parent": "sta:radiation/stalker",
+  "display": {
+    "icon": {
+      "id": "sta:decontamination_soap"
+    },
+    "title": {
+      "translate": "advancements.sta.radiation.damned_spot.title"
+    },
+    "description": {
+      "translate": "advancements.sta.radiation.damned_spot.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

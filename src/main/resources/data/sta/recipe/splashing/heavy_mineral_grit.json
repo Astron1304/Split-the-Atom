@@ -1,0 +1,17 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "sta:heavy_mineral_grit"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:sand"
+    },
+    {
+      "chance": 0.1,
+      "id": "sta:uraninite_traces"
+    }
+  ]
+}

@@ -1,27 +1,28 @@
 package net.multyfora.sta.condenser;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.function.Consumer;
 
-import org.jetbrains.annotations.Nullable;
-
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.StaGoggles;
+import net.multyfora.sta.StaNbt;
 import net.multyfora.sta.fluid.StaFluids;
+import net.multyfora.sta.heat.HeatTuning;
+import net.multyfora.sta.heat.SteamSink;
+import net.multyfora.sta.heat.TankHeat;
+import net.multyfora.sta.heat.WaterPhysics;
+import net.multyfora.sta.pipe.PipePressure;
+import net.multyfora.sta.tower.CoolingTowerBlockEntity;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.util.Mth;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -30,40 +31,57 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-public class CondenserBlockEntity extends SmartBlockEntity {
+public class CondenserBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, SteamSink {
 
-    public static final int MIN_WIDTH = 2;
-    public static final int MAX_WIDTH = 4;
-    public static final int MIN_HEIGHT = 3;
-    public static final int MAX_HEIGHT = 6;
-    public static final int MB_PER_BLOCK = 1000;
+    private static final String KEY_SHAPE = "Shape";
+    private static final String KEY_SIZE = "Size";
+    private static final String KEY_STEAM = "Steam";
+    private static final String KEY_WATER = "Water";
+    private static final String KEY_CONDENSED = "Condensed";
+    private static final String KEY_SHELL = "ShellTemperature";
+    private static final String KEY_CONDENSING = "CondensingRate";
+    private static final String KEY_BACKLOG = "Backlog";
+    private static final String KEY_COOLANT = "Coolant";
+    private static final String KEY_COOLANT_TEMPERATURE = "CoolantTemperature";
+    private static final String KEY_COOLANT_FLOW = "CoolantFlow";
+    private static final String KEY_COOLANT_IN = "CoolantInletTemperature";
+    private static final String KEY_COOLANT_OUT = "CoolantOutletTemperature";
 
-    private static final int SEARCH_RADIUS_HORIZONTAL = MAX_WIDTH - 1;
-    private static final int SEARCH_RADIUS_VERTICAL = MAX_HEIGHT - 1;
-    private static final int MAX_BLOCKS = MAX_WIDTH * MAX_HEIGHT * MAX_WIDTH;
+    private static final int STEAM_TANK = 0;
+    private static final int WATER_TANK = 1;
 
-    private static final String KEY_LAST_KNOWN_POS = "LastKnownPos";
-    private static final String KEY_CONTROLLER = "Controller";
-    private static final String KEY_MIN_CORNER = "MinCorner";
-    private static final String KEY_WIDTH = "Width";
-    private static final String KEY_HEIGHT = "Height";
-    private static final String KEY_LENGTH = "Length";
-    private static final String KEY_TANK = "Tank";
+    public record Contents(int steam, int water, int coolant, double coolantKelvin) {
 
-    private final FluidTank tank = new FluidTank(MB_PER_BLOCK);
-    private final IFluidHandler inputHandler = new CondenserInputHandler();
-    private final IFluidHandler outputHandler = new CondenserOutputHandler();
+        public static final Contents EMPTY = new Contents(0, 0, 0, CondenserTuning.COOLANT_SUPPLY_TEMPERATURE);
 
-    private BlockPos controller;
-    private BlockPos lastKnownPos;
-    private BlockPos minCorner;
-    private boolean updateConnectivity;
-    private int width;
-    private int height;
-    private int length;
+        public Contents plus(Contents other) {
+            return new Contents(steam + other.steam, water + other.water, coolant + other.coolant,
+                    TankHeat.mix(coolantKelvin, coolant, other.coolant, other.coolantKelvin));
+        }
+    }
+
+    private CondenserStructure.Shape shape;
+    private int steam;
+    private int water;
+    private int condensed;
+    private double condenseRemainder;
+    private int coolant;
+    private double coolantKelvin = CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+    private int coolantIn;
+    private double coolantFlow;
+    private double coolantInKelvin = CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+    private double coolantOutKelvin = CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+    private double shellKelvin = CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+    private double condensingRate;
+    private int backlog;
+    private double supplyKelvin = CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+    private boolean fed;
+    private int syncCooldown;
+    private boolean dirty;
+
+    private final IFluidHandler shell = new Shell();
+    private final IFluidHandler waterbox = new Waterbox();
 
     public CondenserBlockEntity(BlockPos pos, BlockState state) {
         this(SplittheAtom.CONDENSER_ENTITY.get(), pos, state);
@@ -71,628 +89,453 @@ public class CondenserBlockEntity extends SmartBlockEntity {
 
     public CondenserBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+        setLazyTickRate(20);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SplittheAtom.CONDENSER_ENTITY.get(),
-                (be, side) -> {
-                    if (side == null) {
-                        return null;
-                    }
-                    CondenserBlockEntity controller = be.getControllerBE();
-                    if (controller == null || !controller.isFormed()
-                            || !controller.contains(be.getBlockPos())) {
-                        return null;
-                    }
-                    if (controller.isInputPort(be.getBlockPos(), side)) {
-                        return controller.inputHandler;
-                    }
-                    if (controller.isOutputPort(be.getBlockPos(), side)) {
-                        return controller.outputHandler;
-                    }
-                    return null;
-                });
+                (be, side) -> be.isWaterboxFace(side) ? be.waterbox : be.shell);
     }
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (level == null) {
-            return;
-        }
-        if (lastKnownPos == null) {
-            lastKnownPos = worldPosition;
-        } else if (!lastKnownPos.equals(worldPosition)) {
-            onPositionChanged();
-            return;
-        }
-        if (!isController() && level.isLoaded(controller)) {
-            CondenserBlockEntity controllerBE = getControllerBE();
-            if (controllerBE == null || !controllerBE.contains(worldPosition)) {
-                updateConnectivity = true;
-            }
-        }
-        if (updateConnectivity) {
-            updateConnectivity();
-        }
-    }
-
-    public void queueConnectivityUpdate() {
-        updateConnectivity = true;
-    }
-
-    public void onPartRemoved(boolean movedByPiston) {
-        if (level == null || level.isClientSide || movedByPiston) {
-            return;
-        }
-        if (tank.getFluidAmount() > 0) {
-            FluidStack fluid = tank.drain(tank.getFluidAmount(), FluidAction.EXECUTE);
-            handOverFluid(fluid);
-            if (!fluid.isEmpty()) {
-                forEachPart(part -> fillPart(part, fluid));
-            }
-        }
-        if (isFormed()) {
-            forEachPart(part -> part.updateConnectivity = true);
-        }
-        for (Direction side : Direction.values()) {
-            BlockPos neighbour = worldPosition.relative(side);
-            if (level.isLoaded(neighbour)
-                    && level.getBlockEntity(neighbour) instanceof CondenserBlockEntity part) {
-                part.updateConnectivity = true;
-            }
-        }
-    }
-
-    private void handOverFluid(FluidStack fluid) {
-        if (fluid.isEmpty()) {
-            return;
-        }
-        for (Direction side : Direction.values()) {
-            BlockPos neighbour = worldPosition.relative(side);
-            if (!level.isLoaded(neighbour)
-                    || !(level.getBlockEntity(neighbour) instanceof CondenserBlockEntity part)) {
-                continue;
-            }
-            fillPart(part, fluid);
-            if (fluid.isEmpty()) {
-                return;
-            }
-        }
-    }
-
-    private void fillPart(CondenserBlockEntity part, FluidStack fluid) {
-        if (fluid.isEmpty()) {
-            return;
-        }
-        int accepted = part.tank.fill(fluid, FluidAction.EXECUTE);
-        fluid.shrink(accepted);
-        if (accepted > 0) {
-            part.setChanged();
-        }
-    }
-
-    private void onPositionChanged() {
-        controller = null;
-        minCorner = null;
-        width = 0;
-        height = 0;
-        length = 0;
-        updateConnectivity = true;
-        lastKnownPos = worldPosition;
-    }
-
-    private void updateConnectivity() {
-        updateConnectivity = false;
-        if (level == null || level.isClientSide) {
-            return;
-        }
-        if (controller != null && !level.isLoaded(controller)) {
-            return;
-        }
-        CondenserBlockEntity controllerBE = getControllerBE();
-        if (controllerBE != null && controllerBE != this) {
-            if (controllerBE.contains(worldPosition)) {
-                controllerBE.updateConnectivity = true;
-            } else {
-                controller = null;
-                minCorner = null;
-                formMulti();
-            }
-            return;
-        }
-        formMulti();
-    }
-
-    private void formMulti() {
-        Search search = searchParts();
-        List<CondenserBlockEntity> parts = search.parts();
-        if (!search.valid() || parts.isEmpty()) {
-            release(parts);
-            return;
-        }
-
-        int minX = Integer.MAX_VALUE;
-        int minY = Integer.MAX_VALUE;
-        int minZ = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE;
-        int maxY = Integer.MIN_VALUE;
-        int maxZ = Integer.MIN_VALUE;
-        for (CondenserBlockEntity part : parts) {
-            BlockPos pos = part.worldPosition;
-            minX = Math.min(minX, pos.getX());
-            minY = Math.min(minY, pos.getY());
-            minZ = Math.min(minZ, pos.getZ());
-            maxX = Math.max(maxX, pos.getX());
-            maxY = Math.max(maxY, pos.getY());
-            maxZ = Math.max(maxZ, pos.getZ());
-        }
-
-        Axis axis = getBlockState().getValue(CondenserBlock.FACING).getAxis();
-        int widthExtent = axis == Axis.X ? maxZ - minZ + 1 : maxX - minX + 1;
-        int lengthExtent = axis == Axis.X ? maxX - minX + 1 : maxZ - minZ + 1;
-        int heightExtent = maxY - minY + 1;
-
-        if (widthExtent < MIN_WIDTH || widthExtent > MAX_WIDTH
-                || heightExtent < MIN_HEIGHT || heightExtent > MAX_HEIGHT
-                || lengthExtent != widthExtent
-                || parts.size() != widthExtent * heightExtent * lengthExtent) {
-            release(parts);
-            return;
-        }
-
-        CondenserBlockEntity controller = chooseController(parts, axis);
-        BlockPos corner = new BlockPos(minX, minY, minZ);
-        for (CondenserBlockEntity part : parts) {
-            part.minCorner = corner;
-            part.width = widthExtent;
-            part.height = heightExtent;
-            part.length = lengthExtent;
-            part.controller = part == controller ? null : controller.worldPosition;
-            part.tank.setCapacity(MB_PER_BLOCK);
-            part.updateConnectivity = false;
-            part.invalidateCapabilities();
-            part.setChanged();
-        }
-    }
-
-    private void release(List<CondenserBlockEntity> parts) {
-        for (CondenserBlockEntity part : parts) {
-            part.controller = null;
-            part.minCorner = null;
-            part.width = 0;
-            part.height = 0;
-            part.length = 0;
-            part.tank.setCapacity(MB_PER_BLOCK);
-            part.updateConnectivity = false;
-            part.invalidateCapabilities();
-            part.setChanged();
-        }
-    }
-
-    private record Search(List<CondenserBlockEntity> parts, boolean valid) {
-    }
-
-    private Search searchParts() {
-        Axis axis = getBlockState().getValue(CondenserBlock.FACING).getAxis();
-        List<CondenserBlockEntity> parts = new ArrayList<>();
-        Set<BlockPos> visited = new HashSet<>();
-        Deque<BlockPos> frontier = new ArrayDeque<>();
-        frontier.add(worldPosition);
-        boolean valid = true;
-
-        while (!frontier.isEmpty()) {
-            BlockPos pos = frontier.poll();
-            if (!visited.add(pos)) {
-                continue;
-            }
-            if (!level.isLoaded(pos)) {
-                continue;
-            }
-            if (!(level.getBlockState(pos).getBlock() instanceof CondenserBlock)) {
-                continue;
-            }
-            if (parts.size() >= MAX_BLOCKS
-                    || Math.abs(pos.getX() - worldPosition.getX()) > SEARCH_RADIUS_HORIZONTAL
-                    || Math.abs(pos.getZ() - worldPosition.getZ()) > SEARCH_RADIUS_HORIZONTAL
-                    || Math.abs(pos.getY() - worldPosition.getY()) > SEARCH_RADIUS_VERTICAL) {
-                valid = false;
-                break;
-            }
-            if (!(level.getBlockEntity(pos) instanceof CondenserBlockEntity part)
-                    || part.getBlockState().getValue(CondenserBlock.FACING).getAxis() != axis) {
-                valid = false;
-                continue;
-            }
-            parts.add(part);
-            for (Direction side : Direction.values()) {
-                frontier.add(pos.relative(side));
-            }
-        }
-        return new Search(parts, valid);
-    }
-
-    private static CondenserBlockEntity chooseController(List<CondenserBlockEntity> parts, Axis axis) {
-        CondenserBlockEntity best = parts.get(0);
-        for (CondenserBlockEntity part : parts) {
-            if (isEarlier(part, best, axis)) {
-                best = part;
-            }
-        }
-        return best;
-    }
-
-    private static boolean isEarlier(CondenserBlockEntity part, CondenserBlockEntity best, Axis axis) {
-        int main = coordinate(part.worldPosition, axis);
-        int bestMain = coordinate(best.worldPosition, axis);
-        if (main != bestMain) {
-            return main < bestMain;
-        }
-        int y = part.worldPosition.getY();
-        int bestY = best.worldPosition.getY();
-        if (y != bestY) {
-            return y < bestY;
-        }
-        return coordinate(part.worldPosition, axis == Axis.X ? Axis.Z : Axis.X)
-                < coordinate(best.worldPosition, axis == Axis.X ? Axis.Z : Axis.X);
-    }
-
-    public boolean isFormed() {
-        return minCorner != null
-                && width >= MIN_WIDTH && width <= MAX_WIDTH
-                && height >= MIN_HEIGHT && height <= MAX_HEIGHT
-                && length >= MIN_WIDTH && length <= MAX_WIDTH
-                && length == width;
-    }
-
-    public int getWidth() {
-        return width;
-    }
-
-    public int getHeight() {
-        return height;
-    }
-
-    public int getLength() {
-        return length;
-    }
-
-    public int getStoredWater() {
-        return totalWater();
-    }
-
-    public int getBufferCapacity() {
-        return isFormed() ? width * height * length * MB_PER_BLOCK : MB_PER_BLOCK;
-    }
-
-    private boolean owns(CondenserBlockEntity part) {
-        return part == this || (part.controller != null && part.controller.equals(worldPosition));
-    }
-
-    private int totalWater() {
-        if (!isFormed() || level == null) {
-            return tank.getFluidAmount();
-        }
-        int total = 0;
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < width; z++) {
-                    BlockPos pos = minCorner.offset(x, y, z);
-                    if (level.isLoaded(pos)
-                            && level.getBlockEntity(pos) instanceof CondenserBlockEntity part
-                            && owns(part)) {
-                        total += part.tank.getFluidAmount();
-                    }
-                }
-            }
-        }
-        return total;
-    }
-
-    private int room() {
-        if (!isFormed() || level == null) {
-            return Math.max(0, tank.getCapacity() - tank.getFluidAmount());
-        }
-        int room = 0;
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < width; z++) {
-                    BlockPos pos = minCorner.offset(x, y, z);
-                    if (level.isLoaded(pos)
-                            && level.getBlockEntity(pos) instanceof CondenserBlockEntity part
-                            && owns(part)) {
-                        room += Math.max(0, part.tank.getCapacity() - part.tank.getFluidAmount());
-                    }
-                }
-            }
-        }
-        return room;
-    }
-
-    private int fillAcross(int amount) {
-        if (!isFormed() || level == null) {
-            int filled = tank.fill(new FluidStack(Fluids.WATER, amount), FluidAction.EXECUTE);
-            if (filled > 0) {
-                setChanged();
-            }
-            return filled;
-        }
-        int remaining = amount;
-        for (int y = 0; y < height && remaining > 0; y++) {
-            for (int x = 0; x < width && remaining > 0; x++) {
-                for (int z = 0; z < width && remaining > 0; z++) {
-                    BlockPos pos = minCorner.offset(x, y, z);
-                    if (level.isLoaded(pos)
-                            && level.getBlockEntity(pos) instanceof CondenserBlockEntity part
-                            && owns(part)) {
-                        int filled = part.tank.fill(new FluidStack(Fluids.WATER, remaining),
-                                FluidAction.EXECUTE);
-                        if (filled > 0) {
-                            part.setChanged();
-                        }
-                        remaining -= filled;
-                    }
-                }
-            }
-        }
-        return amount - remaining;
-    }
-
-    private int drainAcross(int maxDrain) {
-        if (!isFormed() || level == null) {
-            int drained = tank.drain(maxDrain, FluidAction.EXECUTE).getAmount();
-            if (drained > 0) {
-                setChanged();
-            }
-            return drained;
-        }
-        int remaining = maxDrain;
-        for (int y = 0; y < height && remaining > 0; y++) {
-            for (int x = 0; x < width && remaining > 0; x++) {
-                for (int z = 0; z < width && remaining > 0; z++) {
-                    BlockPos pos = minCorner.offset(x, y, z);
-                    if (level.isLoaded(pos)
-                            && level.getBlockEntity(pos) instanceof CondenserBlockEntity part
-                            && owns(part)) {
-                        int drained = part.tank.drain(remaining, FluidAction.EXECUTE).getAmount();
-                        if (drained > 0) {
-                            part.setChanged();
-                        }
-                        remaining -= drained;
-                    }
-                }
-            }
-        }
-        return maxDrain - remaining;
-    }
-
-    private boolean isInputPort(BlockPos pos, Direction side) {
-        Direction facing = getBlockState().getValue(CondenserBlock.FACING);
-        if (side != facing) {
-            return false;
-        }
-        Axis axis = facing.getAxis();
-        return coordinate(pos, axis) == endCoordinate(axis, facing.getAxisDirection() == Direction.AxisDirection.POSITIVE);
-    }
-
-    private boolean isOutputPort(BlockPos pos, Direction side) {
-        Direction facing = getBlockState().getValue(CondenserBlock.FACING);
-        if (side != facing.getOpposite()) {
-            return false;
-        }
-        Axis axis = facing.getAxis();
-        return coordinate(pos, axis) == endCoordinate(axis, facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE);
-    }
-
-    private int endCoordinate(Axis axis, boolean positiveEnd) {
-        int min = coordinate(minCorner, axis);
-        return positiveEnd ? min + length - 1 : min;
-    }
-
-    private static int coordinate(BlockPos pos, Axis axis) {
-        return axis == Axis.X ? pos.getX() : pos.getZ();
+    public CondenserStructure.Shape getShape() {
+        return shape;
     }
 
     public boolean isController() {
-        return controller == null;
+        return shape != null && shape.min().equals(worldPosition);
     }
 
-    public boolean contains(BlockPos pos) {
-        if (minCorner == null || width <= 0 || height <= 0) {
-            return false;
+    public CondenserBlockEntity controller() {
+        if (shape == null || level == null) {
+            return null;
         }
-        return pos.getX() >= minCorner.getX() && pos.getX() < minCorner.getX() + width
-                && pos.getY() >= minCorner.getY() && pos.getY() < minCorner.getY() + height
-                && pos.getZ() >= minCorner.getZ() && pos.getZ() < minCorner.getZ() + width;
-    }
-
-    @Nullable
-    public CondenserBlockEntity getControllerBE() {
         if (isController()) {
             return this;
         }
-        if (level == null || controller == null || !level.isLoaded(controller)) {
-            return null;
-        }
-        return level.getBlockEntity(controller) instanceof CondenserBlockEntity controllerBE ? controllerBE : null;
+        return level.getBlockEntity(shape.min()) instanceof CondenserBlockEntity head && shape.equals(head.shape)
+                ? head : null;
     }
 
-    private void forEachPart(Consumer<CondenserBlockEntity> action) {
-        if (minCorner == null || length <= 0 || level == null) {
+    public boolean isFormed() {
+        return controller() != null;
+    }
+
+    public boolean isWaterboxFace(Direction side) {
+        return shape != null && side != null && side.getAxis() == shape.axis()
+                && !shape.contains(worldPosition.relative(side));
+    }
+
+    void link(CondenserStructure.Shape formed) {
+        if (formed == null ? shape == null : formed.equals(shape)) {
             return;
         }
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < width; z++) {
-                    BlockPos pos = minCorner.offset(x, y, z);
-                    if (pos.equals(worldPosition) || !level.isLoaded(pos)) {
-                        continue;
-                    }
-                    if (level.getBlockEntity(pos) instanceof CondenserBlockEntity part) {
-                        action.accept(part);
-                    }
-                }
-            }
+        shape = formed;
+        condensed = 0;
+        condensingRate = 0.0D;
+        coolantFlow = 0.0D;
+        backlog = 0;
+        shellKelvin = CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+        if (level != null) {
+            level.invalidateCapabilities(worldPosition);
         }
+        notifyUpdate();
+    }
+
+    Contents surrender() {
+        Contents held = new Contents(steam, water, coolant, coolantKelvin);
+        steam = 0;
+        water = 0;
+        coolant = 0;
+        return held;
+    }
+
+    void park(Contents held) {
+        steam = held.steam();
+        water = held.water();
+        coolant = held.coolant();
+        coolantKelvin = held.coolantKelvin();
+        setChanged();
+    }
+
+    void adopt(Contents held) {
+        steam = Math.min(held.steam(), steamCapacity());
+        water = Math.min(held.water(), hotwellCapacity());
+        coolant = Math.min(held.coolant(), coolantCapacity());
+        coolantKelvin = held.coolantKelvin();
+        dirty = true;
+    }
+
+    public int blocks() {
+        return shape == null ? 0 : shape.volume();
+    }
+
+    public int steamCapacity() {
+        return blocks() * CondenserTuning.STEAM_PER_BLOCK;
+    }
+
+    public int hotwellCapacity() {
+        return blocks() * CondenserTuning.HOTWELL_PER_BLOCK;
+    }
+
+    public int condenseRate() {
+        return blocks() * CondenserTuning.CONDENSE_PER_BLOCK;
+    }
+
+    public int coolantCapacity() {
+        return blocks() * CondenserTuning.COOLANT_PER_BLOCK;
+    }
+
+    public int getCoolant() {
+        CondenserBlockEntity head = controller();
+        return head == null ? 0 : head.coolant;
+    }
+
+    public double getCoolantTemperature() {
+        CondenserBlockEntity head = controller();
+        return head == null ? HeatTuning.AMBIENT_TEMPERATURE : head.coolantKelvin;
+    }
+
+    public double getCoolantInletTemperature() {
+        CondenserBlockEntity head = controller();
+        return head == null ? HeatTuning.AMBIENT_TEMPERATURE : head.coolantInKelvin;
+    }
+
+    public double getCoolantOutletTemperature() {
+        CondenserBlockEntity head = controller();
+        return head == null ? HeatTuning.AMBIENT_TEMPERATURE : head.coolantOutKelvin;
+    }
+
+    public double getCoolantFlow() {
+        CondenserBlockEntity head = controller();
+        return head == null ? 0.0D : head.coolantFlow;
+    }
+
+    public double getCondensingRate() {
+        return condensingRate;
+    }
+
+    public int getSteam() {
+        CondenserBlockEntity head = controller();
+        return head == null ? 0 : head.steam;
+    }
+
+    public int getWater() {
+        CondenserBlockEntity head = controller();
+        return head == null ? 0 : head.water;
+    }
+
+    public int getCondensed() {
+        CondenserBlockEntity head = controller();
+        return head == null ? 0 : head.condensed;
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-
-        updateConnectivity = !clientPacket || compound.contains("Uninitialized");
-        lastKnownPos = compound.contains(KEY_LAST_KNOWN_POS)
-                ? NbtUtils.readBlockPos(compound, KEY_LAST_KNOWN_POS).orElse(null)
-                : null;
-        controller = compound.contains(KEY_CONTROLLER)
-                ? NbtUtils.readBlockPos(compound, KEY_CONTROLLER).orElse(null)
-                : null;
-        minCorner = compound.contains(KEY_MIN_CORNER)
-                ? NbtUtils.readBlockPos(compound, KEY_MIN_CORNER).orElse(null)
-                : null;
-        width = Mth.clamp(compound.getInt(KEY_WIDTH), 0, MAX_WIDTH);
-        height = Mth.clamp(compound.getInt(KEY_HEIGHT), 0, MAX_HEIGHT);
-        length = Mth.clamp(compound.getInt(KEY_LENGTH), 0, MAX_WIDTH);
-        if (!clientPacket) {
-            tank.setCapacity(MB_PER_BLOCK);
-            tank.readFromNBT(registries, compound.getCompound(KEY_TANK));
-            if (tank.getFluidAmount() > MB_PER_BLOCK) {
-                tank.drain(tank.getFluidAmount() - MB_PER_BLOCK, FluidAction.EXECUTE);
-            }
+    public double getPressure() {
+        CondenserBlockEntity head = controller();
+        if (head == null) {
+            return HeatTuning.AMBIENT_PRESSURE;
         }
+        double backedUp = head.steamCapacity() <= 0 ? 1.0D : head.backlog / (double) head.steamCapacity();
+        double vacuum = Math.max(HeatTuning.TANK_MIN_PRESSURE, WaterPhysics.saturationPressureKPa(head.shellKelvin));
+        return vacuum + backedUp * (CondenserTuning.BACKED_UP - vacuum);
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        if (updateConnectivity) {
-            compound.putBoolean("Uninitialized", true);
-        }
-        if (lastKnownPos != null) {
-            compound.put(KEY_LAST_KNOWN_POS, NbtUtils.writeBlockPos(lastKnownPos));
-        }
-        if (!isController() && controller != null) {
-            compound.put(KEY_CONTROLLER, NbtUtils.writeBlockPos(controller));
-        }
-        if (minCorner != null) {
-            compound.put(KEY_MIN_CORNER, NbtUtils.writeBlockPos(minCorner));
-            compound.putInt(KEY_WIDTH, width);
-            compound.putInt(KEY_HEIGHT, height);
-            compound.putInt(KEY_LENGTH, length);
-        }
-        super.write(compound, registries, clientPacket);
-        if (!clientPacket) {
-            compound.put(KEY_TANK, tank.writeToNBT(registries, new CompoundTag()));
-        }
+    public double getTemperature() {
+        return WaterPhysics.boilingPointKelvin(getPressure());
     }
 
-    private static boolean isWater(FluidStack stack) {
-        return stack.is(Fluids.WATER) || stack.is(Fluids.FLOWING_WATER);
-    }
-
-    private boolean accepts(FluidStack stack) {
-        return !stack.isEmpty() && (stack.is(StaFluids.STEAM.get()) || isWater(stack));
-    }
-
-    private final class CondenserInputHandler implements IFluidHandler {
-
-        @Override
-        public int getTanks() {
-            return 1;
-        }
-
-        @Override
-        public FluidStack getFluidInTank(int tankIndex) {
-            int amount = totalWater();
-            return amount <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
-        }
-
-        @Override
-        public int getTankCapacity(int tankIndex) {
-            return getBufferCapacity();
-        }
-
-        @Override
-        public boolean isFluidValid(int tankIndex, FluidStack stack) {
-            return accepts(stack);
-        }
-
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            if (!accepts(resource) || !isFormed()) {
-                return 0;
-            }
-            int accepted = Math.min(resource.getAmount(), room());
-            if (accepted <= 0) {
-                return 0;
-            }
-            if (action.execute()) {
-                accepted = fillAcross(accepted);
-            }
-            return accepted;
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
-        }
-    }
-
-    private final class CondenserOutputHandler implements IFluidHandler {
-
-        @Override
-        public int getTanks() {
-            return 1;
-        }
-
-        @Override
-        public FluidStack getFluidInTank(int tankIndex) {
-            int amount = totalWater();
-            return amount <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
-        }
-
-        @Override
-        public int getTankCapacity(int tankIndex) {
-            return getBufferCapacity();
-        }
-
-        @Override
-        public boolean isFluidValid(int tankIndex, FluidStack stack) {
-            return false;
-        }
-
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
+    @Override
+    public int receiveSteam(int amount) {
+        CondenserBlockEntity head = controller();
+        if (head == null || amount <= 0) {
             return 0;
         }
+        int taken = Math.min(amount, head.steamCapacity() - head.steam);
+        if (taken > 0) {
+            head.steam += taken;
+            head.dirty = true;
+        }
+        return taken;
+    }
+
+    private int takeWater(int amount) {
+        CondenserBlockEntity head = controller();
+        if (head == null || amount <= 0) {
+            return 0;
+        }
+        int taken = Math.min(amount, head.water);
+        head.water -= taken;
+        head.dirty |= taken > 0;
+        return taken;
+    }
+
+    private int fillCoolant(FluidStack resource, IFluidHandler.FluidAction action) {
+        CondenserBlockEntity head = controller();
+        if (head == null || resource.isEmpty() || !resource.getFluid().isSame(Fluids.WATER)) {
+            return 0;
+        }
+        int taken = Math.min(resource.getAmount(), head.coolantCapacity() - head.coolant);
+        if (taken <= 0 || action.simulate()) {
+            return Math.max(0, taken);
+        }
+        fed = true;
+        head.coolantKelvin = TankHeat.mix(head.coolantKelvin, head.coolant, taken, supplyKelvin);
+        head.coolantInKelvin = supplyKelvin;
+        head.coolant += taken;
+        head.coolantIn += taken;
+        head.dirty = true;
+        return taken;
+    }
+
+    private int takeCoolant(int amount) {
+        CondenserBlockEntity head = controller();
+        if (head == null || amount <= 0) {
+            return 0;
+        }
+        int taken = Math.min(amount, head.coolant);
+        head.coolant -= taken;
+        if (taken > 0) {
+            head.coolantOutKelvin += (head.coolantKelvin - head.coolantOutKelvin) * 0.2D;
+            head.dirty = true;
+        }
+        return taken;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level == null || level.isClientSide || !isController()) {
+            return;
+        }
+        int before = condensed;
+        condensed = 0;
+        coolantFlow += (coolantIn - coolantFlow) * 0.05D;
+        coolantIn = 0;
+        double waterCapacity = coolant * HeatTuning.TANK_LIQUID_SPECIFIC_HEAT;
+        double conductance = Math.min(blocks() * CondenserTuning.BLOCK_CONDUCTANCE, waterCapacity);
+        double ceiling = WaterPhysics.boilingPointKelvin(CondenserTuning.BACKED_UP);
+        if (steam > 0 && conductance > 0.0D && coolantKelvin < ceiling) {
+            condenseRemainder += conductance * (ceiling - coolantKelvin) / HeatTuning.TANK_LATENT_HEAT;
+            condensed = Math.max(0, Math.min((int) condenseRemainder, Math.min(steam, hotwellCapacity() - water)));
+            condenseRemainder = Math.min(condenseRemainder - condensed, 1.0D);
+            if (condensed > 0) {
+                steam -= condensed;
+                water += condensed;
+                coolantKelvin += condensed * HeatTuning.TANK_LATENT_HEAT / waterCapacity;
+                dirty = true;
+            }
+        } else {
+            condenseRemainder = 0.0D;
+        }
+        condensingRate += (condensed - condensingRate) * 0.1D;
+        double nextShell = conductance > 0.0D
+                ? Math.min(ceiling, coolantKelvin + condensingRate * HeatTuning.TANK_LATENT_HEAT / conductance)
+                : Math.max(coolantKelvin, shellKelvin);
+        dirty |= Math.abs(nextShell - shellKelvin) > 0.05D || backlog != steam || before != condensed;
+        shellKelvin = nextShell;
+        backlog = steam;
+        if (dirty && ++syncCooldown >= CondenserTuning.SYNC_INTERVAL) {
+            syncCooldown = 0;
+            dirty = false;
+            setChanged();
+            sendData();
+        }
+    }
+
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        if (fed) {
+            fed = false;
+            CoolingTowerBlockEntity basin = PipePressure.findOnRuns(level, worldPosition,
+                    CoolingTowerBlockEntity.class, CoolingTowerBlockEntity::isBasin,
+                    CondenserTuning.PIPE_SCAN_BUDGET);
+            supplyKelvin = basin != null ? basin.getTemperature() : CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+        }
+        if (controller() == null || (isController() && !shape.equals(CondenserStructure.survey(level,
+                worldPosition).shape()))) {
+            CondenserStructure.rebuild(level, worldPosition);
+        }
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        StaGoggles.header(tooltip, "condenser");
+        CondenserBlockEntity head = controller();
+        if (head == null) {
+            CondenserStructure.Problem problem = level == null ? CondenserStructure.Problem.NONE
+                    : CondenserStructure.survey(level, worldPosition).problem();
+            StaGoggles.note(tooltip, ChatFormatting.RED, problem == CondenserStructure.Problem.NONE
+                    ? "condenser_forming" : problem.key());
+            return true;
+        }
+        StaGoggles.stat(tooltip, "condenser_rate", ChatFormatting.AQUA, "condensing_of",
+                StaGoggles.whole(head.condensingRate), StaGoggles.whole(head.condenseRate()));
+        StaGoggles.stat(tooltip, "condenser_hotwell", ChatFormatting.BLUE, "amount_of", StaGoggles.whole(head.water),
+                StaGoggles.whole(head.hotwellCapacity()));
+        StaGoggles.stat(tooltip, "condenser_coolant", ChatFormatting.AQUA, "condenser_coolant_flow",
+                StaGoggles.number(head.coolantFlow), StaGoggles.celsius(head.coolantInKelvin),
+                StaGoggles.celsius(head.coolantOutKelvin));
+        if (head.water >= head.hotwellCapacity()) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "condenser_hotwell_full");
+        } else if (head.coolant <= 0) {
+            StaGoggles.note(tooltip, ChatFormatting.RED, "condenser_no_coolant");
+        } else if (head.coolantFlow < 1.0D && head.steam > 0) {
+            StaGoggles.note(tooltip, ChatFormatting.YELLOW, "condenser_coolant_still");
+        } else if (head.steam > head.steamCapacity() / 2) {
+            StaGoggles.note(tooltip, ChatFormatting.YELLOW, "condenser_backing_up");
+        }
+        return true;
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        if (shape != null) {
+            StaNbt.putRelative(tag, KEY_SHAPE, worldPosition, shape.min());
+            tag.putIntArray(KEY_SIZE, new int[] { shape.sizeX(), shape.sizeY(), shape.sizeZ(),
+                    shape.square() == Direction.Axis.Z ? 1 : 0 });
+        }
+        if (isController() || shape == null) {
+            tag.putInt(KEY_STEAM, steam);
+            tag.putInt(KEY_WATER, water);
+            tag.putInt(KEY_CONDENSED, condensed);
+            tag.putDouble(KEY_SHELL, shellKelvin);
+            tag.putDouble(KEY_CONDENSING, condensingRate);
+            tag.putInt(KEY_BACKLOG, backlog);
+            tag.putInt(KEY_COOLANT, coolant);
+            tag.putDouble(KEY_COOLANT_TEMPERATURE, coolantKelvin);
+            tag.putDouble(KEY_COOLANT_FLOW, coolantFlow);
+            tag.putDouble(KEY_COOLANT_IN, coolantInKelvin);
+            tag.putDouble(KEY_COOLANT_OUT, coolantOutKelvin);
+        }
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        int[] size = tag.getIntArray(KEY_SIZE);
+        BlockPos min = size.length >= 3 ? StaNbt.getRelative(tag, KEY_SHAPE, worldPosition) : null;
+        shape = min == null ? null : new CondenserStructure.Shape(min, size[0], size[1], size[2],
+                size.length > 3 && size[3] == 1 ? Direction.Axis.Z : Direction.Axis.X);
+        steam = Math.max(0, tag.getInt(KEY_STEAM));
+        water = Math.max(0, tag.getInt(KEY_WATER));
+        condensed = Math.max(0, tag.getInt(KEY_CONDENSED));
+        shellKelvin = tag.contains(KEY_SHELL) ? tag.getDouble(KEY_SHELL) : CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+        condensingRate = tag.getDouble(KEY_CONDENSING);
+        backlog = Math.max(0, tag.getInt(KEY_BACKLOG));
+        coolant = Math.max(0, tag.getInt(KEY_COOLANT));
+        coolantKelvin = kelvin(tag, KEY_COOLANT_TEMPERATURE);
+        coolantFlow = tag.getDouble(KEY_COOLANT_FLOW);
+        coolantInKelvin = kelvin(tag, KEY_COOLANT_IN);
+        coolantOutKelvin = kelvin(tag, KEY_COOLANT_OUT);
+    }
+
+    private static double kelvin(CompoundTag tag, String key) {
+        return tag.contains(key) ? tag.getDouble(key) : CondenserTuning.COOLANT_SUPPLY_TEMPERATURE;
+    }
+
+    private class Shell implements IFluidHandler {
+
+        @Override
+        public int getTanks() {
+            return 2;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            if (tank == STEAM_TANK) {
+                int held = getSteam();
+                return held <= 0 ? FluidStack.EMPTY : new FluidStack(StaFluids.STEAM.get(), held);
+            }
+            int held = getWater();
+            return held <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, held);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            CondenserBlockEntity head = controller();
+            if (head == null) {
+                return 0;
+            }
+            return tank == STEAM_TANK ? head.steamCapacity() : head.hotwellCapacity();
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return tank == STEAM_TANK && stack.is(StaFluids.STEAM.get());
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (!resource.is(StaFluids.STEAM.get())) {
+                return 0;
+            }
+            if (action.simulate()) {
+                CondenserBlockEntity head = controller();
+                return head == null ? 0 : Math.min(resource.getAmount(), head.steamCapacity() - head.steam);
+            }
+            return receiveSteam(resource.getAmount());
+        }
 
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty() || !isWater(resource)) {
-                return FluidStack.EMPTY;
-            }
-            return drain(resource.getAmount(), action);
+            return resource.is(Fluids.WATER) ? drain(resource.getAmount(), action) : FluidStack.EMPTY;
         }
 
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
-            if (!isFormed()) {
-                return FluidStack.EMPTY;
-            }
-            int candidate = Math.min(maxDrain, totalWater());
-            if (candidate <= 0) {
-                return FluidStack.EMPTY;
-            }
-            int drained = action.execute() ? drainAcross(candidate) : candidate;
-            return drained <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, drained);
+            int amount = action.simulate() ? Math.min(maxDrain, getWater()) : takeWater(maxDrain);
+            return amount <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
+        }
+    }
+
+    private class Waterbox implements IFluidHandler {
+
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            int held = getCoolant();
+            return held <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, held);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            CondenserBlockEntity head = controller();
+            return head == null ? 0 : head.coolantCapacity();
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return stack.getFluid().isSame(Fluids.WATER);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return fillCoolant(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return resource.is(Fluids.WATER) ? drain(resource.getAmount(), action) : FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            int amount = action.simulate() ? Math.min(maxDrain, getCoolant()) : takeCoolant(maxDrain);
+            return amount <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
         }
     }
 }

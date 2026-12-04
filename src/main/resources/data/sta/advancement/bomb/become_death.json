@@ -1,0 +1,34 @@
+{
+  "parent": "sta:power/man_of_steel",
+  "display": {
+    "icon": {
+      "id": "sta:nuclear_bomb_small"
+    },
+    "title": {
+      "translate": "advancements.sta.bomb.become_death.title"
+    },
+    "description": {
+      "translate": "advancements.sta.bomb.become_death.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sta:nuclear_bomb_small",
+              "sta:nuclear_bomb_medium",
+              "sta:nuclear_bomb_large"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        1,
+        16,
+        16
+      ],
+      "name": "wall",
+      "faces": {
+        "west": {
+          "uv": [
+            13.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            12.3125,
+            5.0,
+            12.375,
+            6.0
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "east": {
+          "uv": [
+            6.0,
+            0.0,
+            7.0,
+            1.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        1,
+        16,
+        7
+      ],
+      "name": "liner",
+      "faces": {
+        "south": {
+          "uv": [
+            12.375,
+            5.0,
+            12.4375,
+            6.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        9
+      ],
+      "to": [
+        1,
+        16,
+        9
+      ],
+      "name": "liner",
+      "faces": {
+        "north": {
+          "uv": [
+            12.375,
+            5.0,
+            12.4375,
+            6.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "name": "lid",
+      "faces": {
+        "up": {
+          "uv": [
+            10.3125,
+            4.0,
+            11.25,
+            5.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        14,
+        12
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "terminal",
+      "faces": {
+        "up": {
+          "uv": [
+            11.9375,
+            6.9375,
+            12.1875,
+            7.1875
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [
+            5.875,
+            7.875,
+            6.125,
+            8.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.375,
+            7.875,
+            6.625,
+            8.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "name": "base",
+      "faces": {
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            5.0,
+            1.0
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

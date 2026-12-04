@@ -1,0 +1,9 @@
+{
+  "values": [
+    "sta:crushed_uranium_ore",
+    {
+      "id": "create:crushed_raw_uranium",
+      "required": false
+    }
+  ]
+}

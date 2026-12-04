@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sta:block/cable/connector_north"
+    },
+    "facing=south": {
+      "model": "sta:block/cable/connector_south"
+    },
+    "facing=east": {
+      "model": "sta:block/cable/connector_east"
+    },
+    "facing=west": {
+      "model": "sta:block/cable/connector_west"
+    },
+    "facing=up": {
+      "model": "sta:block/cable/connector_up"
+    },
+    "facing=down": {
+      "model": "sta:block/cable/connector_down"
+    }
+  }
+}

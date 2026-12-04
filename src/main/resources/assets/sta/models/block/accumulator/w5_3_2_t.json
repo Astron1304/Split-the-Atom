@@ -1,0 +1,86 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "name": "lid",
+      "faces": {
+        "up": {
+          "uv": [
+            6.0,
+            3.0,
+            7.0,
+            4.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        14,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        13
+      ],
+      "name": "terminal",
+      "faces": {
+        "up": {
+          "uv": [
+            10.0,
+            6.9375,
+            10.5625,
+            7.5625
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [
+            1.75,
+            7.875,
+            2.3125,
+            8.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.3125,
+            7.875,
+            2.875,
+            8.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            15.1875,
+            6.9375,
+            15.8125,
+            7.0625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

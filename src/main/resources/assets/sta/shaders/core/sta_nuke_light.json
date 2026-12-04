@@ -1,0 +1,112 @@
+{
+    "vertex": "sta:sta_cherenkov_screen",
+    "fragment": "sta:sta_nuke_light",
+    "samplers": [],
+    "uniforms": [
+        {
+            "name": "GridMin",
+            "type": "float",
+            "count": 3,
+            "values": [
+                -1.0,
+                -1.0,
+                -1.0
+            ]
+        },
+        {
+            "name": "GridMax",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "name": "GridSize",
+            "type": "float",
+            "count": 3,
+            "values": [
+                128.0,
+                96.0,
+                128.0
+            ]
+        },
+        {
+            "name": "Layer",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Scale",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "GroundQ",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "SolidQ",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Tau",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Seconds",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Seed",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "LightDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "name": "Wind",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1.0,
+                0.0
+            ]
+        }
+    ]
+}

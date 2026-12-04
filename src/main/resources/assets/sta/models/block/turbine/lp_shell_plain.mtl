@@ -1,0 +1,10 @@
+newmtl flat
+map_Kd #flat
+newmtl inner
+map_Kd #inner
+newmtl chamfer
+map_Kd #chamfer
+newmtl rib
+map_Kd #rib
+newmtl iron
+map_Kd #iron

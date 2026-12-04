@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "ISI",
+    "CXC"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "X": {
+      "item": "sta:steel_casing"
+    }
+  },
+  "result": {
+    "count": 2,
+    "id": "sta:electric_generator"
+  }
+}

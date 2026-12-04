@@ -1,0 +1,13 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine/hp_rotor.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "textures": {
+    "hub_side": "sta:block/turbine/hub_rim",
+    "hub": "sta:block/turbine/hp_hub",
+    "blade": "sta:block/turbine/blade",
+    "particle": "sta:block/turbine/shell"
+  },
+  "render_type": "minecraft:cutout"
+}

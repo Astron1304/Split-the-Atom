@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sta:block/steel_casing"
+          "name": "sta:steel_casing"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "sta:block/steel_casing"
+  "random_sequence": "sta:blocks/steel_casing"
 }

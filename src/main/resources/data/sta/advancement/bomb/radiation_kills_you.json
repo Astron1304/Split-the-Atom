@@ -1,0 +1,30 @@
+{
+  "parent": "sta:bomb/thousand_suns",
+  "display": {
+    "icon": {
+      "id": "sta:music_disc_geiger"
+    },
+    "title": {
+      "translate": "advancements.sta.bomb.radiation_kills_you.title"
+    },
+    "description": {
+      "translate": "advancements.sta.bomb.radiation_kills_you.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sta:music_disc_geiger"
+          }
+        ]
+      }
+    }
+  }
+}

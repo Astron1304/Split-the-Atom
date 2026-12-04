@@ -1,0 +1,23 @@
+{
+  "parent": "sta:reactor/houston",
+  "display": {
+    "icon": {
+      "id": "sta:nuclear_waste"
+    },
+    "title": {
+      "translate": "advancements.sta.reactor.not_great_not_terrible.title"
+    },
+    "description": {
+      "translate": "advancements.sta.reactor.not_great_not_terrible.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

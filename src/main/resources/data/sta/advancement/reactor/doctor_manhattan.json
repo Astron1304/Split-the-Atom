@@ -1,0 +1,23 @@
+{
+  "parent": "sta:reactor/you_shall_not_pass",
+  "display": {
+    "icon": {
+      "id": "sta:reactor_glass_casing"
+    },
+    "title": {
+      "translate": "advancements.sta.reactor.doctor_manhattan.title"
+    },
+    "description": {
+      "translate": "advancements.sta.reactor.doctor_manhattan.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

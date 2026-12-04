@@ -1,0 +1,363 @@
+{
+  "block.turbine.run": {
+    "subtitle": "subtitles.sta.block.turbine.run",
+    "sounds": [
+      "sta:turbine/run"
+    ]
+  },
+  "block.centrifuge.seal": {
+    "subtitle": "subtitles.sta.block.centrifuge.seal",
+    "sounds": [
+      "sta:centrifuge/seal_exhale1",
+      "sta:centrifuge/seal_exhale2"
+    ]
+  },
+  "block.centrifuge.unseal": {
+    "subtitle": "subtitles.sta.block.centrifuge.unseal",
+    "sounds": [
+      "sta:centrifuge/seal_inhale1",
+      "sta:centrifuge/seal_inhale2"
+    ]
+  },
+  "nuke.seismic": {
+    "subtitle": "subtitles.sta.nuke.seismic",
+    "sounds": [
+      {
+        "name": "sta:nuke/seismic",
+        "stream": false
+      }
+    ]
+  },
+  "nuke.blast": {
+    "subtitle": "subtitles.sta.nuke.blast",
+    "sounds": [
+      {
+        "name": "sta:nuke/blast",
+        "stream": false
+      }
+    ]
+  },
+  "nuke.blast_far": {
+    "subtitle": "subtitles.sta.nuke.blast_far",
+    "sounds": [
+      {
+        "name": "sta:nuke/blast_far",
+        "stream": false
+      }
+    ]
+  },
+  "nuke.roar": {
+    "subtitle": "subtitles.sta.nuke.roar",
+    "sounds": [
+      {
+        "name": "sta:nuke/roar",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.wind": {
+    "subtitle": "subtitles.sta.nuke.wind",
+    "sounds": [
+      {
+        "name": "sta:nuke/wind",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.afterwind": {
+    "subtitle": "subtitles.sta.nuke.afterwind",
+    "sounds": [
+      {
+        "name": "sta:nuke/afterwind",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.debris": {
+    "subtitle": "subtitles.sta.nuke.debris",
+    "sounds": [
+      {
+        "name": "sta:nuke/debris",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.tinnitus": {
+    "subtitle": "subtitles.sta.nuke.tinnitus",
+    "sounds": [
+      {
+        "name": "sta:nuke/tinnitus",
+        "stream": false
+      }
+    ]
+  },
+  "block.nuclear_bomb.armed": {
+    "subtitle": "subtitles.sta.block.nuclear_bomb.armed",
+    "sounds": [
+      "sta:bomb/armed"
+    ]
+  },
+  "block.nuclear_bomb.beep": {
+    "subtitle": "subtitles.sta.block.nuclear_bomb.beep",
+    "sounds": [
+      "sta:bomb/beep"
+    ]
+  },
+  "item.geiger.click": {
+    "subtitle": "subtitles.sta.item.geiger.click",
+    "sounds": [
+      {
+        "name": "sta:geiger/click1",
+        "volume": 1.0
+      },
+      {
+        "name": "sta:geiger/click2",
+        "volume": 1.0
+      },
+      {
+        "name": "sta:geiger/click3",
+        "volume": 1.0
+      },
+      {
+        "name": "sta:geiger/click4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "item.geiger.alarm": {
+    "subtitle": "subtitles.sta.item.geiger.alarm",
+    "sounds": [
+      "sta:geiger/alarm"
+    ]
+  },
+  "item.medical.readout": {
+    "subtitle": "subtitles.sta.item.medical.readout",
+    "sounds": [
+      "sta:medical/readout"
+    ]
+  },
+  "item.geiger.crackle_low": {
+    "sounds": [
+      "sta:geiger/crackle_low"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.click"
+  },
+  "item.geiger.crackle_mid": {
+    "sounds": [
+      "sta:geiger/crackle_mid"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.click"
+  },
+  "item.geiger.crackle_high": {
+    "sounds": [
+      "sta:geiger/crackle_high"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.crackle"
+  },
+  "item.geiger.crackle_roar": {
+    "sounds": [
+      "sta:geiger/crackle_roar"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.crackle"
+  },
+  "item.geiger.switch": {
+    "subtitle": "subtitles.sta.item.geiger.switch",
+    "sounds": [
+      "sta:geiger/switch"
+    ]
+  },
+  "item.dosimeter.alarm": {
+    "subtitle": "subtitles.sta.item.dosimeter.alarm",
+    "sounds": [
+      "sta:dosimeter/alarm"
+    ]
+  },
+  "item.medical.pills": {
+    "subtitle": "subtitles.sta.item.medical.pills",
+    "sounds": [
+      "sta:medical/pills1",
+      "sta:medical/pills2",
+      "sta:medical/pills3"
+    ]
+  },
+  "item.hazmat.equip": {
+    "subtitle": "subtitles.sta.item.hazmat.equip",
+    "sounds": [
+      "sta:hazmat/equip"
+    ]
+  },
+  "player.sick.retch": {
+    "subtitle": "subtitles.sta.player.sick.retch",
+    "sounds": [
+      {
+        "name": "minecraft:random/burp",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:random/burp",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "player.sick.heartbeat": {
+    "subtitle": "subtitles.sta.player.sick.heartbeat",
+    "sounds": [
+      "sta:sick/heartbeat"
+    ]
+  },
+  "player.sick.breath": {
+    "subtitle": "subtitles.sta.player.sick.breath",
+    "sounds": [
+      "sta:sick/breath"
+    ]
+  },
+  "item.dosimeter.beep": {
+    "subtitle": "subtitles.sta.item.dosimeter.beep",
+    "sounds": [
+      "sta:dosimeter/beep"
+    ]
+  },
+  "item.medical.scrub": {
+    "subtitle": "subtitles.sta.item.medical.scrub",
+    "sounds": [
+      "sta:medical/scrub1",
+      "sta:medical/scrub2",
+      "sta:medical/scrub3"
+    ]
+  },
+  "item.medical.swallow": {
+    "subtitle": "subtitles.sta.item.medical.swallow",
+    "sounds": [
+      "sta:medical/swallow"
+    ]
+  },
+  "block.waste.rupture": {
+    "subtitle": "subtitles.sta.block.waste.rupture",
+    "sounds": [
+      "sta:waste/rupture"
+    ]
+  },
+  "block.cable.zap": {
+    "subtitle": "subtitles.sta.block.cable.zap",
+    "sounds": [
+      "sta:cable/zap1",
+      "sta:cable/zap2",
+      "sta:cable/zap3"
+    ]
+  },
+  "block.reactor.startup": {
+    "subtitle": "subtitles.sta.block.reactor.startup",
+    "sounds": [
+      {
+        "name": "sta:reactor/startup",
+        "stream": false
+      }
+    ]
+  },
+  "block.reactor.startup_rumble": {
+    "subtitle": "subtitles.sta.block.reactor.startup_rumble",
+    "sounds": [
+      {
+        "name": "sta:reactor/startup_rumble",
+        "stream": false
+      }
+    ]
+  },
+  "item.flashlight.crank": {
+    "subtitle": "subtitles.sta.item.flashlight.crank",
+    "sounds": [
+      "sta:flashlight/crank1",
+      "sta:flashlight/crank2",
+      "sta:flashlight/crank3"
+    ]
+  },
+  "block.siren.wail": {
+    "subtitle": "subtitles.sta.block.siren.wail",
+    "sounds": [
+      {
+        "name": "sta:siren/wail",
+        "stream": true,
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "music_disc.geiger": {
+    "sounds": [
+      {
+        "name": "sta:music_disc/geiger",
+        "stream": true
+      }
+    ]
+  },
+  "item.medical.cap_twist": {
+    "subtitle": "subtitles.sta.item.medical.cap_twist",
+    "sounds": [
+      "sta:medical/cap_twist1",
+      "sta:medical/cap_twist2",
+      "sta:medical/cap_twist3"
+    ]
+  },
+  "item.medical.cap_off": {
+    "subtitle": "subtitles.sta.item.medical.cap_off",
+    "sounds": [
+      "sta:medical/cap_off1",
+      "sta:medical/cap_off2"
+    ]
+  },
+  "item.medical.cap_on": {
+    "subtitle": "subtitles.sta.item.medical.cap_on",
+    "sounds": [
+      "sta:medical/cap_on1",
+      "sta:medical/cap_on2"
+    ]
+  },
+  "item.medical.pill_drop": {
+    "subtitle": "subtitles.sta.item.medical.pill_drop",
+    "sounds": [
+      "sta:medical/pill_drop1",
+      "sta:medical/pill_drop2"
+    ]
+  },
+  "item.medical.foil": {
+    "subtitle": "subtitles.sta.item.medical.foil",
+    "sounds": [
+      "sta:medical/foil1",
+      "sta:medical/foil2",
+      "sta:medical/foil3"
+    ]
+  },
+  "item.medical.syringe_cap": {
+    "subtitle": "subtitles.sta.item.medical.syringe_cap",
+    "sounds": [
+      "sta:medical/syringe_cap1",
+      "sta:medical/syringe_cap2"
+    ]
+  },
+  "item.medical.flick": {
+    "subtitle": "subtitles.sta.item.medical.flick",
+    "sounds": [
+      "sta:medical/flick1",
+      "sta:medical/flick2"
+    ]
+  },
+  "item.medical.guard": {
+    "subtitle": "subtitles.sta.item.medical.guard",
+    "sounds": [
+      "sta:medical/guard1",
+      "sta:medical/guard2"
+    ]
+  },
+  "item.medical.lancet": {
+    "subtitle": "subtitles.sta.item.medical.lancet",
+    "sounds": [
+      "sta:medical/lancet1",
+      "sta:medical/lancet2"
+    ]
+  },
+  "item.medical.beep": {
+    "subtitle": "subtitles.sta.item.medical.beep",
+    "sounds": [
+      "sta:medical/beep"
+    ]
+  }
+}

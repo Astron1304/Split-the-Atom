@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "axis=x,facing=north": {
+      "model": "sta:block/cable/cable_splitter_north_x"
+    },
+    "axis=y,facing=north": {
+      "model": "sta:block/cable/cable_splitter_north_y"
+    },
+    "axis=z,facing=north": {
+      "model": "sta:block/cable/cable_splitter_north_y"
+    },
+    "axis=x,facing=south": {
+      "model": "sta:block/cable/cable_splitter_south_x"
+    },
+    "axis=y,facing=south": {
+      "model": "sta:block/cable/cable_splitter_south_y"
+    },
+    "axis=z,facing=south": {
+      "model": "sta:block/cable/cable_splitter_south_y"
+    },
+    "axis=x,facing=east": {
+      "model": "sta:block/cable/cable_splitter_east_y"
+    },
+    "axis=y,facing=east": {
+      "model": "sta:block/cable/cable_splitter_east_y"
+    },
+    "axis=z,facing=east": {
+      "model": "sta:block/cable/cable_splitter_east_z"
+    },
+    "axis=x,facing=west": {
+      "model": "sta:block/cable/cable_splitter_west_y"
+    },
+    "axis=y,facing=west": {
+      "model": "sta:block/cable/cable_splitter_west_y"
+    },
+    "axis=z,facing=west": {
+      "model": "sta:block/cable/cable_splitter_west_z"
+    },
+    "axis=x,facing=up": {
+      "model": "sta:block/cable/cable_splitter_up_x"
+    },
+    "axis=y,facing=up": {
+      "model": "sta:block/cable/cable_splitter_up_x"
+    },
+    "axis=z,facing=up": {
+      "model": "sta:block/cable/cable_splitter_up_z"
+    },
+    "axis=x,facing=down": {
+      "model": "sta:block/cable/cable_splitter_down_x"
+    },
+    "axis=y,facing=down": {
+      "model": "sta:block/cable/cable_splitter_down_x"
+    },
+    "axis=z,facing=down": {
+      "model": "sta:block/cable/cable_splitter_down_z"
+    }
+  }
+}

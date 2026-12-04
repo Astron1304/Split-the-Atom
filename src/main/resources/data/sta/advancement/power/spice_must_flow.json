@@ -1,0 +1,30 @@
+{
+  "parent": "sta:power/man_of_steel",
+  "display": {
+    "icon": {
+      "id": "sta:industrial_pump"
+    },
+    "title": {
+      "translate": "advancements.sta.power.spice_must_flow.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.spice_must_flow.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sta:industrial_pump"
+          }
+        ]
+      }
+    }
+  }
+}

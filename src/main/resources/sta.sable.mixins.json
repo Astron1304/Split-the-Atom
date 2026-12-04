@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8.7",
+  "package": "net.multyfora.sta.compat.sable.mixin",
+  "plugin": "net.multyfora.sta.compat.sable.SableMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "NuclearBombBlockEntityMixin",
+    "NuclearBombBlockMixin",
+    "NuclearBombPartBlockMixin"
+  ]
+}

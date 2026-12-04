@@ -1,0 +1,83 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "tag": "c:ingots/zirconium"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "chance": 85.0,
+      "id": "sta:neutron_initiator"
+    },
+    {
+      "chance": 15.0,
+      "id": "sta:nuclear_waste"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "item": "sta:nuclear_waste"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 100,
+          "fluid": "sta:uranium_solution"
+        }
+      ],
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "sta:unfinished_warhead_part"
+        }
+      ],
+      "processing_time": 100,
+      "results": [
+        {
+          "id": "sta:unfinished_warhead_part"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "sta:unfinished_warhead_part"
+  }
+}

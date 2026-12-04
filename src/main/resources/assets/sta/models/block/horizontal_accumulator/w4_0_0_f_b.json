@@ -1,0 +1,224 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/horizontal_accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        1
+      ],
+      "name": "wall",
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            1.0
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            9.0,
+            0.0,
+            10.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            5.8125,
+            2.0,
+            5.875
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        },
+        "west": {
+          "uv": [
+            6.5625,
+            3.0,
+            6.625,
+            4.0
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            6.5625,
+            3.0,
+            6.625,
+            4.0
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        0
+      ],
+      "to": [
+        7,
+        16,
+        1
+      ],
+      "name": "liner",
+      "faces": {
+        "east": {
+          "uv": [
+            6.5,
+            3.0,
+            6.5625,
+            4.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        0
+      ],
+      "to": [
+        9,
+        16,
+        1
+      ],
+      "name": "liner",
+      "faces": {
+        "west": {
+          "uv": [
+            6.5,
+            3.0,
+            6.5625,
+            4.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "name": "floor",
+      "faces": {
+        "down": {
+          "uv": [
+            11.625,
+            3.0,
+            12.625,
+            3.9375
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            12.625,
+            3.0,
+            13.625,
+            3.9375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            5.8125,
+            2.9375,
+            5.875
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            5.8125,
+            2.9375,
+            5.875
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        1,
+        1
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cap",
+      "faces": {
+        "west": {
+          "uv": [
+            10.5625,
+            4.0,
+            11.5,
+            4.9375
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        1,
+        1
+      ],
+      "to": [
+        14,
+        16,
+        16
+      ],
+      "name": "cap",
+      "faces": {
+        "east": {
+          "uv": [
+            9.625,
+            4.0,
+            10.5625,
+            4.9375
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

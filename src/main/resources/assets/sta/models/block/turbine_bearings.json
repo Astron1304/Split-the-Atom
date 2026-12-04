@@ -1,0 +1,627 @@
+{
+  "credit": "sta: the bearing plates at each end of a bare turbine's shaft, where a steam pipe seats; modelled along Z",
+  "textures": {
+    "steel": "sta:block/turbine_nozzle",
+    "particle": "sta:block/turbine_nozzle"
+  },
+  "elements": [
+    {
+      "name": "bearing",
+      "from": [
+        1,
+        1,
+        0.1
+      ],
+      "to": [
+        15,
+        15,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            7.5,
+            15.5,
+            14
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            5,
+            15
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        1.35,
+        1.35,
+        -0.5
+      ],
+      "to": [
+        2.6,
+        2.6,
+        0.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        13.4,
+        1.35,
+        -0.5
+      ],
+      "to": [
+        14.65,
+        2.6,
+        0.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        1.35,
+        13.4,
+        -0.5
+      ],
+      "to": [
+        2.6,
+        14.65,
+        0.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        13.4,
+        13.4,
+        -0.5
+      ],
+      "to": [
+        14.65,
+        14.65,
+        0.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bearing",
+      "from": [
+        1,
+        1,
+        14.5
+      ],
+      "to": [
+        15,
+        15,
+        15.9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            7.5,
+            15.5,
+            14
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            1,
+            9,
+            5,
+            15
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            5,
+            9.5
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        1.35,
+        1.35,
+        15.9
+      ],
+      "to": [
+        2.6,
+        2.6,
+        16.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        13.4,
+        1.35,
+        15.9
+      ],
+      "to": [
+        14.65,
+        2.6,
+        16.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        1.35,
+        13.4,
+        15.9
+      ],
+      "to": [
+        2.6,
+        14.65,
+        16.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "bolt",
+      "from": [
+        13.4,
+        13.4,
+        15.9
+      ],
+      "to": [
+        14.65,
+        14.65,
+        16.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

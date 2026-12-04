@@ -1,0 +1,9 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/horizontal_accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [],
+  "render_type": "minecraft:cutout"
+}

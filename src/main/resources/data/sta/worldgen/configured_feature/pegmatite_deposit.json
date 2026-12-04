@@ -1,0 +1,172 @@
+{
+  "type": "create:layered_ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "layer_patterns": [
+      [
+        {
+          "targets": [
+            [
+              {
+                "target": {
+                  "predicate_type": "minecraft:random_block_match",
+                  "block": "minecraft:stone",
+                  "probability": 0.015
+                },
+                "state": {
+                  "Name": "sta:uranium_bearing_pegmatite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:random_block_match",
+                  "block": "minecraft:deepslate",
+                  "probability": 0.015
+                },
+                "state": {
+                  "Name": "sta:uranium_bearing_pegmatite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:stone_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:deepslate_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              }
+            ]
+          ],
+          "min_size": 3,
+          "max_size": 6,
+          "weight": 3
+        },
+        {
+          "targets": [
+            [
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:stone_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:deepslate_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              }
+            ],
+            [
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:stone_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:deepslate_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              }
+            ],
+            [
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:stone_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:deepslate_ore_replaceables"
+                },
+                "state": {
+                  "Name": "sta:pegmatite"
+                }
+              }
+            ],
+            [
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:stone_ore_replaceables"
+                },
+                "state": {
+                  "Name": "minecraft:granite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:deepslate_ore_replaceables"
+                },
+                "state": {
+                  "Name": "minecraft:granite"
+                }
+              }
+            ]
+          ],
+          "min_size": 2,
+          "max_size": 4,
+          "weight": 2
+        },
+        {
+          "targets": [
+            [
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:stone_ore_replaceables"
+                },
+                "state": {
+                  "Name": "minecraft:granite"
+                }
+              },
+              {
+                "target": {
+                  "predicate_type": "minecraft:tag_match",
+                  "tag": "minecraft:deepslate_ore_replaceables"
+                },
+                "state": {
+                  "Name": "minecraft:granite"
+                }
+              }
+            ]
+          ],
+          "min_size": 1,
+          "max_size": 3,
+          "weight": 1
+        }
+      ]
+    ],
+    "size": 34
+  }
+}

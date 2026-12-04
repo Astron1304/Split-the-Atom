@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sta:block/control_rod_guide"
+      }
+    },
+    {
+      "when": {
+        "rod": "false"
+      },
+      "apply": {
+        "model": "sta:block/control_rod_guide_seal"
+      }
+    },
+    {
+      "when": {
+        "rod": "true"
+      },
+      "apply": {
+        "model": "sta:block/control_rod/middle"
+      }
+    }
+  ]
+}

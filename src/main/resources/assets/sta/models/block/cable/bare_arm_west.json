@@ -1,0 +1,70 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/cable/cable",
+    "particle": "minecraft:block/copper_block"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        5,
+        5
+      ],
+      "to": [
+        8,
+        11,
+        11
+      ],
+      "name": "arm",
+      "faces": {
+        "up": {
+          "uv": [
+            9.625,
+            2.5,
+            10.625,
+            3.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            9.625,
+            2.5,
+            10.625,
+            3.25
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            8.625,
+            2.5,
+            9.625,
+            3.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.625,
+            2.5,
+            9.625,
+            3.25
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            3.5,
+            1.75,
+            4.25
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

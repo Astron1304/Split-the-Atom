@@ -1,0 +1,70 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/cable/cable",
+    "particle": "minecraft:block/dried_kelp_side"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        8,
+        5
+      ],
+      "to": [
+        11,
+        16,
+        11
+      ],
+      "name": "arm",
+      "faces": {
+        "north": {
+          "uv": [
+            6.75,
+            1.5,
+            7.5,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9.0,
+            1.5,
+            9.75,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9.75,
+            1.5,
+            10.5,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            1.5,
+            11.25,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            3.5,
+            3.25,
+            4.25
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

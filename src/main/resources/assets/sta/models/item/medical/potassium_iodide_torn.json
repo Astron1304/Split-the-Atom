@@ -1,0 +1,37 @@
+{
+  "credit": "Split the Atom",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "0": "sta:item/medical_props",
+    "particle": "sta:item/medical_props"
+  },
+  "elements": [
+    {
+      "name": "torn",
+      "from": [
+        6.75,
+        6.75,
+        7.7
+      ],
+      "to": [
+        9.25,
+        9.25,
+        7.74
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.75,
+            9.5,
+            11.25,
+            10.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

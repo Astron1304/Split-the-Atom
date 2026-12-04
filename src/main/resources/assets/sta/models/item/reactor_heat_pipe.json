@@ -1,0 +1,22 @@
+{
+  "parent": "sta:block/reactor_heat_pipe/single",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        110,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

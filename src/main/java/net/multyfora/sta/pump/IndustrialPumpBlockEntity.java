@@ -66,7 +66,6 @@ public class IndustrialPumpBlockEntity extends KineticBlockEntity {
 
     Couple<MutableBoolean> sidesToUpdate;
     boolean pressureUpdate;
-    boolean scheduleFlip;
 
     public IndustrialPumpBlockEntity(BlockPos pos, BlockState state) {
         this(SplittheAtom.INDUSTRIAL_PUMP_ENTITY.get(), pos, state);
@@ -104,13 +103,6 @@ public class IndustrialPumpBlockEntity extends KineticBlockEntity {
         if (level.isClientSide && !isVirtual())
             return;
 
-        if (scheduleFlip) {
-            level.setBlockAndUpdate(worldPosition,
-                    getBlockState().setValue(IndustrialPumpBlock.FACING, getBlockState().getValue(IndustrialPumpBlock.FACING)
-                            .getOpposite()));
-            scheduleFlip = false;
-        }
-
         sidesToUpdate.forEachWithContext((update, isFront) -> {
             if (update.isFalse())
                 return;
@@ -133,6 +125,25 @@ public class IndustrialPumpBlockEntity extends KineticBlockEntity {
         updatePressureChange();
     }
 
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+        if (level == null || level.isClientSide || getSpeed() == 0)
+            return;
+        Direction front = getFront();
+        if (front == null)
+            return;
+        for (boolean isFront : Iterate.trueAndFalse) {
+            Direction side = isFront ? front : front.getOpposite();
+            FluidTransportBehaviour pipe = FluidPropagator.getPipe(level, worldPosition.relative(side));
+            if (pipe == null || pipe instanceof IndustrialPumpFluidTransferBehaviour)
+                continue;
+            PipeConnection connection = pipe.getConnection(side.getOpposite());
+            if (connection != null && !connection.hasPressure())
+                sidesToUpdate.get(isFront).setTrue();
+        }
+    }
+
     public void updatePressureChange() {
         pressureUpdate = false;
         BlockPos frontPos = worldPosition.relative(getFront());
@@ -149,8 +160,6 @@ public class IndustrialPumpBlockEntity extends KineticBlockEntity {
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(compound, registries, clientPacket);
-        if (compound.getBoolean("Reversed"))
-            scheduleFlip = true;
         filterFluid = null;
         if (compound.contains("FilterFluid", Tag.TAG_STRING))
             try {

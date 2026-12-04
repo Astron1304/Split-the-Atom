@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "sta:block/pressuriser"
+    "half=lower,axis=x": {
+      "model": "sta:block/pressuriser/lower"
+    },
+    "half=lower,axis=z": {
+      "model": "sta:block/pressuriser/lower",
+      "y": 90
+    },
+    "half=upper,axis=x": {
+      "model": "sta:block/pressuriser/upper"
+    },
+    "half=upper,axis=z": {
+      "model": "sta:block/pressuriser/upper",
+      "y": 90
     }
   }
 }

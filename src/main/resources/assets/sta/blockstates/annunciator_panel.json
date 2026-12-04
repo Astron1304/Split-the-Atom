@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,flat=false,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel"
+    },
+    "facing=north,flat=false,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel"
+    },
+    "facing=north,flat=true,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel_flat"
+    },
+    "facing=north,flat=true,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel_flat"
+    },
+    "facing=east,flat=false,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel",
+      "y": 90
+    },
+    "facing=east,flat=false,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel",
+      "y": 90
+    },
+    "facing=east,flat=true,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel_flat",
+      "y": 90
+    },
+    "facing=east,flat=true,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel_flat",
+      "y": 90
+    },
+    "facing=south,flat=false,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel",
+      "y": 180
+    },
+    "facing=south,flat=false,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel",
+      "y": 180
+    },
+    "facing=south,flat=true,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel_flat",
+      "y": 180
+    },
+    "facing=south,flat=true,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel_flat",
+      "y": 180
+    },
+    "facing=west,flat=false,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel",
+      "y": 270
+    },
+    "facing=west,flat=false,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel",
+      "y": 270
+    },
+    "facing=west,flat=true,lit=false": {
+      "model": "sta:block/instrument/annunciator_panel_flat",
+      "y": 270
+    },
+    "facing=west,flat=true,lit=true": {
+      "model": "sta:block/instrument/annunciator_panel_flat",
+      "y": 270
+    }
+  }
+}

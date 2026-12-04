@@ -1,0 +1,10 @@
+{
+    "vertex": "sta:sta_cherenkov_screen",
+    "fragment": "sta:sta_cherenkov_depth",
+    "samplers": [
+        {
+            "name": "Sampler0"
+        }
+    ],
+    "uniforms": []
+}

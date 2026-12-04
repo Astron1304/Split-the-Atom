@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "sta:item/3d/prussian_blue_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "sta:item/prussian_blue_icon"
+    },
+    "fixed": {
+      "parent": "sta:item/prussian_blue_icon"
+    }
+  }
+}

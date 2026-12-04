@@ -1,0 +1,23 @@
+{
+  "parent": "sta:bomb/thousand_suns",
+  "display": {
+    "icon": {
+      "id": "sta:depleted_uranium_tamper"
+    },
+    "title": {
+      "translate": "advancements.sta.bomb.duck_and_cover.title"
+    },
+    "description": {
+      "translate": "advancements.sta.bomb.duck_and_cover.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

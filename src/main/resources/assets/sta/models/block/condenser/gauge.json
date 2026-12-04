@@ -1,0 +1,61 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        15
+      ],
+      "to": [
+        5,
+        7,
+        16
+      ],
+      "name": "gauge",
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            3.875,
+            0.125,
+            4.1875
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0.125,
+            3.875,
+            0.1875,
+            4.1875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.1875,
+            3.875,
+            0.25,
+            4.1875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.3125,
+            0.125,
+            4.375
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "F": {
+      "item": "sta:firing_set"
+    },
+    "T": {
+      "item": "create:redstone_link"
+    },
+    "B": {
+      "item": "minecraft:compass"
+    }
+  },
+  "pattern": [
+    " T ",
+    "IFI",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:altitude_fuse"
+  }
+}

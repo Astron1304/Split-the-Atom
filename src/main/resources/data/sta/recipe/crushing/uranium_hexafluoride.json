@@ -1,0 +1,14 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "sta:uranium_hexafluoride"
+    }
+  ],
+  "processing_time": 150,
+  "results": [
+    {
+      "id": "sta:uranium_oxide_powder"
+    }
+  ]
+}

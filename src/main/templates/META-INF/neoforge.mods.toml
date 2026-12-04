@@ -13,12 +13,24 @@ version="${mod_version}"
 
 displayName="${mod_name}"
 
+logoFile="sta_logo.png"
+
+credits="multyfora, wanii, hollow_egg"
+
+enumExtensions="META-INF/enumextensions.json"
+
 description='''
-${mod_name}
+Creates most realistic nuclear mod
 '''
 
 [[mixins]]
 config="${mod_id}.mixins.json"
+
+[[mixins]]
+config="${mod_id}.simulated.mixins.json"
+
+[[mixins]]
+config="${mod_id}.sable.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -38,6 +50,37 @@ config="${mod_id}.mixins.json"
     modId="create"
     type="required"
     reason="Split the Atom is an addon for Create."
-    versionRange="[6.0.11,)"
+    versionRange="[6.0.10,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="distanthorizons"
+    type="optional"
+    reason="Detonations are hidden by, and light, Distant Horizons LOD terrain."
+    versionRange="[2.3,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="sable"
+    type="optional"
+    reason="Steel cables span sub-levels; bombs fly, fall and burst on sub-levels."
+    versionRange="[2.0.0,3.0.0)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="simulated"
+    type="optional"
+    reason="Steel cables hang on rope connectors and rope winches."
+    versionRange="[1.3.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="aeronautics"
+    type="optional"
+    versionRange="[1.3.0,)"
     ordering="AFTER"
     side="BOTH"

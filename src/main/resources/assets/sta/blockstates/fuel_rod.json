@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=single": {
+      "model": "sta:block/fuel_rod_single"
+    },
+    "part=bottom": {
+      "model": "sta:block/fuel_rod_bottom"
+    },
+    "part=middle": {
+      "model": "sta:block/fuel_rod_middle"
+    },
+    "part=top": {
+      "model": "sta:block/fuel_rod_top"
+    }
+  }
+}

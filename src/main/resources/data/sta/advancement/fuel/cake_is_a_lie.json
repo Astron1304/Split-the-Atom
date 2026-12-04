@@ -1,0 +1,30 @@
+{
+  "parent": "sta:root",
+  "display": {
+    "icon": {
+      "id": "sta:yellowcake"
+    },
+    "title": {
+      "translate": "advancements.sta.fuel.cake_is_a_lie.title"
+    },
+    "description": {
+      "translate": "advancements.sta.fuel.cake_is_a_lie.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sta:yellowcake"
+          }
+        ]
+      }
+    }
+  }
+}

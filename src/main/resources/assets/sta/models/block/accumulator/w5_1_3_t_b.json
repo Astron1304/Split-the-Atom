@@ -1,0 +1,59 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "name": "lid",
+      "faces": {
+        "up": {
+          "uv": [
+            1.0,
+            3.0,
+            2.0,
+            4.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "name": "base",
+      "faces": {
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            5.0,
+            1.0
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

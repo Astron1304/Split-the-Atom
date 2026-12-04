@@ -28,10 +28,37 @@ repositories {
         name = 'tterg'
         url = 'https://maven.ithundxr.dev/snapshots'
     }
+    maven {
+        name = 'JEI'
+        url = 'https://maven.blamejared.com/'
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+    maven {
+        name = 'Ryanhcode'
+        url = 'https://maven.ryanhcode.dev/releases'
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 base {
     archivesName = mod_id
+}
+
+tasks.named('jar', Jar) {
+    from('LICENSE')
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -48,6 +75,10 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            jvmArguments.addAll '-Xms2G', '-Xmx10G'
+            environment.put '__NV_PRIME_RENDER_OFFLOAD', '1'
+            environment.put '__GLX_VENDOR_LIBRARY_NAME', 'nvidia'
+            environment.put '__VK_LAYER_NV_optimus', 'NVIDIA_only'
             if (project.hasProperty('burstQuickPlay')) {
                 programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25565'
             }
@@ -86,6 +117,7 @@ neoForge {
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    simulatedExtracted
 
     dependencySources {
         canBeConsumed = false
@@ -99,11 +131,50 @@ configurations {
 }
 
 dependencies {
-    implementation "com.simibubi.create:create-1.21.1:${create_version}"
+    implementation("com.simibubi.create:create-1.21.1:${create_version}") { transitive = false }
+    implementation "com.tterrag.registrate:Registrate:${registrate_version}"
+    implementation "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    implementation "dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:${flywheel_version}"
+    runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-1.21.1:${flywheel_version}"
+
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
+    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+    if (project.findProperty('recipeViewer') != 'emi') {
+        localRuntime "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    }
+    if (project.findProperty('recipeViewer') in ['emi', 'both']) {
+        localRuntime "dev.emi:emi-neoforge:${emi_version}"
+    }
+
+    compileOnly "maven.modrinth:distanthorizonsapi:${dh_api_version}"
 
     compileOnly "net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7"
     annotationProcessor "net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7"
 
+    compileOnly("maven.modrinth:sable:${sable_version}") { transitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
+    compileOnly("foundry.veil:veil-neoforge-${minecraft_version}:${veil_version}") { transitive = false }
+    simulatedExtracted("maven.modrinth:create-aeronautics:${aeronautics_version}") { transitive = false }
+    compileOnly files(layout.buildDirectory.file("tmp/simulated-jar/dev.simulated_team.simulated.simulated-neoforge-1.21.1-${simulated_version}.jar"))
+    if (project.findProperty('enableAeronautics') != 'false') {
+        localRuntime("maven.modrinth:sable:${sable_version}") { transitive = false }
+        localRuntime("maven.modrinth:create-aeronautics:${aeronautics_version}") { transitive = false }
+    }
+}
+
+def extractSimulatedJar = tasks.register("extractSimulatedJar", Sync) {
+    from {
+        configurations.simulatedExtracted.collect { jar ->
+            zipTree(jar).matching { include "META-INF/jarjar/dev.simulated_team.simulated*.jar" }
+        }
+    }
+    into layout.buildDirectory.dir("tmp/simulated-jar")
+    eachFile { fcp -> fcp.relativePath = new RelativePath(!fcp.isDirectory(), fcp.name) }
+    includeEmptyDirs = false
+}
+
+tasks.named("compileJava") {
+    dependsOn(extractSimulatedJar)
 }
 
 tasks.register('copyDependencySources', Copy) {

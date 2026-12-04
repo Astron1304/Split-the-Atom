@@ -1,0 +1,30 @@
+{
+  "parent": "sta:root",
+  "display": {
+    "icon": {
+      "id": "sta:steel_ingot"
+    },
+    "title": {
+      "translate": "advancements.sta.power.man_of_steel.title"
+    },
+    "description": {
+      "translate": "advancements.sta.power.man_of_steel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/steel"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "sta:deepslate_uranium_ore",
+    "sta:uranium_ore",
+    "sta:uranium_bearing_pegmatite",
+    "sta:fluorite_ore",
+    "sta:zirconium_ore",
+    "sta:nuclear_bomb_small",
+    "sta:nuclear_bomb_medium",
+    "sta:nuclear_bomb_large",
+    "sta:nuclear_bomb_part",
+    "sta:condenser",
+    "sta:cooling_tower_spray",
+    "sta:cooling_tower_basin",
+    "sta:corium"
+  ]
+}

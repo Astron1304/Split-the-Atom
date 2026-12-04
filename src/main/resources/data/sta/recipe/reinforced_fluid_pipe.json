@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "PPP",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/steel"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    }
+  },
+  "result": {
+    "count": 3,
+    "id": "sta:reinforced_fluid_pipe"
+  }
+}

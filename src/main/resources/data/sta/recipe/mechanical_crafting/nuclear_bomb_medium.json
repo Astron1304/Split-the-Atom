@@ -1,0 +1,51 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "C": {
+      "item": "sta:steel_casing"
+    },
+    "F": {
+      "item": "sta:firing_set"
+    },
+    "G": {
+      "item": "create:precision_mechanism"
+    },
+    "I": {
+      "item": "sta:neutron_initiator"
+    },
+    "L": {
+      "item": "sta:explosive_lens"
+    },
+    "P": {
+      "item": "sta:uranium_pit"
+    },
+    "R": {
+      "item": "sta:reactor_glass_casing"
+    },
+    "T": {
+      "item": "sta:depleted_uranium_tamper"
+    },
+    "X": {
+      "item": "create:sturdy_sheet"
+    }
+  },
+  "pattern": [
+    "XBCCCBX",
+    "BCLLLCB",
+    "CLRPRLC",
+    "CLFTILC",
+    "CLRPRLC",
+    "BCLLLCB",
+    "XBGCGBX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:nuclear_bomb_medium"
+  },
+  "show_notification": true
+}

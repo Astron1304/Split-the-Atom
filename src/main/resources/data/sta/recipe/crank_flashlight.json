@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "ILI",
+    "ICH"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:glass_panes/colorless"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "L": {
+      "tag": "c:dusts/glowstone"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "H": {
+      "item": "create:hand_crank"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "sta:crank_flashlight"
+  }
+}

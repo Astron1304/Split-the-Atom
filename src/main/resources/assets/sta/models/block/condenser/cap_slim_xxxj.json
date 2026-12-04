@@ -1,0 +1,271 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        1
+      ],
+      "to": [
+        5,
+        15,
+        15
+      ],
+      "name": "barrel",
+      "faces": {
+        "north": {
+          "uv": [
+            5.625,
+            2.0,
+            5.75,
+            2.9375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            5.75,
+            2.0,
+            5.875,
+            2.9375
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            6.75,
+            3.0,
+            6.875,
+            3.875
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cover",
+      "faces": {
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            11.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        3,
+        14,
+        14
+      ],
+      "name": "cover_plate",
+      "faces": {
+        "west": {
+          "uv": [
+            0.875,
+            3.0,
+            1.625,
+            3.875
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        14,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cover_flange",
+      "faces": {
+        "west": {
+          "uv": [
+            6.375,
+            3.875,
+            7.375,
+            4.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        14,
+        2
+      ],
+      "name": "cover_flange",
+      "faces": {
+        "west": {
+          "uv": [
+            6.875,
+            3.0,
+            7.0,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        14
+      ],
+      "to": [
+        3,
+        14,
+        16
+      ],
+      "name": "cover_flange",
+      "faces": {
+        "west": {
+          "uv": [
+            7.0,
+            3.0,
+            7.125,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        3
+      ],
+      "to": [
+        1,
+        9,
+        13
+      ],
+      "name": "cover_rib",
+      "faces": {
+        "west": {
+          "uv": [
+            0.8125,
+            4.1875,
+            1.4375,
+            4.3125
+          ],
+          "texture": "#0",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            15.125,
+            3.0,
+            15.1875,
+            3.625
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            15.1875,
+            3.0,
+            15.25,
+            3.625
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            7.0625,
+            4.1875,
+            7.125,
+            4.3125
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            7.125,
+            4.1875,
+            7.1875,
+            4.3125
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "down=true,up=true": {
+      "model": "sta:block/control_rod/middle"
+    },
+    "down=false,up=true": {
+      "model": "sta:block/control_rod/bottom"
+    },
+    "down=true,up=false": {
+      "model": "sta:block/control_rod/top"
+    },
+    "down=false,up=false": {
+      "model": "sta:block/control_rod/single"
+    }
+  }
+}

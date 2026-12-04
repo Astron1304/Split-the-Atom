@@ -36,6 +36,7 @@ public class ReinforcedFluidTank extends SmartFluidTank {
     private int lastCondensedWater;
     private IntConsumer steamDrainListener;
     private IntConsumer steamFillListener;
+    private IntConsumer steamSqueezeListener;
 
     public static final int LIQUID_TANK = 0;
     public static final int STEAM_TANK = 1;
@@ -50,6 +51,10 @@ public class ReinforcedFluidTank extends SmartFluidTank {
 
     public void setSteamFillListener(IntConsumer listener) {
         this.steamFillListener = listener;
+    }
+
+    public void setSteamSqueezeListener(IntConsumer listener) {
+        this.steamSqueezeListener = listener;
     }
 
     public FluidStack getSteam() {
@@ -87,19 +92,41 @@ public class ReinforcedFluidTank extends SmartFluidTank {
             return 0;
         }
         int space = getSpace();
-        if (space <= 0) {
-            return 0;
-        }
         if (resource.is(StaFluids.STEAM.get())) {
-            return fillSteam(Math.min(resource.getAmount(), space), action);
+            return space <= 0 ? 0 : fillSteam(Math.min(resource.getAmount(), space), action);
         }
         if (!super.isFluidValid(resource)) {
             return 0;
         }
-        if (resource.getAmount() > space) {
-            resource = resource.copyWithAmount(space);
+        int squeezable = expandedSteam / HeatTuning.TANK_STEAM_EXPANSION * (HeatTuning.TANK_STEAM_EXPANSION - 1);
+        int room = space + squeezable;
+        if (room <= 0) {
+            return 0;
+        }
+        if (resource.getAmount() > room) {
+            resource = resource.copyWithAmount(room);
+        }
+        if (action.execute() && resource.getAmount() > space) {
+            squeezeSteam(resource.getAmount() - space);
         }
         return super.fill(resource, action);
+    }
+
+    private void squeezeSteam(int volume) {
+        int expansion = HeatTuning.TANK_STEAM_EXPANSION;
+        int parcels = Math.min(expandedSteam / expansion, (volume + expansion - 2) / (expansion - 1));
+        if (parcels <= 0) {
+            return;
+        }
+        expandedSteam -= parcels * expansion;
+        steam.shrink(parcels * (expansion - 1));
+        if (steam.getAmount() <= 0) {
+            steam = FluidStack.EMPTY;
+            expandedSteam = 0;
+        }
+        if (steamSqueezeListener != null) {
+            steamSqueezeListener.accept(parcels);
+        }
     }
 
     public int fillSteam(int amount, FluidAction action) {

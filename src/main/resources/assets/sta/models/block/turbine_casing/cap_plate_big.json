@@ -1,0 +1,27 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine_casing/big_turbine_casing_cap.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "visibility": {
+    "pump": false
+  },
+  "transform": {
+    "origin": "center",
+    "translation": [
+      0.4516,
+      0,
+      0.5
+    ],
+    "scale": [
+      0.9032,
+      0.9032,
+      1
+    ]
+  },
+  "textures": {
+    "cap": "sta:block/turbine_casing_cap",
+    "port": "sta:block/turbine_nozzle",
+    "particle": "sta:block/turbine_casing_cap"
+  }
+}

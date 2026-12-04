@@ -1,0 +1,21 @@
+{
+  "type": "sta:enrichment_shaped",
+  "category": "misc",
+  "pattern": [
+    "zuz",
+    "zuz",
+    "zuz"
+  ],
+  "key": {
+    "z": {
+      "tag": "c:ingots/zirconium"
+    },
+    "u": {
+      "item": "sta:fuel_pellet"
+    }
+  },
+  "result": {
+    "id": "sta:fuel_rod",
+    "count": 1
+  }
+}

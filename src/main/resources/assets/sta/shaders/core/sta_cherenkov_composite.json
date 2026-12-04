@@ -1,0 +1,30 @@
+{
+    "vertex": "sta:sta_cherenkov_screen",
+    "fragment": "sta:sta_cherenkov_composite",
+    "samplers": [
+        {
+            "name": "Sampler0"
+        },
+        {
+            "name": "Sampler1"
+        },
+        {
+            "name": "Sampler2"
+        },
+        {
+            "name": "Sampler3"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "BloomStrength",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.45,
+                0.4,
+                0.35
+            ]
+        }
+    ]
+}

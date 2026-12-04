@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sta:item/nuclear_waste_drum"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "sta:filled": 1
+      },
+      "model": "sta:item/nuclear_waste_drum_filled"
+    }
+  ]
+}

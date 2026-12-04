@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:plates/steel"
+    },
+    "P": {
+      "item": "create:propeller"
+    },
+    "S": {
+      "item": "create:shaft"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IPI",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:turbine_hp_stage"
+  }
+}

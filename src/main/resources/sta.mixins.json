@@ -6,10 +6,31 @@
   "injectors": {
     "defaultRequire": 1
   },
+  "mixins": [
+    "RecipeApplierMixin",
+    "BeltDeployerCallbacksMixin",
+    "FillingBySpoutMixin",
+    "MechanicalCraftingRecipeMixin",
+    "CrushingWheelControllerMixin",
+    "ContraptionMixin",
+    "ContraptionColliderMixin",
+    "PistonContraptionMixin",
+    "PulleyBlockEntityMixin",
+    "KineticNetworkMixin",
+    "BlockStateSignalMixin",
+    "ArmBlockEntityMixin",
+    "BracketBlockMixin",
+    "BlazeBurnerBlockEntityMixin"
+  ],
   "client": [
     "ParticleRiseMixin",
     "FluidStackParticleMixin",
     "FluidParticleDataAccessor",
-    "FluidFXMixin"
+    "FluidFXMixin",
+    "GuiGraphicsMixin",
+    "ModListScreenMixin",
+    "AbstractPulleyRendererMixin",
+    "AbstractPulleyVisualMixin",
+    "BlockEntityVisualAccessor"
   ]
 }

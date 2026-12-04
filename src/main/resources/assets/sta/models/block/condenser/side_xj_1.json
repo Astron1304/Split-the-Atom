@@ -1,0 +1,76 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        11,
+        0,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "name": "plate",
+      "faces": {
+        "south": {
+          "uv": [
+            9.9375,
+            1.0,
+            10.25,
+            2.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        7,
+        15
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "name": "rib",
+      "faces": {
+        "south": {
+          "uv": [
+            4.5,
+            4.1875,
+            4.8125,
+            4.3125
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            4.1875,
+            14.5625,
+            4.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.5625,
+            4.1875,
+            14.875,
+            4.25
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

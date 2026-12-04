@@ -1,0 +1,16 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine/lp_shell.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "textures": {
+    "flat": "sta:block/turbine/lp_flat",
+    "inner": "sta:block/turbine/inner",
+    "rib": "sta:block/turbine/rib",
+    "glass": "sta:block/turbine/sight_glass",
+    "iron": "create:block/industrial_iron_block",
+    "chamfer": "sta:block/turbine/lp_chamfer",
+    "particle": "sta:block/turbine/shell"
+  },
+  "render_type": "minecraft:cutout"
+}

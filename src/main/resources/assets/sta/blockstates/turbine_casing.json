@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sta:block/turbine_casing_structure"
+    },
+    "facing=south": {
+      "model": "sta:block/turbine_casing_structure"
+    },
+    "facing=east": {
+      "model": "sta:block/turbine_casing_structure"
+    },
+    "facing=west": {
+      "model": "sta:block/turbine_casing_structure"
+    },
+    "facing=up": {
+      "model": "sta:block/turbine_casing_structure"
+    },
+    "facing=down": {
+      "model": "sta:block/turbine_casing_structure"
+    }
+  }
+}

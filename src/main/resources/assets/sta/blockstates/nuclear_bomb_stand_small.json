@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"sta:block/nuclear_bomb/small_stand"},"facing=east":{"model":"sta:block/nuclear_bomb/small_stand","y":90},"facing=south":{"model":"sta:block/nuclear_bomb/small_stand","y":180},"facing=west":{"model":"sta:block/nuclear_bomb/small_stand","y":270}}}

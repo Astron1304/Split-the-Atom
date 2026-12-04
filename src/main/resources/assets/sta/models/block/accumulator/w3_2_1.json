@@ -1,0 +1,83 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/accumulator",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        15,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "wall",
+      "faces": {
+        "east": {
+          "uv": [
+            7.0,
+            2.0,
+            8.0,
+            3.0
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        7
+      ],
+      "name": "liner",
+      "faces": {
+        "south": {
+          "uv": [
+            12.375,
+            5.0,
+            12.4375,
+            6.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        9
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "name": "liner",
+      "faces": {
+        "north": {
+          "uv": [
+            12.375,
+            5.0,
+            12.4375,
+            6.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

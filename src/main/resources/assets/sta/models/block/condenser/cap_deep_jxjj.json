@@ -1,0 +1,216 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "0": "sta:block/condenser",
+    "particle": "sta:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        0,
+        0
+      ],
+      "to": [
+        11,
+        16,
+        16
+      ],
+      "name": "flange",
+      "faces": {
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            11.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            15.6875,
+            1.0,
+            15.8125,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            0.0,
+            12.0,
+            1.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        9,
+        16,
+        15
+      ],
+      "name": "barrel",
+      "faces": {
+        "south": {
+          "uv": [
+            8.125,
+            1.0,
+            8.5,
+            2.0
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cover",
+      "faces": {
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            11.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            15.5625,
+            1.0,
+            15.6875,
+            2.0
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        14
+      ],
+      "name": "cover_plate",
+      "faces": {
+        "west": {
+          "uv": [
+            0.0,
+            1.0,
+            0.875,
+            2.0
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        14
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "name": "cover_flange",
+      "faces": {
+        "west": {
+          "uv": [
+            0.25,
+            2.0,
+            0.375,
+            3.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        0
+      ],
+      "to": [
+        1,
+        9,
+        13
+      ],
+      "name": "cover_rib",
+      "faces": {
+        "west": {
+          "uv": [
+            0.0,
+            4.1875,
+            0.8125,
+            4.3125
+          ],
+          "texture": "#0",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            7.5,
+            3.0,
+            7.5625,
+            3.8125
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            7.5625,
+            3.0,
+            7.625,
+            3.8125
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            7.125,
+            4.1875,
+            7.1875,
+            4.3125
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

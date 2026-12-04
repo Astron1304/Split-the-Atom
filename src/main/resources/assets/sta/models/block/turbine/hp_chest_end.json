@@ -1,0 +1,13 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine/hp_chest_end.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "textures": {
+    "end": "sta:block/turbine/hp_end",
+    "inner_end": "sta:block/turbine/inner",
+    "iron": "create:block/industrial_iron_block",
+    "rib": "sta:block/turbine/rib",
+    "particle": "sta:block/turbine/shell"
+  }
+}

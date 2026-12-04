@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sta:block/mineral_brine"
+    }
+  }
+}

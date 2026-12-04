@@ -1,0 +1,73 @@
+{
+  "credit": "Split the Atom",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "0": "sta:item/medical_props",
+    "particle": "sta:item/medical_props"
+  },
+  "elements": [
+    {
+      "name": "guard",
+      "from": [
+        6.7,
+        3.6,
+        6.7
+      ],
+      "to": [
+        9.3,
+        9.2,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            6.75,
+            10.75,
+            8.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.75,
+            6.75,
+            11.5,
+            8.25
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.75,
+            6.75,
+            11.5,
+            8.25
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            10.0,
+            6.75,
+            10.75,
+            8.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            8.25,
+            12.25,
+            9.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

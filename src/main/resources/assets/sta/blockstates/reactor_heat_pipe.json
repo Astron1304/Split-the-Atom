@@ -1,0 +1,470 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "west": "none",
+        "east": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/single"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe|port|nozzle"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/band_north"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe|port|nozzle",
+        "west": "none",
+        "east": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/arm_north"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|port|nozzle",
+            "west": "pipe|port|nozzle"
+          },
+          {
+            "north": "pipe|port|nozzle",
+            "east": "pipe|port|nozzle"
+          },
+          {
+            "north": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "north": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/stub_north"
+      }
+    },
+    {
+      "when": {
+        "north": "port"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/flange_north"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe|port|nozzle",
+        "south": "none",
+        "west": "none",
+        "east": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/cap_south"
+      }
+    },
+    {
+      "when": {
+        "south": "pipe|port|nozzle"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/band_south"
+      }
+    },
+    {
+      "when": {
+        "south": "pipe|port|nozzle",
+        "west": "none",
+        "east": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/arm_south"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "pipe|port|nozzle",
+            "west": "pipe|port|nozzle"
+          },
+          {
+            "south": "pipe|port|nozzle",
+            "east": "pipe|port|nozzle"
+          },
+          {
+            "south": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "south": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/stub_south"
+      }
+    },
+    {
+      "when": {
+        "south": "port"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/flange_south"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "pipe|port|nozzle",
+        "west": "none",
+        "east": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/cap_north"
+      }
+    },
+    {
+      "when": {
+        "west": "pipe|port|nozzle"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/band_west"
+      }
+    },
+    {
+      "when": {
+        "west": "pipe|port|nozzle",
+        "north": "none",
+        "south": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/arm_west"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "west": "pipe|port|nozzle",
+            "north": "pipe|port|nozzle"
+          },
+          {
+            "west": "pipe|port|nozzle",
+            "south": "pipe|port|nozzle"
+          },
+          {
+            "west": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "west": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/stub_west"
+      }
+    },
+    {
+      "when": {
+        "west": "port"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/flange_west"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "west": "pipe|port|nozzle",
+        "east": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/cap_east"
+      }
+    },
+    {
+      "when": {
+        "east": "pipe|port|nozzle"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/band_east"
+      }
+    },
+    {
+      "when": {
+        "east": "pipe|port|nozzle",
+        "north": "none",
+        "south": "none",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/arm_east"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "east": "pipe|port|nozzle",
+            "north": "pipe|port|nozzle"
+          },
+          {
+            "east": "pipe|port|nozzle",
+            "south": "pipe|port|nozzle"
+          },
+          {
+            "east": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "east": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/stub_east"
+      }
+    },
+    {
+      "when": {
+        "east": "port"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/flange_east"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "west": "none",
+        "east": "pipe|port|nozzle",
+        "down": "none",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/cap_west"
+      }
+    },
+    {
+      "when": {
+        "down": "pipe|port|nozzle"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/band_down"
+      }
+    },
+    {
+      "when": {
+        "down": "pipe|port|nozzle",
+        "north": "none",
+        "south": "none",
+        "west": "none",
+        "east": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/arm_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "pipe|port|nozzle",
+            "north": "pipe|port|nozzle"
+          },
+          {
+            "down": "pipe|port|nozzle",
+            "south": "pipe|port|nozzle"
+          },
+          {
+            "down": "pipe|port|nozzle",
+            "west": "pipe|port|nozzle"
+          },
+          {
+            "down": "pipe|port|nozzle",
+            "east": "pipe|port|nozzle"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/stub_down"
+      }
+    },
+    {
+      "when": {
+        "down": "port"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/flange_down"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "west": "none",
+        "east": "none",
+        "down": "pipe|port|nozzle",
+        "up": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/cap_up"
+      }
+    },
+    {
+      "when": {
+        "up": "pipe|port|nozzle"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/band_up"
+      }
+    },
+    {
+      "when": {
+        "up": "pipe|port|nozzle",
+        "north": "none",
+        "south": "none",
+        "west": "none",
+        "east": "none"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/arm_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "pipe|port|nozzle",
+            "north": "pipe|port|nozzle"
+          },
+          {
+            "up": "pipe|port|nozzle",
+            "south": "pipe|port|nozzle"
+          },
+          {
+            "up": "pipe|port|nozzle",
+            "west": "pipe|port|nozzle"
+          },
+          {
+            "up": "pipe|port|nozzle",
+            "east": "pipe|port|nozzle"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/stub_up"
+      }
+    },
+    {
+      "when": {
+        "up": "port"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/flange_up"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "west": "none",
+        "east": "none",
+        "down": "none",
+        "up": "pipe|port|nozzle"
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/cap_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|port|nozzle",
+            "west": "pipe|port|nozzle"
+          },
+          {
+            "north": "pipe|port|nozzle",
+            "east": "pipe|port|nozzle"
+          },
+          {
+            "north": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "north": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          },
+          {
+            "south": "pipe|port|nozzle",
+            "west": "pipe|port|nozzle"
+          },
+          {
+            "south": "pipe|port|nozzle",
+            "east": "pipe|port|nozzle"
+          },
+          {
+            "south": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "south": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          },
+          {
+            "west": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "west": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          },
+          {
+            "east": "pipe|port|nozzle",
+            "down": "pipe|port|nozzle"
+          },
+          {
+            "east": "pipe|port|nozzle",
+            "up": "pipe|port|nozzle"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sta:block/reactor_heat_pipe/knuckle"
+      }
+    }
+  ]
+}

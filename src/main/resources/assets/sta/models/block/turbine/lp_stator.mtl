@@ -1,0 +1,10 @@
+newmtl ring
+map_Kd #ring
+newmtl ring_inner
+map_Kd #ring_inner
+newmtl seal_side
+map_Kd #seal_side
+newmtl seal
+map_Kd #seal
+newmtl blade
+map_Kd #blade

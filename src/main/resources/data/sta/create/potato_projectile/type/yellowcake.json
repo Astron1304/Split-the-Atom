@@ -1,0 +1,16 @@
+{
+  "damage": 4,
+  "items": "sta:yellowcake",
+  "knockback": 0.3,
+  "on_entity_hit": {
+    "type": "sta:irradiate",
+    "gray": 3.0,
+    "skin_gray": 6.0
+  },
+  "reload_ticks": 15,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "sound_pitch": 0.8,
+  "velocity_multiplier": 1.2
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "sta:fuel/cake_is_a_lie",
+  "display": {
+    "icon": {
+      "id": "create:potato_cannon"
+    },
+    "title": {
+      "translate": "advancements.sta.radiation.let_them_eat_cake.title"
+    },
+    "description": {
+      "translate": "advancements.sta.radiation.let_them_eat_cake.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

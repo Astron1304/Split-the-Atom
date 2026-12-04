@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sta:item/dosimeter"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "sta:dose": 0.2
+      },
+      "model": "sta:item/dosimeter_warn"
+    },
+    {
+      "predicate": {
+        "sta:dose": 0.45
+      },
+      "model": "sta:item/dosimeter_high"
+    },
+    {
+      "predicate": {
+        "sta:dose": 0.7
+      },
+      "model": "sta:item/dosimeter_critical"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "sta:deposit",
+  "config": {
+    "size": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 6,
+      "max_inclusive": 14
+    },
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:stone_ore_replaceables"
+        },
+        "state": {
+          "Name": "sta:fluorite_ore"
+        }
+      }
+    ]
+  }
+}

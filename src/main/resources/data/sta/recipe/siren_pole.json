@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "L",
+    "L",
+    "N"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "N": {
+      "tag": "c:plates/iron"
+    }
+  },
+  "result": {
+    "count": 3,
+    "id": "sta:siren_pole"
+  }
+}

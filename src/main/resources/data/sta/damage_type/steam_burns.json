@@ -1,0 +1,6 @@
+{
+  "effects": "burning",
+  "exhaustion": 0.1,
+  "message_id": "sta_steam_burns",
+  "scaling": "never"
+}

@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:obj",
+  "model": "sta:models/block/turbine/hp_stator.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "textures": {
+    "ring": "sta:block/turbine/hp_vane_ring",
+    "ring_inner": "sta:block/turbine/vane_ring_inner",
+    "seal_side": "sta:block/turbine/seal_rim",
+    "seal": "sta:block/turbine/hp_seal",
+    "blade": "sta:block/turbine/blade",
+    "particle": "sta:block/turbine/shell"
+  },
+  "render_type": "minecraft:cutout"
+}

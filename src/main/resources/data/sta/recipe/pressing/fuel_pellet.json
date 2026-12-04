@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "sta:uranium_oxide_powder"
+    }
+  ],
+  "results": [
+    {
+      "id": "sta:fuel_pellet"
+    }
+  ]
+}

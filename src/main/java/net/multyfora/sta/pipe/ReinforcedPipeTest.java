@@ -1,28 +1,40 @@
 package net.multyfora.sta.pipe;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.heat.HeatTuning;
 import net.multyfora.sta.heat.WaterPhysics;
+import net.multyfora.sta.pump.IndustrialPumpBlock;
+import net.multyfora.sta.pump.IndustrialPumpBlockEntity;
 import net.multyfora.sta.tank.ReinforcedFluidTank;
 import net.multyfora.sta.tank.ReinforcedTankBlockEntity;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
+import com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -49,6 +61,43 @@ public class ReinforcedPipeTest {
         helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(relative))
                         instanceof ReinforcedFluidPipeBlockEntity,
                 "the reinforced pipe should bring its own block entity");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void industrialIronEncasesTheReinforcedPipe(GameTestHelper helper) {
+        BlockPos relative = new BlockPos(1, 2, 1);
+        BlockPos pos = helper.absolutePos(relative);
+        helper.setBlock(relative, SplittheAtom.REINFORCED_FLUID_PIPE.get().defaultBlockState());
+        EncasedReinforcedPipeBlock encased = SplittheAtom.ENCASED_REINFORCED_FLUID_PIPE.get();
+        helper.assertTrue(EncasingRegistry.getVariants(SplittheAtom.REINFORCED_FLUID_PIPE.get()).contains(encased)
+                && encased.getCasing() == AllBlocks.INDUSTRIAL_IRON_BLOCK.get(),
+                "industrial iron is the casing of the reinforced pipe");
+
+        BlockState bare = helper.getLevel().getBlockState(pos);
+        ((ReinforcedFluidPipeBlockEntity) helper.getLevel().getBlockEntity(pos)).setPressure(900.0D);
+        ItemStack casing = AllBlocks.INDUSTRIAL_IRON_BLOCK.asStack();
+        encased.handleEncasing(bare, helper.getLevel(), pos, casing, null, InteractionHand.MAIN_HAND, null);
+
+        BlockState state = helper.getLevel().getBlockState(pos);
+        helper.assertTrue(state.is(encased), "the pipe is encased, it reads " + state);
+        for (Direction direction : Direction.values()) {
+            helper.assertTrue(state.getValue(FluidPipeBlock.PROPERTY_BY_DIRECTION.get(direction))
+                    == bare.getValue(FluidPipeBlock.PROPERTY_BY_DIRECTION.get(direction)),
+                    "and keeps its openings, " + direction);
+        }
+        helper.assertTrue(PipePressure.isReinforced(state) && !PipePressure.isPipe(state)
+                && PipePressure.ratingFor(state) == HeatTuning.TANK_MAX_PRESSURE,
+                "it keeps the full pressure rating and never bursts");
+        helper.assertTrue(FluidPropagator.getPipe(helper.getLevel(), pos) != null, "it still carries fluid");
+        helper.assertTrue(helper.getLevel().getBlockEntity(pos) instanceof ReinforcedFluidPipeBlockEntity pipe
+                && pipe.getPressure() == 900.0D, "and keeps its pressure reading");
+
+        encased.onWrenched(state, new UseOnContext(helper.getLevel(), null, InteractionHand.MAIN_HAND,
+                ItemStack.EMPTY, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        BlockState wrenched = helper.getLevel().getBlockState(pos);
+        helper.assertTrue(wrenched.is(SplittheAtom.REINFORCED_FLUID_PIPE.get()),
+                "a wrench takes the casing off again, it reads " + wrenched);
         helper.succeed();
     }
 
@@ -317,6 +366,99 @@ public class ReinforcedPipeTest {
             helper.assertTrue(inventory.getSteamAmount() == 4000,
                     "a pump pointed back at the vessel is pushing the wrong way, "
                             + inventory.getSteamAmount() + " mB left");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void aPumpSidewaysToTheTankIsNotPlumbedIn(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 1, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        spinningPump(helper, source.above(), Direction.EAST, 32.0F);
+        BlockPos pump = helper.absolutePos(source.above());
+        BlockPos tank = helper.absolutePos(source);
+        helper.runAfterDelay(2L, () -> {
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a pump touching the tank with its side vents nothing, found " + mouths);
+            helper.assertTrue(!PipePressure.joins(helper.getLevel(), tank, Direction.UP),
+                    "and the vessel does not reach through its side");
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.east(), 16) == null,
+                    "so a pipe run behind it finds no vessel");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void aPumpFacingTheTankHoldsBackPressurisedSteam(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 0, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(source.above(), AllBlocks.MECHANICAL_PUMP.get().defaultBlockState()
+                .setValue(PumpBlock.FACING, Direction.DOWN));
+        helper.setBlock(source.above(2), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+        BlockPos pump = helper.absolutePos(source.above());
+        helper.runAfterDelay(2L, () -> {
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a pump facing the tank is a check valve, found " + mouths);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) == null,
+                    "so the pipe past it reaches no vessel");
+            helper.assertTrue(!PipePressure.scan(helper.getLevel(), pump.above(), 16).foundVessel(),
+                    "and reads no vessel pressure");
+            helper.setBlock(source.above(), AllBlocks.MECHANICAL_PUMP.get().defaultBlockState()
+                    .setValue(PumpBlock.FACING, Direction.UP));
+            List<SteamVents.Mouth> forward = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, forward);
+            helper.assertTrue(!forward.isEmpty(), "turned outward it lets the steam through");
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) != null,
+                    "and the pipe past it reaches the vessel");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void anIndustrialPumpFilteredForAnotherFluidHoldsBackSteam(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 0, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(source.above(), SplittheAtom.INDUSTRIAL_PUMP.get().defaultBlockState()
+                .setValue(IndustrialPumpBlock.FACING, Direction.UP));
+        helper.setBlock(source.above(2), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+        BlockPos pump = helper.absolutePos(source.above());
+        helper.runAfterDelay(2L, () -> {
+            IndustrialPumpBlockEntity industrial = (IndustrialPumpBlockEntity) helper.getLevel().getBlockEntity(pump);
+            industrial.setFilterFluid(Fluids.WATER.builtInRegistryHolder().key().location());
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a water-filtered pump lets no steam out, found " + mouths);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) == null,
+                    "so the pipe past it reaches no vessel");
+            helper.assertTrue(!PipePressure.scan(helper.getLevel(), pump.above(), 16).foundVessel(),
+                    "and reads no vessel pressure");
+            industrial.setFilterFluid(StaFluids.STEAM.getId());
+            List<SteamVents.Mouth> forward = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), pump, Direction.UP, true, forward);
+            helper.assertTrue(!forward.isEmpty(), "filtered for steam it lets the steam through");
+            industrial.setFilterFluid(null);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), pump.above(), 16, false) != null,
+                    "and with no filter the pipe past it reaches the vessel");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void aClosedValveStopsSteamVenting(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 0, 1);
+        helper.setBlock(source, SplittheAtom.REINFORCED_TANK.get().defaultBlockState());
+        helper.setBlock(source.above(), AllBlocks.FLUID_VALVE.get().defaultBlockState()
+                .setValue(FluidValveBlock.FACING, Direction.UP).setValue(FluidValveBlock.ENABLED, false));
+        helper.setBlock(source.above(2), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+        BlockPos valve = helper.absolutePos(source.above());
+        helper.runAfterDelay(2L, () -> {
+            List<SteamVents.Mouth> mouths = new ArrayList<>();
+            SteamVents.walk(helper.getLevel(), valve, Direction.UP, true, mouths);
+            helper.assertTrue(mouths.isEmpty(), "a shut valve holds the steam back, found " + mouths);
+            helper.assertTrue(PipePressure.nearestVessel(helper.getLevel(), valve.above(), 16, false) == null,
+                    "and pressure readings stop at it");
             helper.succeed();
         });
     }

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sta:block/cooling_tower/spray"
+    }
+  }
+}

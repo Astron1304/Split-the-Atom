@@ -522,8 +522,8 @@ public class ReinforcedTankConnectionTest {
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(),
                 true, helper.getLevel().registryAccess()));
         helper.assertTrue(tab.hasAnyItems(), "the tab should not be empty or it stays hidden");
-        helper.assertTrue(tab.getIconItem().is(SplittheAtom.REINFORCED_TANK_ITEM.get()),
-                "the tab icon should be the reinforced tank");
+        helper.assertTrue(tab.getIconItem().is(SplittheAtom.NUCLEAR_WASTE.get()),
+                "the tab icon should be the waste drum");
         helper.succeed();
     }
 

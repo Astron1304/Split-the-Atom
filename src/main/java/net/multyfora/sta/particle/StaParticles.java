@@ -18,10 +18,16 @@ public final class StaParticles {
             DeferredRegister.create(Registries.PARTICLE_TYPE, SplittheAtom.MODID);
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
-            PARTICLES.register("steam", () -> new SimpleParticleType(false));
+            PARTICLES.register("steam", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AIR_OUT =
+            PARTICLES.register("air_out", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AIR_IN =
+            PARTICLES.register("air_in", () -> new SimpleParticleType(false));
 
     public static final DeferredHolder<ParticleType<?>, ParticleType<DropletParticleOptions>> CONDENSE =
-            PARTICLES.register("condense", () -> new ParticleType<DropletParticleOptions>(false) {
+            PARTICLES.register("condense", () -> new ParticleType<DropletParticleOptions>(true) {
                 @Override
                 public MapCodec<DropletParticleOptions> codec() {
                     return DropletParticleOptions.CODEC;
@@ -71,6 +77,37 @@ public final class StaParticles {
                     return SteamJetOptions.STREAM_CODEC;
                 }
             });
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FALLOUT_DUST =
+            PARTICLES.register("fallout_dust", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FALLOUT_ASH =
+            PARTICLES.register("fallout_ash", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ELECTRIC_ARC =
+            PARTICLES.register("electric_arc", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ELECTRIC_SPARK =
+            PARTICLES.register("electric_spark", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ReactorSmokeOptions>> REACTOR_SMOKE =
+            PARTICLES.register("reactor_smoke", () -> new ParticleType<ReactorSmokeOptions>(true) {
+                @Override
+                public MapCodec<ReactorSmokeOptions> codec() {
+                    return ReactorSmokeOptions.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, ReactorSmokeOptions> streamCodec() {
+                    return ReactorSmokeOptions.STREAM_CODEC;
+                }
+            });
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER =
+            PARTICLES.register("ember", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> IONIZED_AIR =
+            PARTICLES.register("ionized_air", () -> new SimpleParticleType(true));
 
     private StaParticles() {
     }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": {
+      "tag": "c:plates/brass"
+    },
+    "B": {
+      "item": "sta:nuclear_bomb_stand_medium"
+    },
+    "C": {
+      "item": "create:andesite_casing"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "CCC",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:nuclear_bomb_stand_large"
+  }
+}
