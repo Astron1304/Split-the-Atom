@@ -24,7 +24,7 @@
     "StateDefinitionBuilderAccessor",
     "BlockBrineMixin",
     "BlockStateBaseBrineMixin",
-    "StateHolderBrineMixin",
+    "LevelChunkBrineMixin",
     "SimpleWaterloggedBlockMixin",
     "BlockItemBrineMixin",
     "ServerLevelBrineMixin",

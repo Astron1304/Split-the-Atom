@@ -111,9 +111,22 @@ public class MineralBrineTest {
 
     @GameTest(template = "empty3x3x4")
     public static void drainingWaterloggedClearsBrine(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockState logged = Brinelogging.log(AllBlocks.MECHANICAL_DRILL.getDefaultState());
         BlockState drained = logged.setValue(BlockStateProperties.WATERLOGGED, false);
-        helper.assertTrue(!drained.getValue(Brinelogging.BRINELOGGED), "clearing waterlogged should clear brine");
+        helper.assertTrue(drained.getValue(Brinelogging.BRINELOGGED), "setValue should change only the property it names");
+        helper.getLevel().setBlockAndUpdate(pos, drained);
+        helper.assertTrue(!helper.getLevel().getBlockState(pos).getValue(Brinelogging.BRINELOGGED),
+                "placing a drained state should clear brine");
+        helper.getLevel().setBlockAndUpdate(pos, helper.getLevel().getBlockState(pos).setValue(BlockStateProperties.WATERLOGGED, true));
+        helper.assertTrue(!Brinelogging.isLogged(helper.getLevel().getBlockState(pos)), "refilling with water should give water");
+        java.util.Set<BlockState> combos = java.util.Set.of(Blocks.OAK_SLAB.defaultBlockState());
+        for (var property : Blocks.OAK_SLAB.getStateDefinition().getProperties()) {
+            combos = combos.stream().flatMap(state -> property.getAllValues()
+                    .map(value -> sta$with(state, value))).collect(java.util.stream.Collectors.toSet());
+        }
+        helper.assertTrue(combos.size() == Blocks.OAK_SLAB.getStateDefinition().getPossibleStates().size(),
+                "every property combination should be its own state");
         helper.assertTrue(!Brinelogging.isLogged(Blocks.OAK_SLAB.defaultBlockState()), "default states hold no brine");
         helper.assertTrue(Blocks.OAK_SLAB.defaultBlockState().hasProperty(Brinelogging.BRINELOGGED),
                 "vanilla waterloggable blocks should take brine");
@@ -150,5 +163,9 @@ public class MineralBrineTest {
                 helper.setBlock(new BlockPos(x, 2, z), z == 1 ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState());
             }
         }
+    }
+
+    private static <T extends Comparable<T>> BlockState sta$with(BlockState state, net.minecraft.world.level.block.state.properties.Property.Value<T> value) {
+        return state.setValue(value.property(), value.value());
     }
 }

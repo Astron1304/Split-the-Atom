@@ -35,6 +35,11 @@ public final class Brinelogging {
         return state.setValue(BlockStateProperties.WATERLOGGED, false).setValue(BRINELOGGED, false);
     }
 
+    public static BlockState dropStaleBrine(BlockState state) {
+        return canLog(state) && state.getValue(BRINELOGGED) && !state.getValue(BlockStateProperties.WATERLOGGED)
+                ? state.setValue(BRINELOGGED, false) : state;
+    }
+
     public static void refreshFluidCaches() {
         for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
             if (isLogged(state)) {
