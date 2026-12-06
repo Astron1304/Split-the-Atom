@@ -29,6 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TurbineCasingBlock extends DirectionalBlock implements IWrenchable, IProxyHoveringInformation {
 
@@ -49,6 +51,11 @@ public class TurbineCasingBlock extends DirectionalBlock implements IWrenchable,
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return TurbineShapes.casing(level, pos, state);
     }
 
     @Override

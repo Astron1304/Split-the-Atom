@@ -73,9 +73,9 @@ public final class TurbinePieces {
         TurbinePart part = ((TurbinePartBlock) state.getBlock()).part();
         boolean assembled = state.getValue(TurbinePartBlock.ASSEMBLED);
         Direction flow = state.getValue(TurbinePartBlock.FACING);
-        boolean wide = radiusAt(level, pos, flow) > TurbinePart.HP_ROTOR.bladeRadius();
+        boolean wide = TurbineShapes.radiusAt(level, pos, flow) > TurbinePart.HP_ROTOR.bladeRadius();
         boolean steppedOut = assembled && part.blading()
-                && radiusAt(level, pos.relative(flow.getOpposite()), flow) < part.bladeRadius();
+                && TurbineShapes.radiusAt(level, pos.relative(flow.getOpposite()), flow) < part.bladeRadius();
         List<Piece> pieces = new ArrayList<>();
         switch (part) {
             case STEAM_CHEST -> {
@@ -103,21 +103,6 @@ public final class TurbinePieces {
             }
         }
         return pieces;
-    }
-
-    private static int radiusAt(BlockGetter level, BlockPos pos, Direction flow) {
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof TurbinePartBlock block)) {
-            return TurbinePart.HP_ROTOR.bladeRadius();
-        }
-        TurbinePart part = block.part();
-        if (part.blading()) {
-            return part.bladeRadius();
-        }
-        BlockState beside = level.getBlockState(part == TurbinePart.STEAM_CHEST ? pos.relative(flow)
-                : pos.relative(flow.getOpposite()));
-        return beside.getBlock() instanceof TurbinePartBlock next && next.part().blading()
-                ? next.part().bladeRadius() : TurbinePart.HP_ROTOR.bladeRadius();
     }
 
     public static Quaternionf facing(Direction flow) {

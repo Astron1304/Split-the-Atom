@@ -64,7 +64,7 @@ public final class VatLid {
         if (!isLid(level, pos)) {
             return false;
         }
-        if (!(level.getBlockState(pos).getBlock() instanceof ControlRodGuideBlock) || pos.equals(contraption.anchor)) {
+        if (!(level.getBlockState(pos).getBlock() instanceof ControlRodGuideBlock)) {
             return true;
         }
         Map<BlockPos, StructureBlockInfo> blocks = contraption.getBlocks();

@@ -20,7 +20,16 @@
     "BlockStateSignalMixin",
     "ArmBlockEntityMixin",
     "BracketBlockMixin",
-    "BlazeBurnerBlockEntityMixin"
+    "BlazeBurnerBlockEntityMixin",
+    "StateDefinitionBuilderAccessor",
+    "BlockBrineMixin",
+    "BlockStateBaseBrineMixin",
+    "LevelChunkBrineMixin",
+    "SimpleWaterloggedBlockMixin",
+    "BlockItemBrineMixin",
+    "ServerLevelBrineMixin",
+    "ContraptionBrineMixin",
+    "FluidDrainingBehaviourBrineMixin"
   ],
   "client": [
     "ParticleRiseMixin",

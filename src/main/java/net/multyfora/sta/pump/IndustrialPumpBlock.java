@@ -7,6 +7,7 @@ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
 
+import net.createmod.catnip.math.VoxelShaper;
 import net.multyfora.sta.SplittheAtom;
 
 import net.minecraft.core.BlockPos;
@@ -14,17 +15,24 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
 
 public class IndustrialPumpBlock extends DirectionalKineticBlock implements ICogWheel, IBE<IndustrialPumpBlockEntity> {
 
     public static final MapCodec<IndustrialPumpBlock> CODEC = simpleCodec(IndustrialPumpBlock::new);
+
+    private static final VoxelShaper SHAPES = VoxelShaper.forAxis(Shapes.or(box(2, 0, 2, 14, 5, 14),
+            box(3, 5, 3, 13, 11, 13), box(2, 11, 2, 14, 16, 14)), Direction.Axis.Y);
 
     public IndustrialPumpBlock(Properties properties) {
         super(properties);
@@ -37,6 +45,11 @@ public class IndustrialPumpBlock extends DirectionalKineticBlock implements ICog
     @Override
     public MapCodec<? extends Block> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING).getAxis());
     }
 
     @Override

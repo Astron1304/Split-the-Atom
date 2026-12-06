@@ -103,6 +103,7 @@ import net.multyfora.sta.tower.SteamEmitterBlock;
 import net.multyfora.sta.tower.SteamEmitterBlockEntity;
 import net.multyfora.sta.tower.DraftSite;
 import net.multyfora.sta.fluid.MineralBrineClientExtensions;
+import net.multyfora.sta.fluid.Brinelogging;
 import net.multyfora.sta.fluid.MineralBrineInteractions;
 import net.multyfora.sta.fluid.StaFluids;
 import net.multyfora.sta.fluid.UraniumSolutionClientExtensions;
@@ -507,7 +508,7 @@ public class SplittheAtom {
             "turbine_exhaust_hood", () -> new TurbineExhaustHoodBlock(turbineProperties().noLootTable()));
 
     public static final DeferredBlock<TurbineCasingBlock> TURBINE_CASING = BLOCKS.register(
-            "turbine_casing", () -> new TurbineCasingBlock(turbineProperties().noLootTable()));
+            "turbine_casing", () -> new TurbineCasingBlock(turbineProperties().noLootTable().dynamicShape()));
 
     public static final DeferredBlock<TurbinePortBlock> TURBINE_STEAM_INLET = BLOCKS.register(
             "turbine_steam_inlet", () -> new TurbinePortBlock(TurbinePortBlock.Role.INLET,
@@ -1068,6 +1069,7 @@ public class SplittheAtom {
             }
             RadiationSources.bootstrap();
             MineralBrineInteractions.register();
+            Brinelogging.refreshFluidCaches();
             BlockStressValues.IMPACTS.register(PRESSURISER.get(), () -> HeatTuning.PRESSURISER_STRESS_IMPACT);
             EncasingRegistry.addVariant(REINFORCED_FLUID_PIPE.get(), ENCASED_REINFORCED_FLUID_PIPE.get());
         });
