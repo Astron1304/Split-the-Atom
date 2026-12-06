@@ -40,5 +40,4 @@ logs/
 repo/
 !**/src/**/repo/
 
-/tools/
 /stuff/
