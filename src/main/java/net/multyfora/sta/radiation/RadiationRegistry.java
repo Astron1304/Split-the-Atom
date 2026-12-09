@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
@@ -40,6 +41,11 @@ public final class RadiationRegistry {
     public static final Supplier<AttachmentType<PlayerRadiation>> PLAYER = ATTACHMENTS.register("radiation",
             () -> AttachmentType.builder(() -> new PlayerRadiation())
                     .serialize(PlayerRadiation.CODEC, data -> !data.pristine())
+                    .build());
+
+    public static final Supplier<AttachmentType<MobRadiation>> MOB = ATTACHMENTS.register("mob_radiation",
+            () -> AttachmentType.builder(() -> new MobRadiation())
+                    .serialize(MobRadiation.CODEC, data -> !data.pristine())
                     .build());
 
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
@@ -127,6 +133,10 @@ public final class RadiationRegistry {
 
     public static PlayerRadiation data(Player player) {
         return player.getData(PLAYER.get());
+    }
+
+    public static MobRadiation mobData(Mob mob) {
+        return mob.getData(MOB.get());
     }
 
     public static DamageSource damage(Level level) {

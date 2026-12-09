@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -66,15 +67,37 @@ public final class RadiationExposure {
         return total;
     }
 
+    public static Emission carriedBy(LivingEntity entity, boolean atBody) {
+        if (entity instanceof ServerPlayer player) {
+            return carriedBy(player, atBody);
+        }
+        Emission total = new Emission();
+        long now = entity.level().getGameTime();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            double distance = slot.getType() == EquipmentSlot.Type.HAND ? RadiationConfig.heldDistance()
+                    : RadiationConfig.wornDistance();
+            total.merge(RadiationSources.stack(stack, now), atBody ? invSquare(distance) : 1.0D);
+        }
+        return total;
+    }
+
     private static double invSquare(double distance) {
         return 1.0D / Math.max(distance * distance, 0.04D);
     }
 
     public static ExposureReading measure(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        return measure((LivingEntity) player);
+    }
+
+    public static ExposureReading measure(LivingEntity entity) {
+        ServerLevel level = (ServerLevel) entity.level();
         ExposureReading reading = new ExposureReading();
-        Vec3 chest = player.position().add(0.0D, player.getBbHeight() * 0.6D, 0.0D);
-        BlockPos head = BlockPos.containing(player.getEyePosition());
+        Vec3 chest = entity.position().add(0.0D, entity.getBbHeight() * 0.6D, 0.0D);
+        BlockPos head = BlockPos.containing(entity.getEyePosition());
 
         if (RadiationConfig.falloutEnabled()) {
             double raw = FalloutSavedData.get(level).rateAt(level, chest);
@@ -86,23 +109,25 @@ public final class RadiationExposure {
             }
         }
 
-        Emission own = carriedBy(player, true);
+        Emission own = carriedBy(entity, true);
         if (!own.isEmpty()) {
             for (RadiationType type : RadiationType.values()) {
                 Emission single = new Emission();
                 single.add(type, own.get(type), 1000.0D);
                 reading.addPoint(single, 1.0D, 0.0D, 1.0D, true);
             }
-            CARRIES.put(player.getUUID(), new Carry(level.getGameTime(), chest, carriedBy(player, false)));
-        } else {
-            CARRIES.remove(player.getUUID());
+            if (entity instanceof ServerPlayer) {
+                CARRIES.put(entity.getUUID(), new Carry(level.getGameTime(), chest, carriedBy(entity, false)));
+            }
+        } else if (entity instanceof ServerPlayer) {
+            CARRIES.remove(entity.getUUID());
         }
 
         long now = level.getGameTime();
         double radius = RadiationConfig.scanRadius();
         List<MovingFrame> frames = Shielding.frames(level, new AABB(chest, chest).inflate(radius * 2.0D));
         for (ServerPlayer other : level.players()) {
-            if (other == player) {
+            if (other == entity) {
                 continue;
             }
             Carry carry = CARRIES.get(other.getUUID());

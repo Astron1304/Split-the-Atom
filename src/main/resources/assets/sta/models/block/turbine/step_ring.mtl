@@ -1,6 +1,8 @@
 newmtl end
 map_Kd #end
-newmtl inner_end
-map_Kd #inner_end
 newmtl inner
 map_Kd #inner
+newmtl rib
+map_Kd #rib
+newmtl gusset
+map_Kd #gusset

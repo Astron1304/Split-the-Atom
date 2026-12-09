@@ -1380,5 +1380,21 @@
   "subtitles.sta.item.medical.flick": "Syringe flicked",
   "subtitles.sta.item.medical.guard": "Needle guard clicks",
   "subtitles.sta.item.medical.lancet": "Lancet clicks",
-  "subtitles.sta.item.medical.beep": "Blood tester beeps"
+  "subtitles.sta.item.medical.beep": "Blood tester beeps",
+  "sta.hologram.steam_in": "Steam in",
+  "sta.hologram.exhaust": "Exhaust to condenser",
+  "sta.hologram.shaft": "Power out",
+  "sta.hologram.condensate": "Condensate out",
+  "sta.hologram.cooling_in": "Cooling water in",
+  "sta.hologram.cooling_out": "Cooling water out",
+  "sta.hologram.next_stage": "Next stage",
+  "sta.hologram.needs_rotor": "Needs a rotor stage",
+  "sta.hologram.flip": "Facing the wrong way",
+  "sta.hologram.flip_hint": "Flip with a %s",
+  "sta.hologram.hp_first": "High pressure goes first",
+  "sta.hologram.in_the_way": "In the casing's way",
+  "sta.hologram.ready": "Ready to encase",
+  "sta.hologram.casing_count": "%s × %s",
+  "sta.hologram.too_long": "Too long",
+  "sta.hologram.too_long_hint": "At most %s blocks of blading"
 }

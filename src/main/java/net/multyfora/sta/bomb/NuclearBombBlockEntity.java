@@ -194,6 +194,12 @@ public class NuclearBombBlockEntity extends SmartBlockEntity implements IHaveGog
         if (!signal) {
             return;
         }
+        if (!BombConfig.enabled()) {
+            if (fuseType.present()) {
+                level.playSound(null, worldPosition, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1.0F, 0.6F);
+            }
+            return;
+        }
         switch (fuseType) {
             case TIMED -> startCountdown();
             case ALTITUDE, IMPACT -> toggleArming();
@@ -261,6 +267,9 @@ public class NuclearBombBlockEntity extends SmartBlockEntity implements IHaveGog
         if (level == null) {
             return;
         }
+        if (!level.isClientSide && (counting() || armedFlag) && !BombConfig.enabled()) {
+            disarm(null);
+        }
         if (level instanceof ServerLevel server && counting() != chunkHeld) {
             chunkHeld = counting();
             BombChunkLoading.hold(server, worldPosition, chunkHeld);
@@ -308,7 +317,8 @@ public class NuclearBombBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     void detonate() {
-        if (!(level instanceof ServerLevel server) || NukeEffects.active().size() >= NukeEffects.MAX_ACTIVE) {
+        if (!(level instanceof ServerLevel server) || !BombConfig.enabled()
+                || NukeEffects.active().size() >= NukeEffects.MAX_ACTIVE) {
             return;
         }
         Vec3 burst = burstPoint();

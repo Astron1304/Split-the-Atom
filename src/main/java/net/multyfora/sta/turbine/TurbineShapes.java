@@ -14,10 +14,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class TurbineShapes {
 
     private static final double STEP = 1.0D / 8.0D;
-    private static final double HP_FLAT = 2.625D;
-    private static final double HP_DIAGONAL = 3.9375D;
-    private static final double LP_FLAT = 3.625D;
-    private static final double LP_DIAGONAL = 5.4375D;
+    public static final double HP_FLAT = 2.625D;
+    public static final double HP_DIAGONAL = 3.9375D;
+    public static final double LP_FLAT = 3.625D;
+    public static final double LP_DIAGONAL = 5.4375D;
 
     private record CellKey(boolean wide, Direction.Axis flow, int across, int up) {
     }

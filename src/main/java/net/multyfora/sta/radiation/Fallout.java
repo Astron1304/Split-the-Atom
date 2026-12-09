@@ -5,6 +5,8 @@ import net.multyfora.sta.nuke.NukeScale;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -77,6 +79,22 @@ public final class Fallout {
             if (dose > 0.0D) {
                 RadiationRegistry.data(player).addAcuteDose(Mth.clamp(dose, 0.0D, 1000.0D));
                 hit++;
+            }
+        }
+        if (RadiationConfig.affectMobs()) {
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(burst, burst).inflate(radius),
+                    mob -> !MobRadiationProcessor.exempt(mob))) {
+                Vec3 chest = mob.position().add(0.0D, mob.getBbHeight() * 0.6D, 0.0D);
+                double distance = chest.distanceTo(burst);
+                if (distance >= radius) {
+                    continue;
+                }
+                double depth = Shielding.rayDepth(level, burst, chest);
+                double dose = promptDoseAt(power, distance) * Shielding.transmission(depth, RadiationType.GAMMA);
+                if (dose > 0.0D) {
+                    MobRadiationProcessor.dose(mob, Mth.clamp(dose, 0.0D, 1000.0D));
+                    hit++;
+                }
             }
         }
         return hit;

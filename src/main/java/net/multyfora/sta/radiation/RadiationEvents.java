@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -23,7 +24,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -32,6 +35,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -70,6 +74,32 @@ public final class RadiationEvents {
             }
             GeigerCounterItem.update(player, data);
             RadiationNetwork.status(player, data, exempt);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityTick(EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide
+                && (mob.tickCount + mob.getId()) % RadiationConfig.mobInterval() == 0) {
+            MobRadiationProcessor.tick(mob);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMobDrops(LivingDropsEvent event) {
+        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide) {
+            MobRadiationProcessor.contaminateDrops(mob, event.getDrops());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBreed(BabyEntitySpawnEvent event) {
+        if (event.getParentA().level().isClientSide) {
+            return;
+        }
+        if (MobRadiationProcessor.sterile(event.getParentA())
+                || (event.getParentB() != null && MobRadiationProcessor.sterile(event.getParentB()))) {
+            event.setCanceled(true);
         }
     }
 
@@ -138,6 +168,12 @@ public final class RadiationEvents {
             if (factor < 1.0D) {
                 event.setAmount((float) (event.getAmount() * Math.max(factor, 0.05D)));
             }
+        } else if (event.getEntity() instanceof Mob mob && MobRadiationProcessor.tracked(mob)
+                && !MobRadiationProcessor.exempt(mob)) {
+            double factor = RadiationSymptoms.healFactor(RadiationRegistry.mobData(mob).body);
+            if (factor < 1.0D) {
+                event.setAmount((float) (event.getAmount() * Math.max(factor, 0.05D)));
+            }
         }
     }
 
@@ -163,6 +199,12 @@ public final class RadiationEvents {
 
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof Mob mob && MobRadiationProcessor.tracked(mob)
+                && !MobRadiationProcessor.exempt(mob) && !event.getSource().is(RadiationRegistry.RADIATION_DAMAGE)) {
+            event.setAmount((float) (event.getAmount()
+                    * RadiationSymptoms.damageFactor(RadiationRegistry.mobData(mob).body)));
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || RadiationProcessor.exempt(player)
                 || event.getSource().is(RadiationRegistry.RADIATION_DAMAGE)) {
             return;

@@ -23,9 +23,7 @@ public final class TurbinePieces {
     public static final PartialModel LP_ROTOR = partial("block/turbine/lp_rotor");
     public static final PartialModel LP_STATOR = partial("block/turbine/lp_stator");
     public static final PartialModel HP_SHELL = partial("block/turbine/hp_shell");
-    public static final PartialModel HP_SHELL_PLAIN = partial("block/turbine/hp_shell_plain");
     public static final PartialModel LP_SHELL = partial("block/turbine/lp_shell");
-    public static final PartialModel LP_SHELL_PLAIN = partial("block/turbine/lp_shell_plain");
     public static final PartialModel HP_CHEST_END = partial("block/turbine/hp_chest_end");
     public static final PartialModel LP_CHEST_END = partial("block/turbine/lp_chest_end");
     public static final PartialModel HP_HOOD_END = partial("block/turbine/hp_hood_end");
@@ -33,7 +31,7 @@ public final class TurbinePieces {
     public static final PartialModel STEP_RING = partial("block/turbine/step_ring");
 
     public static final List<PartialModel> OWN_MODELS = List.of(HP_ROTOR, HP_STATOR, LP_ROTOR, LP_STATOR, HP_SHELL,
-            HP_SHELL_PLAIN, LP_SHELL, LP_SHELL_PLAIN, HP_CHEST_END, LP_CHEST_END, HP_HOOD_END, LP_HOOD_END, STEP_RING);
+            LP_SHELL, HP_CHEST_END, LP_CHEST_END, HP_HOOD_END, LP_HOOD_END, STEP_RING);
 
     @FunctionalInterface
     public interface Placement {
@@ -55,9 +53,7 @@ public final class TurbinePieces {
     private static final Piece HP_STATOR_PIECE = fixed(HP_STATOR);
     private static final Piece LP_STATOR_PIECE = fixed(LP_STATOR);
     private static final Piece HP_SHELL_PIECE = fixed(HP_SHELL);
-    private static final Piece HP_SHELL_PLAIN_PIECE = fixed(HP_SHELL_PLAIN);
     private static final Piece LP_SHELL_PIECE = fixed(LP_SHELL);
-    private static final Piece LP_SHELL_PLAIN_PIECE = fixed(LP_SHELL_PLAIN);
     private static final Piece STEP_RING_PIECE = fixed(STEP_RING);
     private static final Piece SHAFT_PIECE = new Piece(AllPartialModels.SHAFT, true,
             stack -> stack.center().rotateXDegrees(90.0F).uncenter());
@@ -78,10 +74,7 @@ public final class TurbinePieces {
                 && TurbineShapes.radiusAt(level, pos.relative(flow.getOpposite()), flow) < part.bladeRadius();
         List<Piece> pieces = new ArrayList<>();
         switch (part) {
-            case STEAM_CHEST -> {
-                pieces.add(wide ? LP_SHELL_PLAIN_PIECE : HP_SHELL_PLAIN_PIECE);
-                pieces.add(fixed(wide ? LP_CHEST_END : HP_CHEST_END));
-            }
+            case STEAM_CHEST -> pieces.add(fixed(wide ? LP_CHEST_END : HP_CHEST_END));
             case HP_VANES, LP_VANES -> {
                 pieces.add(SHAFT_PIECE);
                 pieces.add(wide ? LP_STATOR_PIECE : HP_STATOR_PIECE);
@@ -92,7 +85,6 @@ public final class TurbinePieces {
             }
             case EXHAUST_HOOD -> {
                 pieces.add(SHAFT_PIECE);
-                pieces.add(wide ? LP_SHELL_PLAIN_PIECE : HP_SHELL_PLAIN_PIECE);
                 pieces.add(fixed(wide ? LP_HOOD_END : HP_HOOD_END));
             }
         }

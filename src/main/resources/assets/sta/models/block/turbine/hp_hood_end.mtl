@@ -1,6 +1,10 @@
-newmtl end
-map_Kd #end
-newmtl inner_end
-map_Kd #inner_end
+newmtl flat
+map_Kd #flat
+newmtl inner
+map_Kd #inner
+newmtl flange
+map_Kd #flange
 newmtl rib
 map_Kd #rib
+newmtl end
+map_Kd #end

@@ -15,6 +15,8 @@ public final class RadiationConfig {
 
     private static final ModConfigSpec.IntValue BIO_DAY_TICKS;
     private static final ModConfigSpec.IntValue INTERVAL;
+    private static final ModConfigSpec.BooleanValue AFFECT_MOBS;
+    private static final ModConfigSpec.IntValue MOB_INTERVAL;
     private static final ModConfigSpec.IntValue MAX_PLUMES;
     private static final ModConfigSpec.IntValue SCAN_RADIUS;
     private static final ModConfigSpec.IntValue MAX_SOURCES;
@@ -88,6 +90,10 @@ public final class RadiationConfig {
                 .define("affectCreative", false);
         INTERVAL = b.comment("Server ticks between exposure updates for each player.")
                 .defineInRange("updateIntervalTicks", 20, 5, 200);
+        AFFECT_MOBS = b.comment("Mobs and animals take radiation doses and fall ill like players. Undead, golems and other entities in the sta:radiation_immune entity type tag never do, and those in sta:radiation_resistant are far tougher.")
+                .define("affectMobs", true);
+        MOB_INTERVAL = b.comment("Server ticks between exposure updates for each mob.")
+                .defineInRange("mobUpdateIntervalTicks", 40, 5, 400);
         BIO_DAY_TICKS = b.comment("Ticks in one biological day. Every illness timeline, decay time and recovery rate is expressed in these days, and one radiation hour is a twenty-fourth of it. 24000 is one Minecraft day, so a three week illness takes three Minecraft days of 24000 ticks per day; lower it to compress everything, raise it to stretch it.")
                 .defineInRange("ticksPerBiologicalDay", 24000, 1200, 2400000);
         CANCER_ENABLED = b.comment("Long term stochastic effects (malignancy) after high lifetime doses.")
@@ -266,6 +272,14 @@ public final class RadiationConfig {
 
     public static boolean blockSources() {
         return bool(BLOCK_SOURCES);
+    }
+
+    public static boolean affectMobs() {
+        return bool(AFFECT_MOBS);
+    }
+
+    public static int mobInterval() {
+        return integer(MOB_INTERVAL);
     }
 
     public static int interval() {

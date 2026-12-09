@@ -1,5 +1,7 @@
 package net.multyfora.sta.radiation;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -17,6 +19,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 public final class RadiationCommands {
@@ -59,6 +63,21 @@ public final class RadiationCommands {
                                         .then(Commands.argument("internal", DoubleArgumentType.doubleArg(0.0D, 100.0D))
                                                 .executes(RadiationCommands::contaminate)))))
                 .then(treat)
+                .then(Commands.literal("mob")
+                        .then(Commands.literal("status")
+                                .then(Commands.argument("target", EntityArgument.entity())
+                                        .executes(RadiationCommands::mobStatus)))
+                        .then(Commands.literal("dose")
+                                .then(Commands.argument("targets", EntityArgument.entities())
+                                        .then(Commands.argument("gray", DoubleArgumentType.doubleArg(0.0D, 1000.0D))
+                                                .executes(RadiationCommands::mobDose))))
+                        .then(Commands.literal("advance")
+                                .then(Commands.argument("targets", EntityArgument.entities())
+                                        .then(Commands.argument("days", DoubleArgumentType.doubleArg(0.0D, 400.0D))
+                                                .executes(RadiationCommands::mobAdvance))))
+                        .then(Commands.literal("reset")
+                                .then(Commands.argument("targets", EntityArgument.entities())
+                                        .executes(RadiationCommands::mobReset))))
                 .then(Commands.literal("field")
                         .executes(context -> field(context, 8, 60, 1.0D))
                         .then(Commands.literal("off").executes(RadiationCommands::fieldOff))
@@ -152,6 +171,87 @@ public final class RadiationCommands {
         data.external += DoubleArgumentType.getDouble(context, "external");
         data.internal += DoubleArgumentType.getDouble(context, "internal");
         return 1;
+    }
+
+    private static List<Mob> mobs(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        List<Mob> mobs = new ArrayList<>();
+        for (Entity entity : EntityArgument.getEntities(context, "targets")) {
+            if (entity instanceof Mob mob) {
+                mobs.add(mob);
+            }
+        }
+        return mobs;
+    }
+
+    private static int mobStatus(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Entity entity = EntityArgument.getEntity(context, "target");
+        if (!(entity instanceof Mob mob)) {
+            context.getSource().sendFailure(Component.literal("Not a mob"));
+            return 0;
+        }
+        String name = mob.getType().getDescription().getString();
+        if (MobRadiationProcessor.exempt(mob)) {
+            context.getSource().sendSuccess(() -> Component.literal(name + " is immune to radiation"), false);
+            return 0;
+        }
+        if (!MobRadiationProcessor.tracked(mob)) {
+            context.getSource().sendSuccess(() -> Component.literal(name + " has never been exposed"), false);
+            return 1;
+        }
+        MobRadiation data = RadiationRegistry.mobData(mob);
+        Physiology body = data.body;
+        String exposure = String.format(Locale.ROOT, "%s: lifetime %s, rate %s, internal %s, sensitivity x%.2f, %s",
+                name, RadiationFormat.dose(data.lifetime), RadiationFormat.rate(data.doseRate),
+                RadiationFormat.amount(data.internal), body.sensitivity,
+                MobRadiationProcessor.sterile(mob) ? "sterile" : "fertile");
+        String organs = String.format(Locale.ROOT,
+                "marrow %.0f%%, neutrophils %.0f%%, platelets %.0f%%, gut %.0f%%, skin %.0f%%, failure %.0f%%",
+                body.stem * 100.0D, body.neutrophils * 100.0D, body.platelets * 100.0D, body.mucosa * 100.0D,
+                body.epidermis * 100.0D, body.failure * 100.0D);
+        context.getSource().sendSuccess(() -> Component.literal(exposure), false);
+        context.getSource().sendSuccess(() -> Component.literal(organs), false);
+        return 1;
+    }
+
+    private static int mobDose(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        double gray = DoubleArgumentType.getDouble(context, "gray");
+        int count = 0;
+        for (Mob mob : mobs(context)) {
+            if (!MobRadiationProcessor.exempt(mob)) {
+                MobRadiationProcessor.dose(mob, gray);
+                MobRadiationProcessor.advance(mob, 1.0D / 1440.0D, false);
+                count++;
+            }
+        }
+        int dosed = count;
+        context.getSource().sendSuccess(() -> Component.literal("Gave " + RadiationFormat.dose(gray) + " to "
+                + dosed + " mob(s)"), true);
+        return dosed;
+    }
+
+    private static int mobAdvance(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        double days = DoubleArgumentType.getDouble(context, "days");
+        int count = 0;
+        for (Mob mob : mobs(context)) {
+            if (!MobRadiationProcessor.exempt(mob)) {
+                MobRadiationProcessor.advance(mob, days, true);
+                count++;
+            }
+        }
+        int advanced = count;
+        context.getSource().sendSuccess(() -> Component.literal("Advanced " + advanced + " mob(s) by "
+                + RadiationFormat.amount(days) + " biological days"), true);
+        return advanced;
+    }
+
+    private static int mobReset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        List<Mob> mobs = mobs(context);
+        for (Mob mob : mobs) {
+            MobRadiationProcessor.reset(mob);
+        }
+        context.getSource().sendSuccess(() -> Component.literal("Cleared radiation from " + mobs.size()
+                + " mob(s)"), true);
+        return mobs.size();
     }
 
     private static int falloutAdd(CommandContext<CommandSourceStack> context) {

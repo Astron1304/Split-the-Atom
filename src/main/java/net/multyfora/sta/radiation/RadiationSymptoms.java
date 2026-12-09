@@ -247,13 +247,20 @@ public final class RadiationSymptoms {
     }
 
     public static double healFactor(PlayerRadiation data) {
-        Physiology body = data.body;
+        return healFactor(data.body);
+    }
+
+    public static double healFactor(Physiology body) {
         return (1.0D - 0.8D * body.cytopenia()) * (1.0D - 0.5D * body.gutDistress()) * (1.0D - 0.7D * body.fever())
                 * (1.0D - 0.9D * Math.min(1.0D, body.failure));
     }
 
     public static double damageFactor(PlayerRadiation data) {
-        return 1.0D + 0.5D * data.body.bleeding();
+        return damageFactor(data.body);
+    }
+
+    public static double damageFactor(Physiology body) {
+        return 1.0D + 0.5D * body.bleeding();
     }
 
     private static void say(ServerPlayer player, String key) {

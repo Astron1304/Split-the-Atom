@@ -5,8 +5,9 @@
   "emissive_ambient": false,
   "textures": {
     "end": "sta:block/turbine/step_ring",
-    "inner_end": "sta:block/turbine/inner",
     "inner": "sta:block/turbine/inner",
+    "rib": "sta:block/turbine/rib",
+    "gusset": "sta:block/turbine/gusset",
     "particle": "sta:block/turbine/shell"
   }
 }

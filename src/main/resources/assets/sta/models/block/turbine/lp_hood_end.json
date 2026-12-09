@@ -4,9 +4,11 @@
   "flip_v": true,
   "emissive_ambient": false,
   "textures": {
-    "end": "sta:block/turbine/lp_end",
-    "inner_end": "sta:block/turbine/inner",
+    "flat": "sta:block/turbine/lp_flat",
+    "inner": "sta:block/turbine/inner",
+    "flange": "sta:block/turbine/flange",
     "rib": "sta:block/turbine/rib",
+    "end": "sta:block/turbine/lp_end",
     "particle": "sta:block/turbine/shell"
   }
 }

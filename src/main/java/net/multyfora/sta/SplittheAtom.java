@@ -19,6 +19,7 @@ import net.multyfora.sta.flashlight.FlashlightRegistry;
 import net.multyfora.sta.burns.SteamBurns;
 import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.bomb.BombChunkLoading;
+import net.multyfora.sta.bomb.BombConfig;
 import net.multyfora.sta.bomb.BombFuse;
 import net.multyfora.sta.bomb.BombFuseItem;
 import net.multyfora.sta.bomb.NuclearBombBlock;
@@ -806,6 +807,7 @@ public class SplittheAtom {
         modContainer.registerConfig(ModConfig.Type.CLIENT, StaClientConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.COMMON, RadiationConfig.SPEC, "sta-radiation.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, WorldgenConfig.SPEC, "sta-worldgen.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, BombConfig.SPEC, "sta-bombs.toml");
         if (FMLEnvironment.dist.isClient()) {
             StaVisualsPrompt.register(modContainer);
             modEventBus.addListener(SplittheAtom::onRegisterRenderers);

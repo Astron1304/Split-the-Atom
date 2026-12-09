@@ -60,6 +60,10 @@ public class ReinforcedPipeModel extends BakedModelWrapperWithData {
         }
     }
 
+    public static PartialModel attachment(ComponentPartials type, Direction direction) {
+        return PIPE_ATTACHMENTS.get(type).get(direction);
+    }
+
     private static PartialModel partial(String path) {
         PartialModel model = PartialModel.of(ResourceLocation.fromNamespaceAndPath("sta", "block/" + path));
         return model;
