@@ -8,7 +8,7 @@
     "inner": "sta:block/turbine/inner",
     "flange": "sta:block/turbine/flange",
     "rib": "sta:block/turbine/rib",
-    "end": "sta:block/turbine/lp_end",
+    "chest_end": "sta:block/turbine/lp_chest_end",
     "particle": "sta:block/turbine/shell"
   }
 }

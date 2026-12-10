@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "cut_pegmatite_stairs",
+  "key": {
+    "X": {
+      "item": "sta:cut_pegmatite"
+    }
+  },
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "result": {
+    "count": 4,
+    "id": "sta:cut_pegmatite_stairs"
+  }
+}

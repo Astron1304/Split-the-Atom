@@ -51,8 +51,11 @@ import net.multyfora.sta.compat.simulated.SimulatedBombAssembly;
 import net.multyfora.sta.compat.simulated.SteelCableClient;
 import net.multyfora.sta.compat.simulated.SteelCableItem;
 import net.multyfora.sta.casing.SteelCasingClient;
+import net.multyfora.sta.palette.PegmatitePalette;
+import net.multyfora.sta.palette.PegmatitePaletteClient;
 import net.multyfora.sta.turbine.TurbineCasingBlock;
 import net.multyfora.sta.turbine.TurbineClient;
+import net.multyfora.sta.hologram.StaHints;
 import net.multyfora.sta.turbine.TurbineExhaustHoodBlock;
 import net.multyfora.sta.turbine.TurbineGeneratorBlockEntity;
 import net.multyfora.sta.turbine.TurbinePart;
@@ -337,6 +340,21 @@ public class SplittheAtom {
     public static final DeferredItem<BlockItem> ZIRCONIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(ZIRCONIUM_ORE);
 
     public static final DeferredItem<Item> RAW_ZIRCONIUM = ITEMS.registerSimpleItem("raw_zirconium");
+
+    public static final DeferredBlock<Block> RAW_URANIUM_BLOCK = BLOCKS.register("raw_uranium_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).mapColor(MapColor.COLOR_GRAY)));
+
+    public static final DeferredItem<BlockItem> RAW_URANIUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(RAW_URANIUM_BLOCK);
+
+    public static final DeferredBlock<Block> RAW_FLUORITE_BLOCK = BLOCKS.register("raw_fluorite_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).mapColor(MapColor.COLOR_PURPLE)));
+
+    public static final DeferredItem<BlockItem> RAW_FLUORITE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(RAW_FLUORITE_BLOCK);
+
+    public static final DeferredBlock<Block> RAW_ZIRCONIUM_BLOCK = BLOCKS.register("raw_zirconium_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).mapColor(MapColor.CLAY)));
+
+    public static final DeferredItem<BlockItem> RAW_ZIRCONIUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(RAW_ZIRCONIUM_BLOCK);
 
     public static final DeferredItem<DispersibleItem> CRUSHED_URANIUM_ORE = ITEMS.registerItem("crushed_uranium_ore",
             DispersibleItem::new);
@@ -727,8 +745,12 @@ public class SplittheAtom {
                         output.accept(RAW_URANIUM_ITEM.get());
                         output.accept(RAW_FLUORITE.get());
                         output.accept(RAW_ZIRCONIUM.get());
+                        output.accept(RAW_URANIUM_BLOCK_ITEM.get());
+                        output.accept(RAW_FLUORITE_BLOCK_ITEM.get());
+                        output.accept(RAW_ZIRCONIUM_BLOCK_ITEM.get());
                         output.accept(StaFluids.MINERAL_BRINE_BUCKET.get());
                         output.accept(PEGMATITE_ITEM.get());
+                        PegmatitePalette.addToTab(output);
                         output.accept(HEAVY_MINERAL_GRIT.get());
                         output.accept(URANINITE_TRACES.get());
                         output.accept(CRUSHED_URANIUM_ORE.get());
@@ -820,6 +842,7 @@ public class SplittheAtom {
             RadiationClient.registerClientHooks(modEventBus);
             FlashlightClient.registerClientHooks(modEventBus);
             modEventBus.addListener(TurbineClient::onClientSetup);
+            StaHints.register();
             modEventBus.addListener(CoolingTowerClient::registerBlockColors);
             modEventBus.addListener(CondenserClient::registerBlockColors);
             modEventBus.addListener(CondenserClient::registerItemColors);
@@ -832,6 +855,7 @@ public class SplittheAtom {
                 SteelCableClient.init();
             }
             modEventBus.addListener(SteelCasingClient::onClientSetup);
+            modEventBus.addListener(PegmatitePaletteClient::onClientSetup);
             modEventBus.addListener(UraniumSolutionClientExtensions::onClientSetup);
             modEventBus.addListener(MineralBrineClientExtensions::onClientSetup);
             modEventBus.addListener(NuclearBombClient::onRegisterClientExtensions);
@@ -841,6 +865,7 @@ public class SplittheAtom {
 
         Instruments.init();
         Sirens.init();
+        PegmatitePalette.init();
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);

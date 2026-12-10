@@ -13,6 +13,9 @@
     "sta:condenser",
     "sta:cooling_tower_spray",
     "sta:cooling_tower_basin",
-    "sta:corium"
+    "sta:corium",
+    "sta:raw_uranium_block",
+    "sta:raw_fluorite_block",
+    "sta:raw_zirconium_block"
   ]
 }

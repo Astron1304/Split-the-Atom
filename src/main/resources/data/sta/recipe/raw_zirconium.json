@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sta:raw_zirconium_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "sta:raw_zirconium"
+  }
+}

@@ -2,6 +2,7 @@ package net.multyfora.sta.radiation.client;
 
 import net.multyfora.sta.StaClientConfig;
 import net.multyfora.sta.StaSounds;
+import net.multyfora.sta.compat.curios.CuriosGeiger;
 import net.multyfora.sta.radiation.DeviceComponents;
 import net.multyfora.sta.radiation.GeigerCounterItem;
 
@@ -22,9 +23,11 @@ public final class GeigerClient {
     private static final double SPRING = 140.0D;
     private static final double DAMPING = 13.0D;
     private static final int SUBSTEPS = 4;
+    private static final float FAINT = 0.6F;
 
     private static final Loop[] LOOPS = new Loop[LAYER_CPS.length];
     private static boolean active;
+    private static boolean muffled;
     private static double cps;
     private static double measured;
     private static double measuredGray;
@@ -40,6 +43,10 @@ public final class GeigerClient {
 
     public static boolean active() {
         return active || power > 0.0F;
+    }
+
+    public static boolean hud() {
+        return power > 0.0F;
     }
 
     public static double measuredGray() {
@@ -58,7 +65,9 @@ public final class GeigerClient {
         Player player = mc.player;
         previousNeedle = needle;
         previousPower = power;
-        boolean holding = player != null && !mc.isPaused() && !GeigerCounterItem.scanningHand(player).isEmpty();
+        boolean inHand = player != null && !GeigerCounterItem.scanningHand(player).isEmpty();
+        boolean worn = player != null && !inHand && !CuriosGeiger.worn(player).isEmpty();
+        boolean holding = !mc.isPaused() && (inHand || worn);
         if (!holding) {
             if (active) {
                 stopLoops();
@@ -76,7 +85,11 @@ public final class GeigerClient {
             active = true;
             measured = 0.4D;
         }
-        power = Math.min(1.0F, power + 0.1F);
+        if (muffled != worn) {
+            stopLoops();
+            muffled = worn;
+        }
+        power = worn ? Math.max(0.0F, power - 0.1F) : Math.min(1.0F, power + 0.1F);
         RandomSource random = player.getRandom();
         double gray = ClientRadiation.status().ambient();
         cps = GeigerCounterItem.countRate(gray);
@@ -109,13 +122,13 @@ public final class GeigerClient {
     }
 
     private static void sound(Minecraft mc, RandomSource random, int counts) {
-        float volume = StaClientConfig.geigerVolume();
+        float volume = StaClientConfig.geigerVolume() * (muffled ? FAINT : 1.0F);
         double log = Math.log10(Math.max(cps, 0.01D));
         double singles = 1.0D - Mth.clamp((log - 1.3D) / 0.3D, 0.0D, 1.0D);
         if (singles > 0.0D && counts > 0 && volume > 0.0F) {
             int played = Math.min(counts, 2);
             for (int i = 0; i < played; i++) {
-                play(mc, StaSounds.GEIGER_CLICK.get(), (float) (0.55D * singles) * volume,
+                play(mc, (muffled ? StaSounds.GEIGER_CLICK_MUFFLED : StaSounds.GEIGER_CLICK).get(), (float) (0.55D * singles) * volume,
                         0.92F + random.nextFloat() * 0.16F);
             }
         }
@@ -148,6 +161,14 @@ public final class GeigerClient {
     }
 
     private static SoundEvent layerSound(int index) {
+        if (muffled) {
+            return switch (index) {
+                case 0 -> StaSounds.GEIGER_CRACKLE_LOW_MUFFLED.get();
+                case 1 -> StaSounds.GEIGER_CRACKLE_MID_MUFFLED.get();
+                case 2 -> StaSounds.GEIGER_CRACKLE_HIGH_MUFFLED.get();
+                default -> StaSounds.GEIGER_CRACKLE_ROAR_MUFFLED.get();
+            };
+        }
         return switch (index) {
             case 0 -> StaSounds.GEIGER_CRACKLE_LOW.get();
             case 1 -> StaSounds.GEIGER_CRACKLE_MID.get();
@@ -165,7 +186,8 @@ public final class GeigerClient {
             return;
         }
         alarmCooldown = measuredGray >= 1.0D ? 6 : measuredGray >= 0.1D ? 12 : 30;
-        play(mc, StaSounds.GEIGER_ALARM.get(), 0.45F * StaClientConfig.geigerVolume(),
+        play(mc, (muffled ? StaSounds.GEIGER_ALARM_MUFFLED : StaSounds.GEIGER_ALARM).get(),
+                0.45F * StaClientConfig.geigerVolume() * (muffled ? FAINT : 1.0F),
                 measuredGray >= 0.1D ? 1.12F : 1.0F);
     }
 
@@ -179,16 +201,24 @@ public final class GeigerClient {
                 continue;
             }
             ItemStack device = GeigerCounterItem.scanningHand(other);
+            boolean pocket = device.isEmpty();
+            if (pocket) {
+                device = CuriosGeiger.worn(other);
+            }
             if (device.isEmpty()) {
                 continue;
             }
             double position = DeviceComponents.geigerLevel(device);
+            if (position <= 0.0D) {
+                continue;
+            }
             double gray = GeigerCounterItem.BACKGROUND
                     * Math.pow(GeigerCounterItem.FULL_SCALE / GeigerCounterItem.BACKGROUND, position);
             int counts = Math.min(2, poisson(random, GeigerCounterItem.countRate(gray) / 20.0D));
             for (int i = 0; i < counts; i++) {
                 mc.level.playLocalSound(other.getX(), other.getEyeY() - 0.4D, other.getZ(),
-                        StaSounds.GEIGER_CLICK.get(), SoundSource.PLAYERS, 0.35F * StaClientConfig.geigerVolume(),
+                        (pocket ? StaSounds.GEIGER_CLICK_MUFFLED : StaSounds.GEIGER_CLICK).get(), SoundSource.PLAYERS,
+                        0.35F * StaClientConfig.geigerVolume() * (pocket ? FAINT : 1.0F),
                         0.92F + random.nextFloat() * 0.16F, false);
             }
         }

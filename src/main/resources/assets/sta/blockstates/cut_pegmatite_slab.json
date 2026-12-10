@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "sta:block/cut_pegmatite_slab"
+    },
+    "type=double": {
+      "model": "sta:block/cut_pegmatite"
+    },
+    "type=top": {
+      "model": "sta:block/cut_pegmatite_slab_top"
+    }
+  }
+}

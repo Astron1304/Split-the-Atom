@@ -1,6 +1,7 @@
 package net.multyfora.sta.radiation;
 
 import net.multyfora.sta.StaSounds;
+import net.multyfora.sta.compat.curios.CuriosGeiger;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -48,7 +49,12 @@ public class GeigerCounterItem extends Item {
     }
 
     public static boolean holding(Player player) {
-        return !scanningHand(player).isEmpty();
+        return !device(player).isEmpty();
+    }
+
+    public static ItemStack device(Player player) {
+        ItemStack hand = scanningHand(player);
+        return hand.isEmpty() ? CuriosGeiger.worn(player) : hand;
     }
 
     public static ItemStack scanningHand(Player player) {
@@ -62,13 +68,16 @@ public class GeigerCounterItem extends Item {
     }
 
     public static void update(ServerPlayer player, PlayerRadiation data) {
-        ItemStack device = scanningHand(player);
+        ItemStack device = device(player);
         if (!device.isEmpty()) {
             DeviceComponents.setGeigerLevel(device, Math.round(needle(data.ambientRate) * 16.0F) / 16.0F);
         }
     }
 
     public static double countRate(double grayPerHour) {
+        if (grayPerHour <= 0.0D) {
+            return 0.0D;
+        }
         double real = 0.4D + Math.max(0.0D, grayPerHour) * CPS_PER_GRAY_HOUR;
         return real / (1.0D + real * DEAD_TIME);
     }

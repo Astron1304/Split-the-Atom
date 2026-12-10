@@ -359,5 +359,56 @@
     "sounds": [
       "sta:medical/beep"
     ]
+  },
+  "item.geiger.click_muffled": {
+    "subtitle": "subtitles.sta.item.geiger.click",
+    "sounds": [
+      {
+        "name": "sta:geiger/click1_muffled",
+        "volume": 1.0
+      },
+      {
+        "name": "sta:geiger/click2_muffled",
+        "volume": 1.0
+      },
+      {
+        "name": "sta:geiger/click3_muffled",
+        "volume": 1.0
+      },
+      {
+        "name": "sta:geiger/click4_muffled",
+        "volume": 1.0
+      }
+    ]
+  },
+  "item.geiger.crackle_low_muffled": {
+    "sounds": [
+      "sta:geiger/crackle_low_muffled"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.click"
+  },
+  "item.geiger.crackle_mid_muffled": {
+    "sounds": [
+      "sta:geiger/crackle_mid_muffled"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.click"
+  },
+  "item.geiger.crackle_high_muffled": {
+    "sounds": [
+      "sta:geiger/crackle_high_muffled"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.crackle"
+  },
+  "item.geiger.crackle_roar_muffled": {
+    "sounds": [
+      "sta:geiger/crackle_roar_muffled"
+    ],
+    "subtitle": "subtitles.sta.item.geiger.crackle"
+  },
+  "item.geiger.alarm_muffled": {
+    "subtitle": "subtitles.sta.item.geiger.alarm",
+    "sounds": [
+      "sta:geiger/alarm_muffled"
+    ]
   }
 }

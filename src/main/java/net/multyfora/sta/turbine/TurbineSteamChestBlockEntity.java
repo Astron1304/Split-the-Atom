@@ -22,6 +22,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TurbineSteamChestBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, TurbineComponent {
@@ -178,9 +179,15 @@ public class TurbineSteamChestBlockEntity extends SmartBlockEntity implements IH
             }
         }
         for (TurbineLayout.CasingCell cell : layout.casingCells()) {
-            if (level.isLoaded(cell.pos()) && !(level.getBlockState(cell.pos()).getBlock() instanceof TurbineCasingBlock)) {
+            if (!level.isLoaded(cell.pos()) || level.getBlockState(cell.pos()).getBlock() instanceof TurbineCasingBlock) {
+                continue;
+            }
+            BlockState there = level.getBlockState(cell.pos());
+            if (!cell.corner() || !(there.isAir() || there.canBeReplaced() && there.getFluidState().isEmpty())) {
                 return false;
             }
+            level.setBlock(cell.pos(), SplittheAtom.TURBINE_CASING.get().defaultBlockState()
+                    .setValue(TurbineCasingBlock.FACING, cell.towardAxis()), Block.UPDATE_ALL);
         }
         return portStands(layout.inletPort(), TurbinePortBlock.Role.INLET)
                 && portStands(layout.exhaustPort(), TurbinePortBlock.Role.EXHAUST);

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "sta:block/palettes/stone_types/small_brick/pegmatite_cut_small_brick"
+  }
+}

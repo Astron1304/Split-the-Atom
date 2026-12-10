@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "small_pegmatite_brick_slab",
+  "key": {
+    "X": {
+      "item": "sta:small_pegmatite_bricks"
+    }
+  },
+  "pattern": [
+    "XXX"
+  ],
+  "result": {
+    "count": 6,
+    "id": "sta:small_pegmatite_brick_slab"
+  }
+}

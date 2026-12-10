@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "sta:block/palettes/stone_types/cap/pegmatite_cut_cap",
+    "side": "sta:block/palettes/stone_types/pillar/pegmatite_cut_pillar"
+  }
+}

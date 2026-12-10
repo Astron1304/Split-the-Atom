@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "small_pegmatite_brick_stairs",
+  "key": {
+    "X": {
+      "item": "sta:small_pegmatite_bricks"
+    }
+  },
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "result": {
+    "count": 4,
+    "id": "sta:small_pegmatite_brick_stairs"
+  }
+}

@@ -52,6 +52,24 @@
     "sta:siren_pole",
     "sta:pegmatite",
     "sta:lid_monitor",
-    "sta:fuel_grapple"
+    "sta:fuel_grapple",
+    "sta:cut_pegmatite",
+    "sta:cut_pegmatite_brick_slab",
+    "sta:cut_pegmatite_brick_stairs",
+    "sta:cut_pegmatite_brick_wall",
+    "sta:cut_pegmatite_bricks",
+    "sta:cut_pegmatite_slab",
+    "sta:cut_pegmatite_stairs",
+    "sta:cut_pegmatite_wall",
+    "sta:layered_pegmatite",
+    "sta:pegmatite_pillar",
+    "sta:polished_cut_pegmatite",
+    "sta:polished_cut_pegmatite_slab",
+    "sta:polished_cut_pegmatite_stairs",
+    "sta:polished_cut_pegmatite_wall",
+    "sta:small_pegmatite_brick_slab",
+    "sta:small_pegmatite_brick_stairs",
+    "sta:small_pegmatite_brick_wall",
+    "sta:small_pegmatite_bricks"
   ]
 }

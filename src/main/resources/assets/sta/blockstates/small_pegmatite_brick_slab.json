@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "sta:block/small_pegmatite_brick_slab"
+    },
+    "type=double": {
+      "model": "sta:block/small_pegmatite_bricks"
+    },
+    "type=top": {
+      "model": "sta:block/small_pegmatite_brick_slab_top"
+    }
+  }
+}

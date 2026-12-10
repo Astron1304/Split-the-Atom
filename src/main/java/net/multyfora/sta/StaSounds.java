@@ -38,6 +38,12 @@ public final class StaSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_HIGH = register("item.geiger.crackle_high");
     public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_ROAR = register("item.geiger.crackle_roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_SWITCH = register("item.geiger.switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CLICK_MUFFLED = register("item.geiger.click_muffled");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_ALARM_MUFFLED = register("item.geiger.alarm_muffled");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_LOW_MUFFLED = register("item.geiger.crackle_low_muffled");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_MID_MUFFLED = register("item.geiger.crackle_mid_muffled");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_HIGH_MUFFLED = register("item.geiger.crackle_high_muffled");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CRACKLE_ROAR_MUFFLED = register("item.geiger.crackle_roar_muffled");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOSIMETER_ALARM = register("item.dosimeter.alarm");
     public static final DeferredHolder<SoundEvent, SoundEvent> KIT_READOUT = register("item.medical.readout");
     public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_PILLS = register("item.medical.pills");

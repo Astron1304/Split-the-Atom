@@ -82,6 +82,8 @@ public final class RadiationSources {
         registerItem(SplittheAtom.DEEPSLATE_URANIUM_ORE_ITEM.get(), deepOre);
         registerItem(SplittheAtom.URANIUM_BEARING_PEGMATITE_ITEM.get(), ore);
         registerItem(SplittheAtom.RAW_URANIUM_ITEM.get(), SourceSpec.of(2.0E-6D, RadiationType.GAMMA, 10.0D));
+        SourceSpec rawBlock = SourceSpec.of(1.8E-5D, RadiationType.GAMMA, 12.0D);
+        registerItem(SplittheAtom.RAW_URANIUM_BLOCK_ITEM.get(), rawBlock);
         registerItem(SplittheAtom.CRUSHED_URANIUM_ORE.get(),
                 SourceSpec.of(2.0E-6D, RadiationType.GAMMA, 10.0D).dispersible(years));
         registerItem(SplittheAtom.YELLOWCAKE.get(), SourceSpec.of(1.0E-6D, RadiationType.GAMMA, 8.0D).dispersible(years));
@@ -103,6 +105,7 @@ public final class RadiationSources {
         registerBlock(SplittheAtom.URANIUM_ORE.get(), ore);
         registerBlock(SplittheAtom.DEEPSLATE_URANIUM_ORE.get(), deepOre);
         registerBlock(SplittheAtom.URANIUM_BEARING_PEGMATITE.get(), ore);
+        registerBlock(SplittheAtom.RAW_URANIUM_BLOCK.get(), rawBlock);
         registerBlock(SplittheAtom.FUEL_ROD.get(), SourceSpec.of(2.0E-5D, RadiationType.GAMMA, 12.0D));
     }
 

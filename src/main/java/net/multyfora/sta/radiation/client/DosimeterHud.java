@@ -76,7 +76,7 @@ public final class DosimeterHud {
         int y = height - HEIGHT - 1;
         if (x < 2) {
             x = width / 2 - 91;
-            y = height - 52 - HEIGHT - (GeigerClient.active() ? RadiationHud.HEIGHT + 2 : 0);
+            y = height - 52 - HEIGHT - (GeigerClient.hud() ? RadiationHud.HEIGHT + 2 : 0);
         }
         y += Math.round((1.0F - RadiationHud.slide(shown)) * (HEIGHT + 4));
 

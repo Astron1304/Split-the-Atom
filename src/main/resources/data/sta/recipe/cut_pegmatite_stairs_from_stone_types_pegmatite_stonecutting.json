@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "sta:stone_types/pegmatite"
+  },
+  "result": {
+    "count": 1,
+    "id": "sta:cut_pegmatite_stairs"
+  }
+}

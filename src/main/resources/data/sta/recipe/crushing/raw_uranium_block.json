@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "sta:raw_uranium_block"
+    }
+  ],
+  "processing_time": 150,
+  "results": [
+    {
+      "count": 9,
+      "id": "sta:crushed_uranium_ore"
+    }
+  ]
+}

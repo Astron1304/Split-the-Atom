@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "sta:block/palettes/stone_types/polished/pegmatite_cut_polished"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "sta:cut_pegmatite_slab"
+    },
+    {
+      "item": "sta:cut_pegmatite_slab"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:cut_pegmatite"
+  }
+}

@@ -15,11 +15,15 @@ public final class TurbineShapes {
 
     private static final double STEP = 1.0D / 8.0D;
     public static final double HP_FLAT = 2.625D;
-    public static final double HP_DIAGONAL = 3.9375D;
+    public static final double HP_OUTLINE = 3.9375D;
     public static final double LP_FLAT = 3.625D;
-    public static final double LP_DIAGONAL = 5.4375D;
+    public static final double LP_OUTLINE = 5.4375D;
+    public static final double HP_DIAGONAL = 3.75D;
+    public static final double HP_END_DIAGONAL = 3.84375D;
+    public static final double LP_DIAGONAL = 5.25D;
+    public static final double LP_END_DIAGONAL = 5.4375D;
 
-    private record CellKey(boolean wide, Direction.Axis flow, int across, int up) {
+    private record CellKey(boolean wide, boolean end, Direction.Axis flow, int across, int up) {
     }
 
     private record PartKey(TurbinePart part, Direction.Axis flow) {
@@ -83,7 +87,8 @@ public final class TurbineShapes {
                 }
                 int across = axis == Direction.Axis.X ? pos.getZ() - cursor.getZ() : pos.getX() - cursor.getX();
                 boolean wide = radiusAt(level, cursor, flow) > TurbinePart.HP_ROTOR.bladeRadius();
-                return CELLS.computeIfAbsent(new CellKey(wide, axis, across, pos.getY() - cursor.getY()),
+                boolean end = !((TurbinePartBlock) at.getBlock()).part().blading();
+                return CELLS.computeIfAbsent(new CellKey(wide, end, axis, across, pos.getY() - cursor.getY()),
                         TurbineShapes::buildCell);
             }
         }
@@ -91,24 +96,16 @@ public final class TurbineShapes {
     }
 
     private static VoxelShape buildCell(CellKey key) {
-        int radius = key.wide() ? TurbinePart.LP_ROTOR.bladeRadius() : TurbinePart.HP_ROTOR.bladeRadius();
-        double flat = key.wide() ? LP_FLAT : HP_FLAT;
-        double diagonal = key.wide() ? LP_DIAGONAL : HP_DIAGONAL;
+        double diagonal = key.wide() ? key.end() ? LP_END_DIAGONAL : LP_DIAGONAL
+                : key.end() ? HP_END_DIAGONAL : HP_DIAGONAL;
         int a = key.across();
         int u = key.up();
-        double acrossLo = a - 0.5D - (occupied(radius, a - 1, u) ? 0.0D : 1.0D);
-        double acrossHi = a + 0.5D + (occupied(radius, a + 1, u) ? 0.0D : 1.0D);
-        double upLo = u - 0.5D - (occupied(radius, a, u - 1) ? 0.0D : 1.0D);
-        double upHi = u + 0.5D + (occupied(radius, a, u + 1) ? 0.0D : 1.0D);
+        double upLo = u - 0.5D;
+        double upHi = u + 0.5D;
 
         VoxelShape shape = Shapes.empty();
-        for (double s = acrossLo; s < acrossHi - 1.0E-6D; s += STEP) {
-            double cs = Math.abs(s + STEP / 2.0D);
-            if (cs > flat) {
-                continue;
-            }
-            double reach = Math.min(flat, diagonal - cs);
-            double limit = snap(reach);
+        for (double s = a - 0.5D; s < a + 0.5D - 1.0E-6D; s += STEP) {
+            double limit = snap(diagonal - Math.abs(s + STEP / 2.0D));
             double from = Math.max(upLo, -limit);
             double to = Math.min(upHi, limit);
             if (to - from < 1.0E-6D) {
@@ -116,8 +113,8 @@ public final class TurbineShapes {
             }
             double h0 = s - a + 0.5D;
             double h1 = h0 + STEP;
-            double v0 = from - u + 0.5D;
-            double v1 = to - u + 0.5D;
+            double v0 = from - upLo;
+            double v1 = to - upLo;
             VoxelShape column = key.flow() == Direction.Axis.X
                     ? Shapes.box(0.0D, v0, h0, 1.0D, v1, h1)
                     : Shapes.box(h0, v0, 0.0D, h1, v1, 1.0D);
@@ -128,9 +125,5 @@ public final class TurbineShapes {
 
     private static double snap(double value) {
         return Math.floor(value / STEP + 0.5D) * STEP;
-    }
-
-    private static boolean occupied(int radius, int across, int up) {
-        return across == 0 && up == 0 || TurbinePart.inCasing(radius, across, up);
     }
 }

@@ -6,5 +6,5 @@ newmtl flange
 map_Kd #flange
 newmtl rib
 map_Kd #rib
-newmtl end
-map_Kd #end
+newmtl chest_end
+map_Kd #chest_end

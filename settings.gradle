@@ -7,3 +7,7 @@ pluginManagement {
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+if (file('../ruminate-1.21.1/settings.gradle').isFile()) {
+    includeBuild('../ruminate-1.21.1')
+}

@@ -55,12 +55,27 @@ config="${mod_id}.sable.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="ruminate"
+    type="required"
+    reason="Goggle hook-up holograms on turbines and condensers."
+    versionRange="[${ruminate_version},)"
+    ordering="NONE"
+    side="CLIENT"
+[[dependencies.${mod_id}]]
     modId="distanthorizons"
     type="optional"
     reason="Detonations are hidden by, and light, Distant Horizons LOD terrain."
     versionRange="[2.3,)"
     ordering="AFTER"
     side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="optional"
+    reason="The Geiger counter can be worn in its own slot."
+    versionRange="[9.0.0,)"
+    ordering="NONE"
+    side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="sable"

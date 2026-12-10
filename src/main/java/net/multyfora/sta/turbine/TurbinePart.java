@@ -42,6 +42,10 @@ public enum TurbinePart {
         if (across == 0 && up == 0) {
             return false;
         }
-        return across * across + up * up <= radius * radius + radius;
+        return Math.abs(across) <= radius && Math.abs(up) <= radius;
+    }
+
+    public static boolean corner(int radius, int across, int up) {
+        return inCasing(radius, across, up) && across * across + up * up > radius * radius + radius;
     }
 }

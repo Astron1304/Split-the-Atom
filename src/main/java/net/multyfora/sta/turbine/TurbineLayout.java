@@ -9,7 +9,7 @@ import net.minecraft.nbt.ByteArrayTag;
 
 public record TurbineLayout(BlockPos chest, Direction flow, List<TurbinePart> parts) {
 
-    public record CasingCell(BlockPos pos, Direction towardAxis) {
+    public record CasingCell(BlockPos pos, Direction towardAxis, boolean corner) {
     }
 
     public TurbineLayout {
@@ -77,7 +77,8 @@ public record TurbineLayout(BlockPos chest, Direction flow, List<TurbinePart> pa
                     }
                     Direction toward = up != 0 ? (up > 0 ? Direction.DOWN : Direction.UP)
                             : (side > 0 ? across.getOpposite() : across);
-                    cells.add(new CasingCell(centre.relative(across, side).above(up), toward));
+                    cells.add(new CasingCell(centre.relative(across, side).above(up), toward,
+                            TurbinePart.corner(radius, side, up)));
                 }
             }
         }

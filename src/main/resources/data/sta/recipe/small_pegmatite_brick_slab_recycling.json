@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "sta:small_pegmatite_brick_slab"
+    },
+    {
+      "item": "sta:small_pegmatite_brick_slab"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "sta:small_pegmatite_bricks"
+  }
+}

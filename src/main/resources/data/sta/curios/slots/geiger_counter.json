@@ -1,0 +1,5 @@
+{
+  "order": 175,
+  "icon": "sta:slot/empty_geiger_counter_slot",
+  "validators": ["curios:tag"]
+}
