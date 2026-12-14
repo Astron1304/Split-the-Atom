@@ -1,0 +1,110 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/flat",
+        "x": -90
+      },
+      "when": {
+        "down": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/open",
+        "x": -90
+      },
+      "when": {
+        "down": "pipe|port|nozzle"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/flat",
+        "x": 90
+      },
+      "when": {
+        "up": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/open",
+        "x": 90
+      },
+      "when": {
+        "up": "pipe|port|nozzle"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/flat",
+        "y": 180
+      },
+      "when": {
+        "north": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/open",
+        "y": 180
+      },
+      "when": {
+        "north": "pipe|port|nozzle"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/flat"
+      },
+      "when": {
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/open"
+      },
+      "when": {
+        "south": "pipe|port|nozzle"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/flat",
+        "y": 90
+      },
+      "when": {
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/open",
+        "y": 90
+      },
+      "when": {
+        "west": "pipe|port|nozzle"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/flat",
+        "y": 270
+      },
+      "when": {
+        "east": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "sta:block/copper_encased_heat_pipe/open",
+        "y": 270
+      },
+      "when": {
+        "east": "pipe|port|nozzle"
+      }
+    }
+  ]
+}

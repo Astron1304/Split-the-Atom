@@ -2,10 +2,13 @@ package net.multyfora.sta.tower;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import javax.annotation.Nullable;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -51,6 +54,11 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
     private static final String KEY_CHOKED = "Choked";
     private static final String KEY_MEASURED = "DraftMeasured";
 
+    private static final int HEADER_REFRESH = 20;
+
+    @Nullable
+    private List<CoolingTowerBlockEntity> header;
+    private long headerAt;
     private int water;
     private double kelvin = HeatTuning.AMBIENT_TEMPERATURE;
     private double inletKelvin = HeatTuning.AMBIENT_TEMPERATURE;
@@ -153,10 +161,14 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     public List<CoolingTowerBlockEntity> header() {
-        List<CoolingTowerBlockEntity> found = new ArrayList<>();
         if (level == null) {
-            return found;
+            return List.of(this);
         }
+        long now = level.getGameTime();
+        if (header != null && now - headerAt < HEADER_REFRESH && now >= headerAt) {
+            return header;
+        }
+        List<CoolingTowerBlockEntity> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         Deque<CoolingTowerBlockEntity> frontier = new ArrayDeque<>();
         frontier.add(this);
@@ -172,7 +184,17 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
                 }
             }
         }
-        return found;
+        List<CoolingTowerBlockEntity> shared = Collections.unmodifiableList(found);
+        if (frontier.isEmpty() && isSpray()) {
+            for (CoolingTowerBlockEntity member : shared) {
+                member.header = shared;
+                member.headerAt = now;
+            }
+        } else {
+            header = shared;
+            headerAt = now;
+        }
+        return shared;
     }
 
     private int sprayWater(FluidStack resource, IFluidHandler.FluidAction action) {
@@ -183,6 +205,9 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
         for (CoolingTowerBlockEntity nozzle : header()) {
             if (left <= 0) {
                 break;
+            }
+            if (nozzle.isRemoved()) {
+                continue;
             }
             left -= nozzle.rain(left, inletKelvin, action);
         }

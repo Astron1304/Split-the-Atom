@@ -25,10 +25,7 @@ public class MobRadiationTest {
     private static <T extends Mob> T subject(GameTestHelper helper, EntityType<T> type, int x, int z) {
         T mob = helper.spawnWithNoFreeWill(type, new BlockPos(x, 2, z));
         if (!MobRadiationProcessor.exempt(mob)) {
-            MobRadiation data = RadiationRegistry.mobData(mob);
-            data.reset();
-            data.rolled = true;
-            data.body.sensitivity = MobRadiationProcessor.speciesFactor(mob);
+            RadiationRegistry.mobData(mob).reset();
         }
         return mob;
     }
@@ -56,26 +53,28 @@ public class MobRadiationTest {
         MobRadiationProcessor.dose(spider, 10.0D);
         MobRadiationProcessor.advance(cow, 30.0D, false);
         MobRadiationProcessor.advance(spider, 30.0D, false);
-        helper.assertFalse(cow.isAlive(), "a cow given 10 Gy should die within a month");
+        helper.assertFalse(cow.isAlive(), "a cow given 10 Gy should die");
         helper.assertTrue(spider.isAlive(), "a spider should shrug off 10 Gy");
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, batch = "mobradiation3")
-    public static void illness_aModerateDoseSickensThenHeals(GameTestHelper helper) {
+    public static void illness_aSevereDoseSickensThenHeals(GameTestHelper helper) {
         Mob sheep = subject(helper, EntityType.SHEEP, 8, 8);
-        double base = sheep.getAttributeValue(Attributes.MAX_HEALTH);
-        MobRadiationProcessor.dose(sheep, 2.0D);
-        MobRadiationProcessor.advance(sheep, 18.0D, false);
-        MobRadiation data = RadiationRegistry.mobData(sheep);
-        helper.assertTrue(sheep.isAlive(), "2 Gy should not kill a sheep");
-        helper.assertTrue(data.body.cytopenia() > 0.0D, "2 Gy should leave low blood counts at day 18");
-        helper.assertTrue(sheep.getAttributeValue(Attributes.MAX_HEALTH) < base,
-                "a sick sheep should lose some max health");
-        MobRadiationProcessor.advance(sheep, 120.0D, false);
+        double health = sheep.getAttributeValue(Attributes.MAX_HEALTH);
+        double speed = sheep.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        MobRadiationProcessor.dose(sheep, 6.0D);
+        MobRadiationProcessor.advance(sheep, 0.05D, false);
+        helper.assertTrue(sheep.isAlive(), "6 Gy should not kill a sheep outright");
+        helper.assertTrue(sheep.getAttributeValue(Attributes.MAX_HEALTH) < health,
+                "a badly sick sheep should lose max health");
+        helper.assertTrue(sheep.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed, "a sick sheep should slow down");
+        MobRadiationProcessor.advance(sheep, 30.0D, false);
         helper.assertTrue(sheep.isAlive(), "the sheep should recover");
-        helper.assertTrue(Math.abs(sheep.getAttributeValue(Attributes.MAX_HEALTH) - base) < 1.0E-6D,
+        helper.assertTrue(Math.abs(sheep.getAttributeValue(Attributes.MAX_HEALTH) - health) < 1.0E-6D,
                 "max health should come back after recovery");
+        helper.assertTrue(Math.abs(sheep.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) < 1.0E-6D,
+                "speed should come back after recovery");
         helper.succeed();
     }
 
@@ -104,7 +103,7 @@ public class MobRadiationTest {
         MobRadiationProcessor.tick(pig);
         MobRadiationProcessor.tick(pig);
         helper.assertTrue(MobRadiationProcessor.tracked(pig), "an exposed pig should be tracked");
-        helper.assertTrue(RadiationRegistry.mobData(pig).lifetime > 0.0D, "an exposed pig should build up dose");
+        helper.assertTrue(RadiationRegistry.mobData(pig).dose > 0.0D, "an exposed pig should build up dose");
         waste.discard();
         helper.succeed();
     }

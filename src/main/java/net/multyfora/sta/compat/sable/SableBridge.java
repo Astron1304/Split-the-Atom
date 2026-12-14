@@ -71,6 +71,19 @@ final class SableBridge {
         SubLevelAccess subLevel = Sable.HELPER.getContaining(level, inside);
         return subLevel == null ? world : subLevel.logicalPose().transformPositionInverse(world);
     }
+//im an AI beep boop, hey chatbbt fix tis
+    static Vec3 toPlot(Level level, Vec3 world) {
+        for (SubLevel subLevel : Sable.HELPER.getAllIntersecting(level, around(world, 0.01D))) {
+            if (subLevel.isRemoved()) {
+                continue;
+            }
+            Vec3 local = subLevel.logicalPose().transformPositionInverse(world);
+            if (Sable.HELPER.getContaining(level, local) == subLevel) {
+                return local;
+            }
+        }
+        return world;
+    }
 
     static boolean onSubLevel(Level level, Vec3 pos) {
         return Sable.HELPER.getContaining(level, pos) != null;

@@ -13,6 +13,7 @@ import java.util.OptionalInt;
 import javax.annotation.Nullable;
 
 import net.multyfora.sta.SplittheAtom;
+import net.multyfora.sta.compat.sable.SableCompat;
 import net.multyfora.sta.vat.SteelVatBlockEntity;
 import net.multyfora.sta.vat.SteelVatStructure;
 
@@ -66,6 +67,7 @@ public final class CherenkovEffects {
         if (ACTIVE.size() >= MAX_ACTIVE) {
             return OptionalInt.empty();
         }
+        pos = SableCompat.toPlot(level, pos);
         SteelVatBlockEntity vat = findVessel(level, pos);
         if (Float.isNaN(scale)) {
             scale = vat == null ? DEFAULT_SCALE : (2 * vat.getRadius() + 1) / 3.4F;

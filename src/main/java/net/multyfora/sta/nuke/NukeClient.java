@@ -92,7 +92,6 @@ public final class NukeClient {
         NeoForge.EVENT_BUS.addListener(NukeCamera::onComputeFov);
         NeoForge.EVENT_BUS.addListener(NukeClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(NukeClient::onClientTick);
-        NukeNoise.prepare();
         NukeLodDepth.init();
     }
 

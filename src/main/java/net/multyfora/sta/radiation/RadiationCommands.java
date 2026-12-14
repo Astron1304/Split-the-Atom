@@ -199,17 +199,10 @@ public final class RadiationCommands {
             return 1;
         }
         MobRadiation data = RadiationRegistry.mobData(mob);
-        Physiology body = data.body;
-        String exposure = String.format(Locale.ROOT, "%s: lifetime %s, rate %s, internal %s, sensitivity x%.2f, %s",
-                name, RadiationFormat.dose(data.lifetime), RadiationFormat.rate(data.doseRate),
-                RadiationFormat.amount(data.internal), body.sensitivity,
-                MobRadiationProcessor.sterile(mob) ? "sterile" : "fertile");
-        String organs = String.format(Locale.ROOT,
-                "marrow %.0f%%, neutrophils %.0f%%, platelets %.0f%%, gut %.0f%%, skin %.0f%%, failure %.0f%%",
-                body.stem * 100.0D, body.neutrophils * 100.0D, body.platelets * 100.0D, body.mucosa * 100.0D,
-                body.epidermis * 100.0D, body.failure * 100.0D);
-        context.getSource().sendSuccess(() -> Component.literal(exposure), false);
-        context.getSource().sendSuccess(() -> Component.literal(organs), false);
+        String status = String.format(Locale.ROOT, "%s: dose %s, internal %s, species x%.2f, %s", name,
+                RadiationFormat.dose(data.dose), RadiationFormat.amount(data.internal),
+                MobRadiationProcessor.speciesFactor(mob), MobRadiationProcessor.sterile(mob) ? "sterile" : "fertile");
+        context.getSource().sendSuccess(() -> Component.literal(status), false);
         return 1;
     }
 

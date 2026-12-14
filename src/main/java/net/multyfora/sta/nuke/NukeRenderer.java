@@ -86,6 +86,8 @@ public final class NukeRenderer {
     private static ShaderInstance dustShader;
     @Nullable
     private static ShaderInstance toonDustShader;
+    @Nullable
+    private static ShaderInstance noiseShader;
     private static int lightGrid;
     private static int lightFramebuffer;
     private static int gridX;
@@ -103,6 +105,10 @@ public final class NukeRenderer {
     private static TextureTarget sceneDepth;
     @Nullable
     private static TextureTarget volumeTarget;
+    @Nullable
+    private static TextureTarget volumeFar;
+    @Nullable
+    private static TextureTarget volumeNear;
     @Nullable
     private static TextureTarget dustFront;
     @Nullable
@@ -125,18 +131,18 @@ public final class NukeRenderer {
     private record Tier(boolean toon, float resolution, int gridX, int gridY, int gridZ, float stepScale,
             int maxSteps, int localSteps, boolean detail, int bloomLevels, int raySamples, int dustSteps,
             int shadowTaps, int bakeSlices, float dustResolution, float dustSpacing, float minStep,
-            boolean shadowDetail, float sparseStep) {
+            boolean shadowDetail, float sparseStep, float nearResolution) {
 
         static Tier of(StaClientConfig.Quality quality) {
             return switch (quality) {
                 case LOW -> new Tier(true, 1.0F, 0, 0, 0, 0.0F, 0, 0, false, 2, 0, 64, 0, 1, 0.5F, 0.0F, 0.0F, false,
-                        1.0F);
-                case MEDIUM -> new Tier(false, 0.5F, 96, 128, 96, 2.8F, 400, 0, false, 3, 20, 96, 4, 6, 0.4F, 1.2F, 0.6F,
-                        false, 2.0F);
+                        1.0F, 1.0F);
+                case MEDIUM -> new Tier(false, 0.32F, 80, 112, 80, 3.2F, 300, 0, false, 3, 12, 56, 4, 12, 0.28F, 1.8F, 0.75F,
+                        false, 2.4F, 0.24F);
                 case HIGH -> new Tier(false, 0.6F, 128, 160, 128, 2.2F, 650, 2, true, 4, 32, 144, 8, 4, 0.45F, 0.9F, 0.3F,
-                        false, 2.2F);
+                        false, 2.2F, 0.6F);
                 case CINEMATIC -> new Tier(false, 1.0F, 232, 232, 232, 1.5F, 950, 6, true, 4, 48, 192, 8, 1, 1.0F,
-                        0.0F, 0.09F, true, 1.0F);
+                        0.0F, 0.09F, true, 1.0F, 1.0F);
             };
         }
     }
@@ -191,6 +197,7 @@ public final class NukeRenderer {
         depthShader = null;
         dustShader = null;
         toonDustShader = null;
+        noiseShader = null;
         SAMPLER_LOCATIONS.clear();
         lastBake = null;
         load(event, "sta_nuke_toon", DefaultVertexFormat.POSITION, loaded -> toonShader = loaded);
@@ -201,6 +208,7 @@ public final class NukeRenderer {
         load(event, "sta_nuke_depth", DefaultVertexFormat.POSITION, loaded -> depthShader = loaded);
         load(event, "sta_nuke_dust", DefaultVertexFormat.POSITION, loaded -> dustShader = loaded);
         load(event, "sta_nuke_toon_dust", DefaultVertexFormat.POSITION, loaded -> toonDustShader = loaded);
+        load(event, "sta_nuke_noise", DefaultVertexFormat.POSITION, loaded -> noiseShader = loaded);
     }
 
     private static void load(RegisterShadersEvent event, String name, VertexFormat format,
@@ -227,6 +235,9 @@ public final class NukeRenderer {
     private static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
+        if (level != null) {
+            NukeNoise.prewarm(noiseShader);
+        }
         if (NukeClient.isEmpty() || level == null) {
             if (sceneCopy != null && ++idleFrames > IDLE_FRAMES_BEFORE_RELEASE) {
                 releaseTargets();
@@ -251,7 +262,6 @@ public final class NukeRenderer {
         }
         idleFrames = 0;
         ensureResources(main, tier);
-        int noise = NukeNoise.texture();
 
         Camera camera = event.getCamera();
         Vec3 cam = camera.getPosition();
@@ -263,8 +273,10 @@ public final class NukeRenderer {
         if (primary == null) {
             return;
         }
+        volumeTarget = pickVolumeTarget();
         Light light = light(level, cam, partialTick);
         int framebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+        int noise = NukeNoise.texture(noiseShader);
 
         copyScene(main, framebuffer);
         resetSamplerObjects();
@@ -295,6 +307,10 @@ public final class NukeRenderer {
             VISIBLE.add(new Visible(blast, age, rel, distance));
         }
         VISIBLE.sort((a, b) -> Double.compare(b.distance() / b.blast().scale, a.distance() / a.blast().scale));
+    }
+
+    private static TextureTarget pickVolumeTarget() {
+        return volumeNear != null && VolumeBudget.near() ? volumeNear : volumeFar;
     }
 
     private static AABB proxy(NukeClient.Blast blast) {
@@ -353,13 +369,23 @@ public final class NukeRenderer {
     private static void drawVolumes(Matrix4f modelView, Matrix4f projection, Camera camera, Light light, Tier tier) {
         volumeTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         volumeTarget.clear(Minecraft.ON_OSX);
+        boolean timed = false;
         for (Visible visible : VISIBLE) {
             if (tier.toon()) {
                 drawVolume(toonShader, visible, modelView, projection, camera, light, tier);
             } else {
                 bakeLight(visible, light, tier);
+                if (!timed && volumeNear != null) {
+                    VolumeBudget.begin();
+                    timed = true;
+                }
                 drawVolume(volumeShader, visible, modelView, projection, camera, light, tier);
             }
+        }
+        if (timed) {
+            VolumeBudget.end(volumeTarget == volumeNear
+                    ? (double) volumeFar.width * volumeFar.height / ((double) volumeNear.width * volumeNear.height)
+                    : 1.0D);
         }
     }
 
@@ -773,17 +799,24 @@ public final class NukeRenderer {
         int height = main.height;
         int volumeWidth = Math.max(1, Math.round(width * tier.resolution()));
         int volumeHeight = Math.max(1, Math.round(height * tier.resolution()));
+        boolean wantNear = tier.nearResolution() < tier.resolution();
+        int nearWidth = Math.max(1, Math.round(width * tier.nearResolution()));
+        int nearHeight = Math.max(1, Math.round(height * tier.nearResolution()));
         int dustSlack = tier.toon() ? 2 : 0;
         int dustWidth = Math.max(1, Math.round(width * tier.dustResolution())) + dustSlack;
         if (sceneCopy == null || sceneCopy.width != width || sceneCopy.height != height
-                || volumeTarget.width != volumeWidth || volumeTarget.height != volumeHeight
+                || volumeFar.width != volumeWidth || volumeFar.height != volumeHeight
+                || (wantNear ? volumeNear == null || volumeNear.width != nearWidth || volumeNear.height != nearHeight
+                        : volumeNear != null)
                 || dustFront.width != dustWidth) {
             releaseTargets();
             sceneCopy = new TextureTarget(width, height, false, Minecraft.ON_OSX);
             sceneCopy.setFilterMode(GL11.GL_LINEAR);
             sceneDepth = new FloatTarget(width, height, GL_R32F, GL_RED);
             sceneDepth.setFilterMode(GL11.GL_NEAREST);
-            volumeTarget = new FloatTarget(volumeWidth, volumeHeight);
+            volumeFar = new FloatTarget(volumeWidth, volumeHeight);
+            volumeNear = wantNear ? new FloatTarget(nearWidth, nearHeight) : null;
+            volumeTarget = volumeFar;
             int dustHeight = Math.max(1, Math.round(height * tier.dustResolution())) + dustSlack;
             dustFront = new FloatTarget(dustWidth, dustHeight);
             dustBack = new FloatTarget(dustWidth, dustHeight);
@@ -865,8 +898,11 @@ public final class NukeRenderer {
         if (sceneCopy != null) {
             sceneCopy.destroyBuffers();
         }
-        if (volumeTarget != null) {
-            volumeTarget.destroyBuffers();
+        if (volumeFar != null) {
+            volumeFar.destroyBuffers();
+        }
+        if (volumeNear != null) {
+            volumeNear.destroyBuffers();
         }
         if (sceneDepth != null) {
             sceneDepth.destroyBuffers();
@@ -886,6 +922,9 @@ public final class NukeRenderer {
         sceneCopy = null;
         sceneDepth = null;
         volumeTarget = null;
+        volumeFar = null;
+        volumeNear = null;
+        VolumeBudget.reset();
         dustFront = null;
         dustBack = null;
         releaseGrid();
@@ -925,7 +964,7 @@ public final class NukeRenderer {
         return upload(builder);
     }
 
-    private static VertexBuffer buildScreenQuad() {
+    static VertexBuffer buildScreenQuad() {
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
         builder.addVertex(-1.0F, -1.0F, 0.0F);
         builder.addVertex(1.0F, -1.0F, 0.0F);

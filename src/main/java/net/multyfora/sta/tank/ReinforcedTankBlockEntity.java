@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import javax.annotation.Nullable;
+
+import it.unimi.dsi.fastutil.HashCommon;
+
 import com.simibubi.create.api.boiler.BoilerHeater;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.tank.FluidTankBlock;
@@ -67,6 +71,8 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
     private static final String KEY_BOIL_TICKS = "BoilTicks";
     private static final String KEY_PRIMARY_LOOP = "PrimaryLoop";
     private static final int LOOP_REPORT_TICKS = 3 * 20 + 20;
+    private static final int FLUID_UPDATE_INTERVAL = 5;
+    private static final int VENT_SEARCH_INTERVAL = 10;
 
 
     private double pressure = HeatTuning.AMBIENT_PRESSURE;
@@ -86,6 +92,10 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
     private int condenseOnsetTicks;
     private double condenseRemainder;
     private int ventCooldown;
+    private boolean fluidUpdatePending;
+    @Nullable
+    private List<SteamVents.Mouth> ventMouths;
+    private int fluidUpdateCooldown;
     private double ventRemainder;
     private int jetCooldown;
     private int precursorCooldown;
@@ -112,7 +122,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
 
     @Override
     protected SmartFluidTank createInventory() {
-        ReinforcedFluidTank tank = new ReinforcedFluidTank(getCapacityMultiplier(), this::onFluidStackChanged);
+        ReinforcedFluidTank tank = new ReinforcedFluidTank(getCapacityMultiplier(), this::onContentsChanged);
         tank.setSteamDrainListener(this::onSteamDrained);
         tank.setSteamFillListener(this::onSteamAdded);
         tank.setSteamSqueezeListener(this::onSteamSqueezed);
@@ -155,10 +165,34 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
         touch();
     }
 
+    private void onContentsChanged(FluidStack newFluidStack) {
+        if (level instanceof ServerLevel server) {
+            fluidUpdatePending = true;
+            server.blockEntityChanged(worldPosition);
+            settleContents(getReinforcedInventory());
+        } else {
+            onFluidStackChanged(newFluidStack);
+        }
+    }
+
+    private void flushContentsChange() {
+        if (fluidUpdateCooldown > 0) {
+            fluidUpdateCooldown--;
+        }
+        if (fluidUpdatePending && fluidUpdateCooldown <= 0) {
+            fluidUpdatePending = false;
+            fluidUpdateCooldown = FLUID_UPDATE_INTERVAL;
+            super.onFluidStackChanged(tankInventory.getFluid());
+        }
+    }
+
     @Override
     protected void onFluidStackChanged(FluidStack newFluidStack) {
-        ReinforcedFluidTank tank = getReinforcedInventory();
         super.onFluidStackChanged(newFluidStack);
+        settleContents(getReinforcedInventory());
+    }
+
+    private void settleContents(@Nullable ReinforcedFluidTank tank) {
         if (tank == null) {
             return;
         }
@@ -519,7 +553,7 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
             return;
         }
 
-        List<SteamVents.Mouth> mouths = findVentMouths(level, tank);
+        List<SteamVents.Mouth> mouths = ventMouths(level, tank);
         if (mouths.isEmpty()) {
             ventRemainder = 0.0D;
             return;
@@ -564,6 +598,14 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
 
     public static double plumeReach(double pressure) {
         return SteamVents.plumeReach(pressure);
+    }
+
+    private List<SteamVents.Mouth> ventMouths(ServerLevel level, ReinforcedFluidTank tank) {
+        long now = level.getGameTime();
+        if (ventMouths == null || Math.floorMod(now + HashCommon.mix(worldPosition.asLong()), VENT_SEARCH_INTERVAL) == 0) {
+            ventMouths = findVentMouths(level, tank);
+        }
+        return ventMouths;
     }
 
     private List<SteamVents.Mouth> findVentMouths(ServerLevel level, ReinforcedFluidTank tank) {
@@ -960,7 +1002,11 @@ public class ReinforcedTankBlockEntity extends FluidTankBlockEntity implements S
     @Override
     public void tick() {
         super.tick();
-        if (!(getLevel() instanceof ServerLevel level) || !isController()) {
+        if (!(getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        flushContentsChange();
+        if (!isController()) {
             return;
         }
 

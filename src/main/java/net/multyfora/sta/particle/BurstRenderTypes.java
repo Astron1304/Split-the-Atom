@@ -35,10 +35,11 @@ public final class BurstRenderTypes {
 
     public static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "textures/misc/burst.png");
-    public static final ResourceLocation FLIPBOOK_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "textures/misc/steam_flipbook.png");
+    public static final ResourceLocation MEDIUM_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "textures/misc/burst_medium.png");
 
-    private static boolean textureBound;
+    @Nullable
+    private static ResourceLocation loadedTexture;
     @Nullable
     private static ShaderInstance volumetricShader;
     @Nullable
@@ -74,12 +75,18 @@ public final class BurstRenderTypes {
         }
     }
 
-    public static void preloadTextures(TextureManager textureManager) {
-        if (!textureBound) {
-            textureManager.register(TEXTURE, new SimpleTexture(TEXTURE));
-            textureManager.register(FLIPBOOK_TEXTURE, new SimpleTexture(FLIPBOOK_TEXTURE));
-            textureBound = true;
+    public static ResourceLocation preloadTextures(TextureManager textureManager) {
+        StaClientConfig.Quality quality = StaClientConfig.quality();
+        ResourceLocation wanted = quality == StaClientConfig.Quality.HIGH || quality == StaClientConfig.Quality.CINEMATIC
+                ? TEXTURE : MEDIUM_TEXTURE;
+        if (wanted != loadedTexture) {
+            if (loadedTexture != null) {
+                textureManager.release(loadedTexture);
+            }
+            textureManager.register(wanted, new SimpleTexture(wanted));
+            loadedTexture = wanted;
         }
+        return wanted;
     }
 
     public static void advanceFrameCounter() {
@@ -169,8 +176,7 @@ public final class BurstRenderTypes {
     };
 
     private static void bindTextureAndShader(TextureManager textureManager, boolean withSoftDepth) {
-        preloadTextures(textureManager);
-        RenderSystem.setShaderTexture(0, TEXTURE);
+        RenderSystem.setShaderTexture(0, preloadTextures(textureManager));
 
         if (useCustomShader()) {
             int depthTexId = withSoftDepth ? prepareSceneDepthTexture() : 0;

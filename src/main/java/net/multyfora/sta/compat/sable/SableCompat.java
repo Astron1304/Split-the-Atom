@@ -49,6 +49,10 @@ public final class SableCompat {
         return LOADED && level != null ? SableBridge.toLocal(level, inside, world) : world;
     }
 
+    public static Vec3 toPlot(@Nullable Level level, Vec3 world) {
+        return LOADED && level != null ? SableBridge.toPlot(level, world) : world;
+    }
+
     public static boolean onSubLevel(@Nullable Level level, Vec3 pos) {
         return LOADED && level != null && SableBridge.onSubLevel(level, pos);
     }

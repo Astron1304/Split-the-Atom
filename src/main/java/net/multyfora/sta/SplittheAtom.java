@@ -79,6 +79,7 @@ import net.multyfora.sta.cherenkov.CherenkovClient;
 import net.multyfora.sta.nuke.NukeClient;
 import net.multyfora.sta.centrifuge.BasicCentrifugeBlockEntity;
 import net.multyfora.sta.centrifuge.CentrifugeArmPoint;
+import net.multyfora.sta.display.StaDisplaySources;
 import net.multyfora.sta.generator.GeneratorBlock;
 import net.multyfora.sta.generator.GeneratorBlockEntity;
 import net.multyfora.sta.generator.GeneratorClient;
@@ -141,6 +142,8 @@ import net.multyfora.sta.radiation.WasteDrumBlockEntity;
 import net.multyfora.sta.radiation.WasteDrumItem;
 import net.multyfora.sta.reactor.ControlRodBlock;
 import net.multyfora.sta.reactor.ControlRodGuideBlock;
+import net.multyfora.sta.reactor.EncasedHeatPipeBlock;
+import net.multyfora.sta.reactor.HeatPipeBlockEntity;
 import net.multyfora.sta.reactor.ReactorHeatPipeBlock;
 import net.multyfora.sta.reactor.HydrogenClouds;
 import net.multyfora.sta.reactor.corium.CoriumBlock;
@@ -297,6 +300,16 @@ public class SplittheAtom {
 
     public static final DeferredItem<BlockItem> REACTOR_HEAT_PIPE_ITEM = ITEMS.registerItem(
             "reactor_heat_pipe", properties -> new BlockItem(REACTOR_HEAT_PIPE.get(), properties));
+
+    public static final DeferredBlock<EncasedHeatPipeBlock> ENCASED_HEAT_PIPE = BLOCKS.register(
+            "copper_encased_heat_pipe", () -> new EncasedHeatPipeBlock(AllBlocks.COPPER_CASING::get,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).sound(SoundType.COPPER)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeatPipeBlockEntity>> HEAT_PIPE_ENTITY =
+            BLOCK_ENTITIES.register("reactor_heat_pipe", () -> BlockEntityType.Builder
+                    .<HeatPipeBlockEntity>of((pos, state) -> new HeatPipeBlockEntity(
+                            SplittheAtom.HEAT_PIPE_ENTITY.get(), pos, state), REACTOR_HEAT_PIPE.get())
+                    .build(null));
 
     public static final DeferredItem<Item> FUEL_PELLET = ITEMS.registerSimpleItem("fuel_pellet");
 
@@ -885,6 +898,7 @@ public class SplittheAtom {
         FlashlightRegistry.register(modEventBus);
         SteamBurns.register(modEventBus);
         CentrifugeArmPoint.register(modEventBus);
+        StaDisplaySources.register(modEventBus);
         IrradiateHitAction.register(modEventBus);
 
         modEventBus.addListener(ReinforcedTankBlockEntity::registerCapabilities);
@@ -1022,7 +1036,7 @@ public class SplittheAtom {
                 }
             }
         }
-        for (Block cable : List.of(CABLE.get(), INSULATED_CABLE.get())) {
+        for (Block cable : List.of(CABLE.get(), INSULATED_CABLE.get(), REACTOR_HEAT_PIPE.get())) {
             for (var state : cable.getStateDefinition().getPossibleStates()) {
                 ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
                 BakedModel model = models.get(location);
@@ -1099,6 +1113,7 @@ public class SplittheAtom {
             Brinelogging.refreshFluidCaches();
             BlockStressValues.IMPACTS.register(PRESSURISER.get(), () -> HeatTuning.PRESSURISER_STRESS_IMPACT);
             EncasingRegistry.addVariant(REINFORCED_FLUID_PIPE.get(), ENCASED_REINFORCED_FLUID_PIPE.get());
+            EncasingRegistry.addVariant(REACTOR_HEAT_PIPE.get(), ENCASED_HEAT_PIPE.get());
         });
     }
 }

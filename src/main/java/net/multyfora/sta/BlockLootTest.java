@@ -36,7 +36,8 @@ public class BlockLootTest {
                     || block == SplittheAtom.TURBINE_STEAM_CHEST.get() || block == SplittheAtom.TURBINE_EXHAUST_HOOD.get()
                     || block == SplittheAtom.TURBINE_STEAM_EXHAUST.get() || block == SplittheAtom.NUCLEAR_BOMB_PART.get()
                     || block == SplittheAtom.ENCASED_REINFORCED_FLUID_PIPE.get() || uraniumOres().contains(block)
-                    || rawOres().containsKey(block) || block instanceof EncasedCableBlock) {
+                    || rawOres().containsKey(block) || block instanceof EncasedCableBlock
+                    || block == SplittheAtom.ENCASED_HEAT_PIPE.get()) {
                 continue;
             }
             List<ItemStack> drops = drops(helper, block.defaultBlockState(), new ItemStack(Items.IRON_PICKAXE));

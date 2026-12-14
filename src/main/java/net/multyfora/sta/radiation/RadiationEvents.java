@@ -168,12 +168,6 @@ public final class RadiationEvents {
             if (factor < 1.0D) {
                 event.setAmount((float) (event.getAmount() * Math.max(factor, 0.05D)));
             }
-        } else if (event.getEntity() instanceof Mob mob && MobRadiationProcessor.tracked(mob)
-                && !MobRadiationProcessor.exempt(mob)) {
-            double factor = RadiationSymptoms.healFactor(RadiationRegistry.mobData(mob).body);
-            if (factor < 1.0D) {
-                event.setAmount((float) (event.getAmount() * Math.max(factor, 0.05D)));
-            }
         }
     }
 
@@ -199,12 +193,6 @@ public final class RadiationEvents {
 
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof Mob mob && MobRadiationProcessor.tracked(mob)
-                && !MobRadiationProcessor.exempt(mob) && !event.getSource().is(RadiationRegistry.RADIATION_DAMAGE)) {
-            event.setAmount((float) (event.getAmount()
-                    * RadiationSymptoms.damageFactor(RadiationRegistry.mobData(mob).body)));
-            return;
-        }
         if (!(event.getEntity() instanceof ServerPlayer player) || RadiationProcessor.exempt(player)
                 || event.getSource().is(RadiationRegistry.RADIATION_DAMAGE)) {
             return;

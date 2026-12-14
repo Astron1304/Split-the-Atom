@@ -8,6 +8,7 @@
     "sta:fuel_rod",
     "sta:control_rod",
     "sta:reactor_heat_pipe",
+    "sta:copper_encased_heat_pipe",
     "sta:reinforced_tank",
     "sta:reinforced_fluid_pipe",
     "sta:encased_reinforced_fluid_pipe",

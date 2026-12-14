@@ -1,16 +1,17 @@
 package net.multyfora.sta.pipe;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 import net.multyfora.sta.condenser.CondenserBlockEntity;
 import net.multyfora.sta.heat.HeatTuning;
@@ -27,6 +28,7 @@ import com.simibubi.create.content.fluids.pump.PumpBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
@@ -63,7 +65,7 @@ public final class PipePressure {
         private final Level level;
         private final boolean valvesClose;
         private final Flow flow;
-        private final Map<BlockPos, List<Direction>> known = new HashMap<>();
+        private boolean pumpEdge;
 
         Links(Level level, boolean valvesClose) {
             this(level, valvesClose, Flow.ANY);
@@ -76,7 +78,7 @@ public final class PipePressure {
         }
 
         boolean opens(BlockPos pos, Direction side) {
-            List<Direction> sides = known.computeIfAbsent(pos.immutable(), at -> connections(level, at));
+            List<Direction> sides = connections(level, pos);
             return sides == null || sides.contains(side);
         }
 
@@ -85,7 +87,9 @@ public final class PipePressure {
             if (valvesClose && (isClosedValve(level.getBlockState(from)) || isClosedValve(level.getBlockState(to)))) {
                 return false;
             }
+            pumpEdge = false;
             if (flow != Flow.ANY) {
+                pumpEdge = isPump(level.getBlockState(from)) || isPump(level.getBlockState(to));
                 Direction travel = flow == Flow.OUTWARD ? side : side.getOpposite();
                 if (!passes(level, from, travel) || !passes(level, to, travel)) {
                     return false;
@@ -95,8 +99,34 @@ public final class PipePressure {
         }
     }
 
+    private static final List<Direction> NOT_A_PIPE = new ArrayList<>(0);
+    private static final Long2ObjectOpenHashMap<List<Direction>> CONNECTIONS = new Long2ObjectOpenHashMap<>();
+    private static WeakReference<Level> connectionsLevel = new WeakReference<>(null);
+    private static int connectionsTick = -1;
+
     @Nullable
     public static List<Direction> connections(Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel server) || !server.getServer().isSameThread()) {
+            return findConnections(level, pos);
+        }
+        int tick = server.getServer().getTickCount();
+        if (connectionsLevel.get() != level || connectionsTick != tick) {
+            CONNECTIONS.clear();
+            connectionsLevel = new WeakReference<>(level);
+            connectionsTick = tick;
+        }
+        long key = pos.asLong();
+        List<Direction> sides = CONNECTIONS.get(key);
+        if (sides == null) {
+            sides = findConnections(level, pos);
+            CONNECTIONS.put(key, sides == null ? NOT_A_PIPE : sides);
+            return sides;
+        }
+        return sides == NOT_A_PIPE ? null : sides;
+    }
+
+    @Nullable
+    private static List<Direction> findConnections(Level level, BlockPos pos) {
         var pipe = FluidPropagator.getPipe(level, pos);
         if (pipe == null) {
             return null;
@@ -233,15 +263,23 @@ public final class PipePressure {
     }
 
     public static Reading scan(Level level, BlockPos origin, int budget) {
+        return scan(level, origin, budget, null);
+    }
+
+    public static Reading scan(Level level, BlockPos origin, int budget, @Nullable List<BlockPos> network) {
         if (budget <= 0) {
             return scanNeighbours(level, origin);
         }
 
         Links links = new Links(level, true, Flow.INWARD);
         Set<BlockPos> visited = new HashSet<>();
+        Set<BlockPos> segment = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         frontier.add(origin.immutable());
         visited.add(origin);
+        if (!isPump(level.getBlockState(origin))) {
+            segment.add(origin.immutable());
+        }
 
         double pressure = UNSET;
         double temperature = UNSET;
@@ -251,6 +289,10 @@ public final class PipePressure {
         while (!frontier.isEmpty() && scanned < budget) {
             BlockPos current = frontier.removeFirst();
             scanned++;
+            boolean inSegment = segment.contains(current);
+            if (network != null && inSegment) {
+                network.add(current);
+            }
             for (Direction direction : Direction.values()) {
                 BlockPos neighbour = current.relative(direction);
                 if (!level.isLoaded(neighbour) || visited.contains(neighbour) || !links.joins(current, direction)) {
@@ -263,11 +305,18 @@ public final class PipePressure {
                     pressure = Math.max(pressure, tank.getPressure());
                     temperature = Math.max(temperature, tank.getTemperature());
                 } else if (carriesFluid(level, neighbour)) {
-                    frontier.addLast(neighbour.immutable());
+                    BlockPos next = neighbour.immutable();
+                    frontier.addLast(next);
+                    if (inSegment && !links.pumpEdge) {
+                        segment.add(next);
+                    }
                 }
             }
         }
 
+        if (network != null && !frontier.isEmpty()) {
+            network.clear();
+        }
         return settled(pressure, temperature, found);
     }
 

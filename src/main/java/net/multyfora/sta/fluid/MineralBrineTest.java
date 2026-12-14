@@ -156,6 +156,33 @@ public class MineralBrineTest {
                 "brine should flow out of a brinelogged slab"));
     }
 
+    @GameTest(template = "empty3x3x4")
+    public static void brineOverLimestoneOrCalciteMixesFluorite(GameTestHelper helper) {
+        var recipe = helper.getLevel().getRecipeManager()
+                .byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "mixing/raw_fluorite"))
+                .map(holder -> holder.value()).orElse(null);
+        helper.assertTrue(recipe instanceof com.simibubi.create.content.kinetics.mixer.MixingRecipe, "sta:mixing/raw_fluorite did not load");
+        var mixing = (com.simibubi.create.content.kinetics.mixer.MixingRecipe) recipe;
+        var stone = mixing.getIngredients().get(0);
+        helper.assertTrue(stone.test(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "limestone")))), "limestone should be accepted");
+        helper.assertTrue(stone.test(new ItemStack(Blocks.CALCITE)), "calcite should be accepted");
+        helper.assertTrue(mixing.getFluidIngredients().get(0).test(new FluidStack(StaFluids.MINERAL_BRINE.get(), 100)), "brine should be the fluid");
+        helper.assertTrue(mixing.getResultItem(helper.getLevel().registryAccess()).is(SplittheAtom.RAW_FLUORITE.get()), "should make raw fluorite");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x4")
+    public static void hauntingZincMakesZirconium(GameTestHelper helper) {
+        var recipe = helper.getLevel().getRecipeManager()
+                .byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, "haunting/zirconium_ingot"))
+                .map(holder -> holder.value()).orElse(null);
+        helper.assertTrue(recipe instanceof com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe, "sta:haunting/zirconium_ingot did not load");
+        var haunting = (com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe) recipe;
+        helper.assertTrue(haunting.getIngredients().get(0).test(new ItemStack(com.simibubi.create.AllItems.ZINC_INGOT.get())), "zinc ingot should be accepted");
+        helper.assertTrue(haunting.getResultItem(helper.getLevel().registryAccess()).is(SplittheAtom.ZIRCONIUM_INGOT.get()), "should make a zirconium ingot");
+        helper.succeed();
+    }
+
     private static void floor(GameTestHelper helper) {
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {

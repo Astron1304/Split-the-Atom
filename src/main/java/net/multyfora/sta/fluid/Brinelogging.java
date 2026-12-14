@@ -43,7 +43,7 @@ public final class Brinelogging {
     public static void refreshFluidCaches() {
         for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
             if (isLogged(state)) {
-                state.initCache();
+                ((BrineFluidHolder) state).sta$useBrineFluid();
             }
         }
     }

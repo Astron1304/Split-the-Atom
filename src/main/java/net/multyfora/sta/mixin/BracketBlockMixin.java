@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.multyfora.sta.cable.CableBlock;
 import net.multyfora.sta.cable.CableShape;
+import net.multyfora.sta.reactor.ReactorHeatPipeBlock;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -40,6 +41,10 @@ public abstract class BracketBlockMixin {
                 }
             }
             cir.setReturnValue(getSuitableBracket(axis, direction, BracketType.PIPE));
+        }
+        if (state.getBlock() instanceof ReactorHeatPipeBlock) {
+            cir.setReturnValue(getSuitableBracket(ReactorHeatPipeBlock.straightAxis(state), direction,
+                    BracketType.PIPE));
         }
     }
 }

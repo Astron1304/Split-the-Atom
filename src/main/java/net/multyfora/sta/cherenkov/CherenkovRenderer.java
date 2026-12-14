@@ -259,14 +259,16 @@ public final class CherenkovRenderer {
             if (envelope <= 0.002F) {
                 continue;
             }
-            double dx = glow.x - cam.x;
-            double dy = glow.y - cam.y;
-            double dz = glow.z - cam.z;
-            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
             VesselShape vessel = vesselShape(level, glow);
             double extent = OUTER_RADIUS * glow.scale * 1.02D;
-            AABB bounds = vessel != null ? vessel.bounds() : new AABB(glow.x - extent, glow.y - extent,
+            AABB local = vessel != null ? vessel.bounds() : new AABB(glow.x - extent, glow.y - extent,
                     glow.z - extent, glow.x + extent, glow.y + extent, glow.z + extent);
+            Placement placement = place(level, new Vec3(glow.x, glow.y, glow.z), cam, local);
+            AABB bounds = placement.bounds();
+            double dx = glow.x - placement.eye().x;
+            double dy = glow.y - placement.eye().y;
+            double dz = glow.z - placement.eye().z;
+            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
             double maxDistance = BASE_VIEW_DISTANCE + 24.0D * glow.scale + bounds.getSize();
             if (distance > maxDistance || !event.getFrustum().isVisible(bounds)) {
                 continue;
@@ -277,7 +279,7 @@ public final class CherenkovRenderer {
                     envelope * distanceFade * inside,
                     new Vector3f((float) (bounds.minX - cam.x), (float) (bounds.minY - cam.y), (float) (bounds.minZ - cam.z)),
                     new Vector3f((float) (bounds.maxX - cam.x), (float) (bounds.maxY - cam.y), (float) (bounds.maxZ - cam.z)),
-                    vessel, null, WORLD_FRAME));
+                    vessel, null, placement.frame()));
         }
         for (CherenkovClient.Reactor reactor : CherenkovClient.reactors()) {
             if (reactor.shown <= 0.002F) {
@@ -288,17 +290,10 @@ public final class CherenkovRenderer {
                 continue;
             }
             BlockPos floor = reactor.shape.center();
-            Vec3 eye = cam;
-            Matrix3f frame = WORLD_FRAME;
-            AABB bounds = shape.bounds();
-            Matrix4d toWorld = SableCompat.renderMatrix(level, Vec3.atCenterOf(floor));
-            if (toWorld != null) {
-                Matrix4d toLocal = new Matrix4d(toWorld).invert();
-                Vector3d local = toLocal.transformPosition(new Vector3d(cam.x, cam.y, cam.z));
-                eye = new Vec3(local.x, local.y, local.z);
-                frame = new Matrix3f(new Matrix4f(toLocal));
-                bounds = transformed(toWorld, bounds);
-            }
+            Placement placement = place(level, Vec3.atCenterOf(floor), cam, shape.bounds());
+            Vec3 eye = placement.eye();
+            Matrix3f frame = placement.frame();
+            AABB bounds = placement.bounds();
             double dx = floor.getX() + 0.5D - eye.x;
             double dy = floor.getY() + 1.0D - eye.y;
             double dz = floor.getZ() + 0.5D - eye.z;
@@ -318,6 +313,20 @@ public final class CherenkovRenderer {
             VISIBLE.sort((a, b) -> Float.compare(a.distance(), b.distance()));
             VISIBLE.subList(tier.maxRendered(), VISIBLE.size()).clear();
         }
+    }
+
+    private record Placement(Vec3 eye, Matrix3f frame, AABB bounds) {
+    }
+
+    private static Placement place(ClientLevel level, Vec3 anchor, Vec3 cam, AABB bounds) {
+        Matrix4d toWorld = SableCompat.renderMatrix(level, anchor);
+        if (toWorld == null) {
+            return new Placement(cam, WORLD_FRAME, bounds);
+        }
+        Matrix4d toLocal = new Matrix4d(toWorld).invertAffine();
+        Vector3d eye = toLocal.transformPosition(new Vector3d(cam.x, cam.y, cam.z));
+        return new Placement(new Vec3(eye.x, eye.y, eye.z), new Matrix3f(new Matrix4f(toLocal)),
+                transformed(toWorld, bounds));
     }
 
     private static AABB transformed(Matrix4d toWorld, AABB box) {

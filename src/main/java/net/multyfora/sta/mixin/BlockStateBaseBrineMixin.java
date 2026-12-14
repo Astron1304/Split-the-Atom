@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import net.multyfora.sta.fluid.BrineFluidHolder;
 import net.multyfora.sta.fluid.Brinelogging;
 import net.multyfora.sta.fluid.StaFluids;
 
@@ -18,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 @Mixin(value = BlockBehaviour.BlockStateBase.class, remap = false)
-public abstract class BlockStateBaseBrineMixin {
+public abstract class BlockStateBaseBrineMixin implements BrineFluidHolder {
 
     @Shadow
     private FluidState fluidState;
@@ -43,7 +44,12 @@ public abstract class BlockStateBaseBrineMixin {
     @Inject(method = "initCache", at = @At("TAIL"))
     private void sta$brineFluid(CallbackInfo ci) {
         if (StaFluids.MINERAL_BRINE.isBound() && (Object) this instanceof BlockState state && Brinelogging.isLogged(state)) {
-            fluidState = StaFluids.MINERAL_BRINE.get().getSource(false);
+            sta$useBrineFluid();
         }
+    }
+
+    @Override
+    public void sta$useBrineFluid() {
+        fluidState = StaFluids.MINERAL_BRINE.get().getSource(false);
     }
 }

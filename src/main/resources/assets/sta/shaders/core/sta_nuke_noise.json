@@ -1,0 +1,15 @@
+{
+    "vertex": "sta:sta_cherenkov_screen",
+    "fragment": "sta:sta_nuke_noise",
+    "samplers": [],
+    "uniforms": [
+        {
+            "name": "Layer",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        }
+    ]
+}

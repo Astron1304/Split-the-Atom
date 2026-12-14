@@ -47,14 +47,15 @@ public final class SteamVents {
             }
             scanned++;
             BlockState state = level.getBlockState(step.pos());
-            if (!pipeConnections(level, step.pos()).contains(step.entry().getOpposite())
+            List<Direction> sides = pipeConnections(level, step.pos());
+            if (!sides.contains(step.entry().getOpposite())
                     || PipePressure.isClosedValve(state) || !PipePressure.pointsAlong(state, step.entry())
                     || steamSpace && !PipePressure.admitsSteam(level, step.pos())) {
                 continue;
             }
             double drive = Math.max(step.drive(), outwardDriveAlong(level, step.pos(), step.entry()));
 
-            for (Direction side : pipeConnections(level, step.pos())) {
+            for (Direction side : sides) {
                 BlockPos neighbour = step.pos().relative(side);
                 if (!level.isLoaded(neighbour)) {
                     continue;

@@ -1,6 +1,9 @@
 package net.multyfora.sta.pipe;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import it.unimi.dsi.fastutil.HashCommon;
 
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.StaGoggles;
@@ -31,6 +34,7 @@ public class ReinforcedFluidPipeBlockEntity extends FluidPipeBlockEntity
 
     private double pressure = HeatTuning.AMBIENT_PRESSURE;
     private double temperature = HeatTuning.AMBIENT_TEMPERATURE;
+    private long scannedAt = -HeatTuning.PIPE_SCAN_INTERVAL;
     private int scanCooldown = HeatTuning.PIPE_SCAN_INTERVAL;
     private int exchangeCooldown = HeatTuning.PIPE_EXCHANGE_INTERVAL;
 
@@ -66,7 +70,10 @@ public class ReinforcedFluidPipeBlockEntity extends FluidPipeBlockEntity
         }
         if (--scanCooldown <= 0) {
             scanCooldown = HeatTuning.PIPE_SCAN_INTERVAL;
-            scan(level);
+            long time = level.getGameTime();
+            if (time - scannedAt >= HeatTuning.PIPE_SCAN_INTERVAL || time < scannedAt) {
+                scan(level);
+            }
         }
         if (--exchangeCooldown <= 0) {
             exchangeCooldown = HeatTuning.PIPE_EXCHANGE_INTERVAL;
@@ -129,8 +136,21 @@ public class ReinforcedFluidPipeBlockEntity extends FluidPipeBlockEntity
     }
 
     public void scan(ServerLevel level) {
+        List<BlockPos> network = new ArrayList<>();
         PipePressure.Reading reading =
-                PipePressure.scan(level, worldPosition, HeatTuning.PIPE_SCAN_BUDGET);
+                PipePressure.scan(level, worldPosition, HeatTuning.PIPE_SCAN_BUDGET, network);
+        long now = level.getGameTime();
+        scannedAt = now;
+        take(reading);
+        for (BlockPos pos : network) {
+            if (!pos.equals(worldPosition) && level.getBlockEntity(pos) instanceof ReinforcedFluidPipeBlockEntity pipe) {
+                pipe.scannedAt = now;
+                pipe.take(reading);
+            }
+        }
+    }
+
+    private void take(PipePressure.Reading reading) {
         boolean changed = false;
 
         if (reading.foundVessel()) {
@@ -187,7 +207,10 @@ public class ReinforcedFluidPipeBlockEntity extends FluidPipeBlockEntity
         temperature = compound.contains(KEY_TEMPERATURE, Tag.TAG_DOUBLE)
                 ? Mth.clamp(compound.getDouble(KEY_TEMPERATURE), 0.0D, HeatTuning.MAX_TEMPERATURE)
                 : HeatTuning.AMBIENT_TEMPERATURE;
-        scanCooldown = 0;
-        exchangeCooldown = 0;
+        if (!clientPacket) {
+            long phase = HashCommon.mix(worldPosition.asLong());
+            scanCooldown = 1 + (int) Math.floorMod(phase, (long) HeatTuning.PIPE_SCAN_INTERVAL);
+            exchangeCooldown = 1 + (int) Math.floorMod(phase >>> 32, (long) HeatTuning.PIPE_EXCHANGE_INTERVAL);
+        }
     }
 }

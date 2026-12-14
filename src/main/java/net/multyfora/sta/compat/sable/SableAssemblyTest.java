@@ -2,6 +2,7 @@ package net.multyfora.sta.compat.sable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
@@ -10,6 +11,7 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.accumulator.AccumulatorBlockEntity;
 import net.multyfora.sta.burns.SteamBurns;
+import net.multyfora.sta.cherenkov.CherenkovEffects;
 import net.multyfora.sta.condenser.CondenserBlockEntity;
 import net.multyfora.sta.generator.GeneratorBlock;
 import net.multyfora.sta.generator.GeneratorBlockEntity;
@@ -361,6 +363,46 @@ public class SableAssemblyTest {
             helper.assertTrue(now != null && now.x < start.x - 1.0D,
                     "an east jet should shove the ship west, it went from " + start + " to " + now);
             helper.succeed();
+        });
+    }
+
+    @GameTest(template = PLOT, batch = BATCH, timeoutTicks = 100)
+    public static void aCherenkovGlowAimedAtAShipVatFollowsTheShip(GameTestHelper helper) {
+        if (skip(helper)) {
+            return;
+        }
+        BlockPos centre = new BlockPos(7, 2, 7);
+        int radius = 1;
+        int height = 4;
+        for (int y = 0; y < height; y++) {
+            for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+                for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                    boolean part = y == 0 ? SteelVatStructure.inFootprint(dx, dz, radius)
+                            : SteelVatStructure.isWall(dx, dz, radius);
+                    if (part) {
+                        helper.setBlock(centre.offset(dx, y, dz), SplittheAtom.STEEL_VAT.get());
+                    }
+                }
+            }
+        }
+        helper.runAfterDelay(5L, () -> {
+            Ship ship = assemble(helper, centre.offset(-radius - 1, 0, -radius - 1),
+                    centre.offset(radius + 1, height - 1, radius + 1));
+            BlockPos plotCentre = ship.plot(helper.absolutePos(centre));
+            Vec3 inside = Vec3.atBottomCenterOf(plotCentre).add(0.0D, 2.5D, 0.0D);
+            helper.runAfterDelay(5L, () -> {
+                Vec3 aim = ship.subLevel().logicalPose().transformPosition(inside);
+                OptionalInt id = CherenkovEffects.start(helper.getLevel(), aim, Float.NaN, 40);
+                helper.assertTrue(id.isPresent(), "the glow should start");
+                CherenkovEffects.Effect effect = CherenkovEffects.active().stream()
+                        .filter(e -> e.id() == id.getAsInt()).findFirst().orElseThrow();
+                CherenkovEffects.stop(helper.getLevel().getServer(), id.getAsInt());
+                helper.assertTrue(effect.pos().distanceTo(inside) < 0.01D,
+                        "the glow should sit in the ship's plot at " + inside + ", it is at " + effect.pos());
+                helper.assertTrue(plotCentre.equals(effect.vessel()),
+                        "the glow should find the vat on the ship at " + plotCentre + ", got " + effect.vessel());
+                helper.succeed();
+            });
         });
     }
 }

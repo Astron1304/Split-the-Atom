@@ -29,6 +29,7 @@ import net.minecraft.core.SectionPos;
 public class GeneratorVisual extends KineticBlockEntityVisual<GeneratorBlockEntity> implements SimpleTickableVisual {
 
     private final List<RotatingInstance> spinning = new ArrayList<>();
+    private final RotatingInstance[] spinningArray;
     private final List<TransformedInstance> fixed = new ArrayList<>();
 
     public GeneratorVisual(VisualizationContext context, GeneratorBlockEntity blockEntity, float partialTick) {
@@ -49,6 +50,7 @@ public class GeneratorVisual extends KineticBlockEntityVisual<GeneratorBlockEnti
                 fixed.add(instance);
             }
         }
+        spinningArray = spinning.toArray(RotatingInstance[]::new);
     }
 
     private static void place(GeneratorPieces.Piece piece, PoseStack poseStack) {
@@ -74,7 +76,7 @@ public class GeneratorVisual extends KineticBlockEntityVisual<GeneratorBlockEnti
 
     @Override
     public void tick(Context context) {
-        applyOverstressEffect(blockEntity, spinning.toArray(RotatingInstance[]::new));
+        applyOverstressEffect(blockEntity, spinningArray);
     }
 
     @Override

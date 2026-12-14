@@ -293,7 +293,7 @@ public final class HeatPipeNetwork {
     }
 
     public static boolean isHeatPipe(Level level, BlockPos pos) {
-        return level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof ReactorHeatPipeBlock;
+        return level.isLoaded(pos) && ReactorHeatPipeBlock.isPipe(level.getBlockState(pos));
     }
 
     private static void addOnce(List<BlockPos> found, BlockPos pos) {

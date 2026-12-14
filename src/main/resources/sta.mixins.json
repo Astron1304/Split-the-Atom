@@ -40,6 +40,9 @@
     "ModListScreenMixin",
     "AbstractPulleyRendererMixin",
     "AbstractPulleyVisualMixin",
-    "BlockEntityVisualAccessor"
+    "BlockEntityVisualAccessor",
+    "SelectorPredicateMixin",
+    "MultiPartBakeMixin",
+    "MultiPartBakedModelAccessor"
   ]
 }

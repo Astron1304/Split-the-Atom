@@ -12,6 +12,7 @@ import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 
 import net.multyfora.sta.SplittheAtom;
 import net.multyfora.sta.casing.SteelCasingClient;
+import net.multyfora.sta.reactor.ReactorHeatPipeBlock;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -44,6 +45,10 @@ public final class CableClient {
                     ResourceLocation.fromNamespaceAndPath(SplittheAtom.MODID, name),
                     model -> new CTModel(model, new LayeredBehaviour(shift, end)));
         }
+        CreateClient.CASING_CONNECTIVITY.make(SplittheAtom.ENCASED_HEAT_PIPE.get(), AllSpriteShifts.COPPER_CASING,
+                (state, face) -> !state.getValue(ReactorHeatPipeBlock.SIDES.get(face)).connected());
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels().register(SplittheAtom.ENCASED_HEAT_PIPE.getId(),
+                model -> new CTModel(model, new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING)));
     }
 
     private static final class LayeredBehaviour extends EncasedCTBehaviour {

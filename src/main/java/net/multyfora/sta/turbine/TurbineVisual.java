@@ -26,6 +26,7 @@ public class TurbineVisual<T extends KineticBlockEntity> extends KineticBlockEnt
 
     private final List<RotatingInstance> spinning = new ArrayList<>();
     private final List<TransformedInstance> fixed = new ArrayList<>();
+    private final RotatingInstance[] spinningArray;
 
     public TurbineVisual(VisualizationContext context, T blockEntity, float partialTick) {
         super(context, blockEntity, partialTick);
@@ -46,6 +47,7 @@ public class TurbineVisual<T extends KineticBlockEntity> extends KineticBlockEnt
                 fixed.add(instance);
             }
         }
+        spinningArray = spinning.toArray(RotatingInstance[]::new);
     }
 
     private static void place(TurbinePieces.Piece piece, com.mojang.blaze3d.vertex.PoseStack poseStack) {
@@ -61,7 +63,7 @@ public class TurbineVisual<T extends KineticBlockEntity> extends KineticBlockEnt
 
     @Override
     public void tick(Context context) {
-        applyOverstressEffect(blockEntity, spinning.toArray(RotatingInstance[]::new));
+        applyOverstressEffect(blockEntity, spinningArray);
     }
 
     @Override

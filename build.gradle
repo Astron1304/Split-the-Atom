@@ -22,7 +22,12 @@ sourceSets.main.resources {
 repositories {
     mavenLocal {
         content {
-            includeGroup 'net.multyfora'
+            includeGroup 'io.github.multyfora'
+        }
+    }
+    mavenCentral {
+        content {
+            includeGroup 'io.github.multyfora'
         }
     }
     maven {
@@ -142,7 +147,7 @@ dependencies {
     implementation("com.simibubi.create:create-1.21.1:${create_version}") { transitive = false }
     implementation "com.tterrag.registrate:Registrate:${registrate_version}"
     implementation "net.createmod.ponder:ponder-neoforge:${ponder_version}"
-    implementation "net.multyfora:ruminate:${ruminate_version}"
+    implementation "io.github.multyfora:ruminate:${ruminate_version}"
     implementation "dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:${flywheel_version}"
     runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-1.21.1:${flywheel_version}"
 
